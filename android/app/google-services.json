@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "15184405983",
+    "project_id": "medvault-ai-dc074",
+    "storage_bucket": "medvault-ai-dc074.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:15184405983:android:10acbf6bfa27745ca2506a",
+        "android_client_info": {
+          "package_name": "com.example.medvault_ai"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "15184405983-uakl93ubvfian7c3uttoqvfqgr71dnck.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfuFv4t4XXjJJRT-L8QhS9TwSHUoVeLXU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "15184405983-uakl93ubvfian7c3uttoqvfqgr71dnck.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "15184405983-9or2l1sc9imiil9bdr7ppjc9kju7rv9i.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.medvaultAi"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:15184405983:android:93b6edf9ddb58c49a2506a",
+        "android_client_info": {
+          "package_name": "com.example.medvaultai"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "15184405983-cje5akuom9ke5aiqiabu5gdr5a08dtit.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.medvaultai",
+            "certificate_hash": "d038b37c5b8cf5896291b0e498e59d5689b486c2"
+          }
+        },
+        {
+          "client_id": "15184405983-uakl93ubvfian7c3uttoqvfqgr71dnck.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfuFv4t4XXjJJRT-L8QhS9TwSHUoVeLXU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "15184405983-uakl93ubvfian7c3uttoqvfqgr71dnck.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "15184405983-9or2l1sc9imiil9bdr7ppjc9kju7rv9i.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.medvaultAi"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

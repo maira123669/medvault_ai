@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/widgets/app_logo.dart';
@@ -17,7 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _auth = AuthService();
+  final AuthService _authService = AuthService();
 
   bool _loading = false;
   bool _googleLoading = false;
@@ -30,30 +32,66 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
+  void _showMessage(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor:
+          error ? AppColors.red : AppColors.darkTeal,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+  }
+
+  String _friendlyError(Object error) {
+    if (error is FirebaseAuthException) {
+      switch (error.code) {
+        case 'invalid-email':
+          return 'Please enter a valid email address.';
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          return 'Incorrect email or password.';
+        case 'user-disabled':
+          return 'This account has been disabled.';
+        case 'too-many-requests':
+          return 'Too many attempts. Please try again later.';
+        case 'network-request-failed':
+          return 'Network error. Check your internet connection.';
+        case 'account-exists-with-different-credential':
+          return 'This email is registered using another sign-in method.';
+        default:
+          return error.message ?? 'Login failed. Please try again.';
+      }
+    }
+
+    return 'Something went wrong. Please try again.';
   }
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
+    FocusScope.of(context).unfocus();
+
     setState(() => _loading = true);
 
     try {
-      await _auth.login(
+      await _authService.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-    } on FirebaseAuthException catch (e) {
-      _showMessage(_friendlyError(e));
+
+      // MedVaultAuthGate listens to Firebase authentication changes.
+      // It automatically opens MainNavigation after successful login.
     } catch (e) {
-      _showMessage('Something went wrong. Please try again.');
+      _showMessage(_friendlyError(e), error: true);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -61,44 +99,78 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _googleLogin() async {
+  Future<void> _googleSignIn() async {
+    if (_loading || _googleLoading) return;
+
+    FocusScope.of(context).unfocus();
+
     setState(() => _googleLoading = true);
 
     try {
-      await _auth.signInWithGoogle();
-    } on Exception catch (e) {
-      _showMessage(_friendlyError(e));
+      await _authService.signInWithGoogle();
+
+      // Firebase AuthGate handles navigation automatically.
+    } catch (e) {
+      _showMessage(_friendlyError(e), error: true);
     } finally {
-      if (mounted) setState(() => _googleLoading = false);
+      if (mounted) {
+        setState(() => _googleLoading = false);
+      }
     }
   }
 
-  String _friendlyError(Object error) {
-    if (error is FirebaseAuthException) {
-      switch (error.code) {
-        case 'invalid-credential':
-        case 'wrong-password':
-        case 'user-not-found':
-          return 'Incorrect email or password. Please try again.';
-        case 'invalid-email':
-          return 'Please enter a valid email address.';
-        case 'user-disabled':
-          return 'This account has been disabled.';
-        case 'too-many-requests':
-          return 'Too many attempts. Please try again later.';
-        case 'network-request-failed':
-          return 'No internet connection. Please check your network.';
-        default:
-          return error.message ?? 'Unable to sign in. Please try again.';
-      }
-    }
-
-    final message = error.toString().toLowerCase();
-    if (message.contains('cancel')) {
-      return 'Google sign-in was cancelled.';
-    }
-
-    return 'Sign-in failed. Please try again.';
+  InputDecoration _inputDecoration({
+    required String hint,
+    required IconData icon,
+    Widget? suffix,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(
+        icon,
+        color: AppColors.muted,
+        size: 21,
+      ),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 17,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: AppColors.border,
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: AppColors.border,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: AppColors.teal,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: AppColors.red,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: AppColors.red,
+          width: 1.5,
+        ),
+      ),
+    );
   }
 
   @override
@@ -108,334 +180,371 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              children: [
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 26),
-                  decoration: BoxDecoration(
-                    color: AppColors.teal,
-                    borderRadius: BorderRadius.circular(26),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.dark.withValues(alpha: 0.12),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 25,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: 440,
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(17),
+                            decoration: BoxDecoration(
+                              color: AppColors.pale,
+                              borderRadius:
+                              BorderRadius.circular(27),
+                            ),
+                            child: const MedVaultLogo(
+                              size: 72,
+                              logoColor: AppColors.teal,
+                              frameColor: AppColors.border,
+                            ),
+                          ),
+                          const SizedBox(height: 17),
+                          const Text(
+                            'MedVault AI',
+                            style: TextStyle(
+                              fontSize: 29,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.dark,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          const Text(
+                            'Your Personal Health Vault',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: const Column(
-                    children: [
-                      MedVaultLogo(
-                        size: 70,
-                        logoColor: Colors.white,
-                        showFrame: true,
+                    ),
+
+                    const SizedBox(height: 38),
+
+                    const Text(
+                      'Welcome Back!',
+                      style: TextStyle(
+                        fontSize: 27,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.dark,
                       ),
-                      SizedBox(height: 12),
-                      Text(
-                        'MedVault AI',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Sign in to access your health records '
+                          'and personal health dashboard.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: AppColors.muted,
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    const Text(
+                      'Email Address',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.dark,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [
+                        AutofillHints.username,
+                        AutofillHints.email,
+                      ],
+                      decoration: _inputDecoration(
+                        hint: 'Enter your email address',
+                        icon: Icons.email_outlined,
+                      ),
+                      validator: (value) {
+                        final email = value?.trim() ?? '';
+
+                        if (email.isEmpty) {
+                          return 'Email address is required.';
+                        }
+
+                        if (!RegExp(
+                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                        ).hasMatch(email)) {
+                          return 'Enter a valid email address.';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 21),
+
+                    const Text(
+                      'Password',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.dark,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [
+                        AutofillHints.password,
+                      ],
+                      onFieldSubmitted: (_) => _login(),
+                      decoration: _inputDecoration(
+                        hint: 'Enter your password',
+                        icon: Icons.lock_outline,
+                        suffix: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword =
+                              !_obscurePassword;
+                            });
+                          },
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ),
-                      SizedBox(height: 4),
-                      Text(
-                        'صحت کا ساتھی',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Your Personal Health Vault',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.dark.withValues(alpha: 0.05),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'SIGN IN',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Password is required.';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                              const ForgotPasswordScreen(),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'Forgot Password?',
                           style: TextStyle(
                             color: AppColors.teal,
-                            fontSize: 11,
-                            letterSpacing: 2,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Welcome back',
+                      ),
+                    ),
+
+                    const SizedBox(height: 13),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton(
+                        onPressed: (_loading || _googleLoading)
+                            ? null
+                            : _login,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.teal,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor:
+                          AppColors.teal.withValues(
+                            alpha: 0.6,
+                          ),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                            BorderRadius.circular(15),
+                          ),
+                        ),
+                        child: _loading
+                            ? const SizedBox(
+                          width: 23,
+                          height: 23,
+                          child:
+                          CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                            : const Text(
+                          'Sign In',
                           style: TextStyle(
-                            color: AppColors.dark,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Sign in to access your secure health records.',
-                          style: TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 13,
+                      ),
+                    ),
+
+                    const SizedBox(height: 23),
+
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.border,
                           ),
                         ),
-                        const SizedBox(height: 22),
-                        _fieldLabel('EMAIL ADDRESS'),
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: _decoration(
-                            'Enter your email',
-                            Icons.email_outlined,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
                           ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter your email.';
-                            }
-                            if (!value.contains('@') || !value.contains('.')) {
-                              return 'Enter a valid email address.';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        _fieldLabel('PASSWORD'),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          decoration: _decoration(
-                            'Enter your password',
-                            Icons.lock_outline,
-                          ).copyWith(
-                            suffixIcon: IconButton(
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                color: AppColors.muted,
-                              ),
-                            ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your password.';
-                            }
-                            return null;
-                          },
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ForgotPasswordScreen(),
-                                ),
-                              );
-                            },
-                            child: const Text(
-                              'Forgot Password?',
-                              style: TextStyle(
-                                color: AppColors.teal,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          child: Text(
+                            'OR CONTINUE WITH',
+                            style: TextStyle(
+                              fontSize: 10,
+                              letterSpacing: 1,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.muted
+                                  .withValues(alpha: 0.9),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: ElevatedButton(
-                            onPressed: _loading ? null : _login,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.teal,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: _loading
-                                ? const CircularProgressIndicator(
-                                    color: Colors.white,
-                                  )
-                                : const Text(
-                                    'Sign In  →',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        const Row(
-                          children: [
-                            Expanded(child: Divider()),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 12),
-                              child: Text(
-                                'OR',
-                                style: TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                            Expanded(child: Divider()),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: OutlinedButton.icon(
-                            onPressed: _googleLoading ? null : _googleLogin,
-                            icon: _googleLoading
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.g_mobiledata,
-                                    size: 28,
-                                    color: Colors.black87,
-                                  ),
-                            label: const Text('Continue with Google'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.dark,
-                              side: const BorderSide(
-                                color: AppColors.border,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Center(
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            children: [
-                              const Text(
-                                "Don't have an account? ",
-                                style: TextStyle(color: AppColors.muted),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const SignupScreen(),
-                                    ),
-                                  );
-                                },
-                                child: const Text(
-                                  'Create Account',
-                                  style: TextStyle(
-                                    color: AppColors.teal,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.border,
                           ),
                         ),
                       ],
                     ),
-                  ),
+
+                    const SizedBox(height: 22),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: OutlinedButton(
+                        onPressed:
+                        (_loading || _googleLoading)
+                            ? null
+                            : _googleSignIn,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.dark,
+                          side: const BorderSide(
+                            color: AppColors.border,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                            BorderRadius.circular(15),
+                          ),
+                        ),
+                        child: _googleLoading
+                            ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child:
+                          CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: AppColors.teal,
+                          ),
+                        )
+                            : Row(
+                          mainAxisAlignment:
+                          MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.g_mobiledata,
+                              size: 30,
+                              color: AppColors.teal,
+                            ),
+                            const SizedBox(width: 9),
+                            const Text(
+                              'Continue with Google',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Flexible(
+                          child: Text(
+                            "Don't have an account? ",
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                const SignupScreen(),
+                              ),
+                            );
+                          },
+                          child: const Text(
+                            'Create Account',
+                            style: TextStyle(
+                              color: AppColors.teal,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    Center(
+                      child: Text(
+                        'Your health information matters.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.muted
+                              .withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Your health records belong to you.',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _fieldLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFF526663),
-          fontSize: 11,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
-  InputDecoration _decoration(String hint, IconData icon) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon, color: const Color(0xFF78908C)),
-      filled: true,
-      fillColor: const Color(0xFFF8FBFA),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 16,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFE5ECE9)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFE5ECE9)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.teal, width: 1.4),
       ),
     );
   }

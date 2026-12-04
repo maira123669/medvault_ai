@@ -1,55 +1,90 @@
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/services/appointment_service.dart';
 
 class AddAppointmentScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
+  final String? appointmentId;
 
-  const AddAppointmentScreen({super.key, this.initialData});
+  const AddAppointmentScreen({
+    super.key,
+    this.initialData,
+    this.appointmentId,
+  });
 
   @override
-  State<AddAppointmentScreen> createState() => _AddAppointmentScreenState();
+  State<AddAppointmentScreen> createState() =>
+      _AddAppointmentScreenState();
 }
 
 class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   final _formKey = GlobalKey<FormState>();
+  final AppointmentService _appointmentService = AppointmentService();
+
   final _doctorController = TextEditingController();
   final _locationController = TextEditingController();
   final _notesController = TextEditingController();
-
-  String _selectedSpecialty = 'General Physician';
-  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
-  TimeOfDay _selectedTime = const TimeOfDay(hour: 10, minute: 0);
-  bool _saving = false;
 
   final List<String> _specialties = [
     'General Physician',
     'Cardiologist',
     'Dermatologist',
-    'Neurologist',
-    'Orthopedist',
-    'Pediatrician',
-    'Gynecologist',
-    'ENT Specialist',
     'Dentist',
-    'Psychiatrist',
+    'Neurologist',
+    'Pediatrician',
+    'Orthopedic',
+    'Eye Specialist',
+    'Gynecologist',
+    'Other',
   ];
+
+  String _specialty = 'General Physician';
+  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
+  TimeOfDay _selectedTime = const TimeOfDay(hour: 10, minute: 0);
+
+  bool _isSaving = false;
+
+  bool get _isEditing => widget.initialData != null;
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialData != null) {
-      final data = widget.initialData!;
-      _doctorController.text = data['doctorName'] ?? '';
-      _locationController.text = data['location'] ?? '';
-      _notesController.text = data['notes'] ?? '';
-      if (_specialties.contains(data['specialty'])) {
-        _selectedSpecialty = data['specialty'];
+
+    final data = widget.initialData;
+
+    if (data != null) {
+      _doctorController.text =
+          (data['doctorName'] ?? '').toString();
+      _locationController.text =
+          (data['location'] ?? '').toString();
+      _notesController.text =
+          (data['notes'] ?? '').toString();
+
+      final specialty = (data['specialty'] ?? '').toString();
+      if (_specialties.contains(specialty)) {
+        _specialty = specialty;
+      } else if (specialty.isNotEmpty) {
+        _specialty = 'Other';
       }
-      if (data['dateTime'] != null) {
-        final dt = (data['dateTime'] as dynamic).toDate() as DateTime;
-        _selectedDate = dt;
-        _selectedTime = TimeOfDay(hour: dt.hour, minute: dt.minute);
+
+      final rawDate = data['dateTime'];
+      DateTime? dateTime;
+
+      if (rawDate is Timestamp) {
+        dateTime = rawDate.toDate();
+      } else if (rawDate is DateTime) {
+        dateTime = rawDate;
+      } else if (rawDate is String) {
+        dateTime = DateTime.tryParse(rawDate);
+      }
+
+      if (dateTime != null) {
+        _selectedDate = dateTime;
+        _selectedTime = TimeOfDay.fromDateTime(dateTime);
       }
     }
   }
@@ -62,23 +97,43 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
     super.dispose();
   }
 
+  void _showMessage(String message, {bool error = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? AppColors.red : AppColors.dark,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: _selectedDate.isBefore(now)
+          ? now
+          : _selectedDate,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
               primary: AppColors.teal,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: AppColors.dark,
             ),
           ),
           child: child!,
         );
       },
     );
+
     if (picked != null) {
       setState(() => _selectedDate = picked);
     }
@@ -93,221 +148,142 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
               primary: AppColors.teal,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: AppColors.dark,
             ),
           ),
           child: child!,
         );
       },
     );
+
     if (picked != null) {
       setState(() => _selectedTime = picked);
     }
   }
 
+  DateTime get _appointmentDateTime {
+    return DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _selectedTime.hour,
+      _selectedTime.minute,
+    );
+  }
+
   Future<void> _saveAppointment() async {
+    if (_isSaving) return;
+
+    FocusScope.of(context).unfocus();
+
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _saving = true);
+    if (_appointmentDateTime.isBefore(DateTime.now())) {
+      _showMessage(
+        'Please choose a future appointment time.',
+        error: true,
+      );
+      return;
+    }
+
+    setState(() => _isSaving = true);
 
     try {
-      final dt = DateTime(
-        _selectedDate.year,
-        _selectedDate.month,
-        _selectedDate.day,
-        _selectedTime.hour,
-        _selectedTime.minute,
-      );
+      final doctorName = _doctorController.text.trim();
+      final location = _locationController.text.trim();
+      final notes = _notesController.text.trim();
+      final dateTime = _appointmentDateTime;
 
-      final service = AppointmentService();
+      if (_isEditing) {
+        final id = widget.appointmentId ??
+            widget.initialData?['id']?.toString();
 
-      if (widget.initialData != null) {
-        await service.updateAppointment(
-          appointmentId: widget.initialData!['appointmentId'],
-          doctorName: _doctorController.text,
-          specialty: _selectedSpecialty,
-          location: _locationController.text,
-          appointmentDateTime: dt,
-          status: widget.initialData!['status'] ?? 'Upcoming',
-          notes: _notesController.text,
+        if (id == null || id.isEmpty) {
+          throw Exception('Appointment ID is missing.');
+        }
+
+        await _appointmentService.updateAppointment(
+          id,
+          doctorName: doctorName,
+          specialty: _specialty,
+          location: location,
+          dateTime: dateTime,
+          notes: notes,
         );
+
+        _showMessage('Appointment updated successfully.');
       } else {
-        await service.addAppointment(
-          doctorName: _doctorController.text,
-          specialty: _selectedSpecialty,
-          location: _locationController.text,
-          appointmentDateTime: dt,
-          notes: _notesController.text,
+        await _appointmentService.addAppointment(
+          doctorName: doctorName,
+          specialty: _specialty,
+          location: location,
+          dateTime: dateTime,
+          notes: notes,
         );
+
+        _showMessage('Appointment added successfully.');
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.initialData != null
-                ? 'Appointment updated successfully!'
-                : 'Appointment booked successfully!',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to save appointment: $e'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      _showMessage(
+        'Could not save appointment. Please try again.',
+        error: true,
       );
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.initialData != null;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(isEdit ? 'Edit Appointment' : 'Book Appointment'),
         backgroundColor: AppColors.background,
-        foregroundColor: AppColors.dark,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        iconTheme: const IconThemeData(color: AppColors.dark),
+        title: Text(
+          _isEditing ? 'Edit Appointment' : 'New Appointment',
+          style: const TextStyle(
+            color: AppColors.dark,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      body: SafeArea(
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
-              _label('DOCTOR / CLINIC NAME'),
-              TextFormField(
-                controller: _doctorController,
-                textCapitalization: TextCapitalization.words,
-                decoration: _inputDecoration('e.g. Dr. Sarah Ahmed', Icons.person_outline),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Enter doctor or clinic name.' : null,
-              ),
-              const SizedBox(height: 18),
-              _label('SPECIALTY'),
-              DropdownButtonFormField<String>(
-                value: _selectedSpecialty,
-                decoration: _inputDecoration('Select Specialty', Icons.medical_services_outlined),
-                items: _specialties.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedSpecialty = val);
-                },
-              ),
-              const SizedBox(height: 18),
-              _label('HOSPITAL / LOCATION'),
-              TextFormField(
-                controller: _locationController,
-                decoration: _inputDecoration('e.g. City Care Hospital, Clinic 4', Icons.location_on_outlined),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Enter hospital or clinic location.' : null,
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('DATE'),
-                        InkWell(
-                          onTap: _pickDate,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.calendar_month, color: AppColors.teal, size: 20),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-                                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.dark),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('TIME'),
-                        InkWell(
-                          onTap: _pickTime,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.access_time, color: AppColors.teal, size: 20),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _selectedTime.format(context),
-                                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.dark),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _label('NOTES / REASON FOR VISIT (OPTIONAL)'),
-              TextFormField(
-                controller: _notesController,
-                maxLines: 3,
-                decoration: _inputDecoration('e.g. Regular health checkup & report discussion', Icons.notes_outlined),
-              ),
+              _buildIntro(),
+              const SizedBox(height: 22),
+              _sectionTitle('Doctor information'),
+              const SizedBox(height: 12),
+              _buildDoctorFields(),
+              const SizedBox(height: 22),
+              _sectionTitle('Appointment schedule'),
+              const SizedBox(height: 12),
+              _buildScheduleCard(),
+              const SizedBox(height: 22),
+              _sectionTitle('Additional information'),
+              const SizedBox(height: 12),
+              _buildNotesField(),
               const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
-                  onPressed: _saving ? null : _saveAppointment,
-                  icon: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_circle_outline),
-                  label: Text(
-                    isEdit ? 'Update Appointment' : 'Confirm Appointment',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.teal,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
+              _buildSaveButton(),
+              const SizedBox(height: 12),
+              const Center(
+                child: Text(
+                  'Keep your healthcare visits organized.',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
                   ),
                 ),
               ),
@@ -318,38 +294,308 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
     );
   }
 
-  Widget _label(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFF526663),
-          fontSize: 11,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w700,
+  Widget _buildIntro() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.pale,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Row(
+        children: [
+          Icon(
+            Icons.calendar_month_rounded,
+            color: AppColors.teal,
+            size: 35,
+          ),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Plan your healthcare visit',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Add doctor details and choose your preferred date and time.',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: AppColors.dark,
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
+
+  Widget _buildDoctorFields() {
+    return _card(
+      Column(
+        children: [
+          _inputField(
+            controller: _doctorController,
+            label: 'Doctor name',
+            hint: 'Enter doctor name',
+            icon: Icons.person_outline_rounded,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter doctor name';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            initialValue: _specialty,
+            isExpanded: true,
+            decoration: _decoration(
+              'Specialty',
+              Icons.medical_services_outlined,
+            ),
+            items: _specialties.map((specialty) {
+              return DropdownMenuItem(
+                value: specialty,
+                child: Text(specialty),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() => _specialty = value);
+              }
+            },
+          ),
+          const SizedBox(height: 16),
+          _inputField(
+            controller: _locationController,
+            label: 'Clinic / Hospital',
+            hint: 'Enter clinic or hospital name',
+            icon: Icons.location_on_outlined,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter clinic or hospital';
+              }
+              return null;
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScheduleCard() {
+    return _card(
+      Column(
+        children: [
+          _selectionTile(
+            icon: Icons.calendar_today_outlined,
+            title: 'Appointment date',
+            value: DateFormat('EEEE, dd MMM yyyy')
+                .format(_selectedDate),
+            onTap: _pickDate,
+          ),
+          const Divider(height: 22, color: AppColors.border),
+          _selectionTile(
+            icon: Icons.access_time_rounded,
+            title: 'Appointment time',
+            value: _selectedTime.format(context),
+            onTap: _pickTime,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _selectionTile({
+    required IconData icon,
+    required String title,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Row(
+        children: [
+          Container(
+            height: 42,
+            width: 42,
+            decoration: BoxDecoration(
+              color: AppColors.pale,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: AppColors.teal),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 10,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.edit_calendar_outlined,
+            color: AppColors.teal,
+            size: 20,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotesField() {
+    return _card(
+      TextFormField(
+        controller: _notesController,
+        maxLines: 4,
+        maxLength: 500,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: _decoration(
+          'Notes (optional)',
+          Icons.notes_rounded,
+        ).copyWith(
+          hintText: 'Add symptoms, questions or visit reminders...',
+          alignLabelWithHint: true,
         ),
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String hint, IconData icon) {
+  Widget _inputField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      validator: validator,
+      textCapitalization: TextCapitalization.words,
+      decoration: _decoration(label, icon).copyWith(
+        hintText: hint,
+      ),
+    );
+  }
+
+  InputDecoration _decoration(String label, IconData icon) {
     return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon, color: AppColors.muted),
+      labelText: label,
+      prefixIcon: Icon(icon, color: AppColors.teal, size: 20),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.background,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 15,
+      ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(13),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(13),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(
+          color: AppColors.teal,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: AppColors.red),
+      ),
+    );
+  }
+
+  Widget _card(Widget child) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildSaveButton() {
+    return SizedBox(
+      height: 53,
+      child: FilledButton.icon(
+        onPressed: _isSaving ? null : _saveAppointment,
+        icon: _isSaving
+            ? const SizedBox(
+          height: 18,
+          width: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.white,
+          ),
+        )
+            : Icon(
+          _isEditing
+              ? Icons.save_outlined
+              : Icons.calendar_month_rounded,
+        ),
+        label: Text(
+          _isSaving
+              ? 'Saving...'
+              : _isEditing
+              ? 'Save Changes'
+              : 'Add Appointment',
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.teal,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          textStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }

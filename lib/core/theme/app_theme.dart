@@ -6,8 +6,8 @@ class AppTheme {
     useMaterial3: true,
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: primary,
-      primary: primary,
+      seedColor: AppColors.teal,
+      primary: AppColors.teal,
       surface: Colors.white,
     ),
     appBarTheme: const AppBarTheme(

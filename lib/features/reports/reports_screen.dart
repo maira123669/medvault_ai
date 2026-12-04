@@ -1,7 +1,12 @@
+
 import 'dart:io';
-import 'package:flutter/material.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/services/report_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
@@ -15,76 +20,284 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  final ReportService service = ReportService();
-  final TextEditingController searchController = TextEditingController();
-  String filter = 'All';
+  final ReportService _reportService = ReportService();
+  final TextEditingController _searchController = TextEditingController();
+
+  String _selectedFilter = 'All';
+  String _searchQuery = '';
+  String? _openingReportId;
+  String? _deletingReportId;
+
+  final List<String> _filters = [
+    'All',
+    'Lab Result',
+    'Prescription',
+    'Imaging / X-Ray',
+    'Discharge Summary',
+    'General',
+  ];
 
   @override
   void dispose() {
-    searchController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-      );
+  void _showMessage(String message, {bool error = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? AppColors.red : AppColors.dark,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterReports(
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> documents,
+      ) {
+    return documents.where((document) {
+      final data = document.data();
+
+      final name = (data['fileName'] ?? '').toString().toLowerCase();
+      final category = (data['category'] ?? 'General').toString();
+      final description =
+      (data['description'] ?? '').toString().toLowerCase();
+
+      final matchesSearch = _searchQuery.isEmpty ||
+          name.contains(_searchQuery) ||
+          category.toLowerCase().contains(_searchQuery) ||
+          description.contains(_searchQuery);
+
+      final matchesCategory =
+          _selectedFilter == 'All' || category == _selectedFilter;
+
+      return matchesSearch && matchesCategory;
+    }).toList();
+  }
+
+  Future<void> _openReport(
+      String documentId,
+      Map<String, dynamic> data,
+      ) async {
+    if (_openingReportId != null) return;
+
+    setState(() => _openingReportId = documentId);
+
+    try {
+      final fileName = (data['fileName'] ?? 'Medical report').toString();
+      final localPath = (data['localPath'] ?? '').toString();
+
+      File? file;
+
+      if (localPath.isNotEmpty) {
+        final localFile = File(localPath);
+        if (await localFile.exists()) {
+          file = localFile;
+        }
+      }
+
+      // If the local copy is unavailable, try downloading the cloud copy.
+      if (file == null) {
+        final downloadUrl = (data['downloadUrl'] ?? '').toString();
+
+        if (downloadUrl.isEmpty) {
+          _showMessage('This report file is not available.', error: true);
+          return;
+        }
+
+        final temporaryDirectory = await getTemporaryDirectory();
+        final safeName = fileName.replaceAll(
+          RegExp(r'[<>:"/\\|?*]'),
+          '_',
+        );
+        final downloadedFile = File(
+          '${temporaryDirectory.path}/$safeName',
+        );
+
+        await FirebaseStorage.instance
+            .refFromURL(downloadUrl)
+            .writeToFile(downloadedFile);
+
+        file = downloadedFile;
+      }
+
+      final result = await OpenFilex.open(file.path);
+
+      if (result.type != ResultType.done) {
+        _showMessage(
+          result.message.isNotEmpty
+              ? result.message
+              : 'Unable to open this file.',
+          error: true,
+        );
+      }
+    } catch (e) {
+      _showMessage('Could not open this report. Please try again.',
+          error: true);
+    } finally {
+      if (mounted) {
+        setState(() => _openingReportId = null);
+      }
     }
   }
 
-  Future<void> openReport(String path) async {
-    if (path.isEmpty || !await File(path).exists()) {
-      _showMessage('File is not stored locally on this device.');
-      return;
-    }
-    await OpenFilex.open(path);
-  }
+  Future<void> _deleteReport(
+      String documentId,
+      Map<String, dynamic> data,
+      ) async {
+    if (_deletingReportId != null) return;
 
-  Future<void> deleteReport(String id, String path, {String? downloadUrl}) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Report?'),
-        content: const Text(
-          'This document will be permanently removed from your medical vault.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete report?'),
+          content: const Text(
+            'This report will be removed from your MedVault library. '
+                'This action cannot be undone.',
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
-            child: const Text('Delete'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.red,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirmed != true) return;
 
+    setState(() => _deletingReportId = documentId);
+
     try {
-      await service.deleteReport(id, path, downloadUrl: downloadUrl);
+      final reportId = (data['reportId'] ?? documentId).toString();
+      final localPath = (data['localPath'] ?? '').toString();
+      final downloadUrl = (data['downloadUrl'] ?? '').toString();
+
+      await _reportService.deleteReport(
+        reportId,
+        localPath,
+        downloadUrl: downloadUrl.isEmpty ? null : downloadUrl,
+      );
+
       _showMessage('Report deleted successfully.');
     } catch (e) {
-      _showMessage('Delete failed: $e');
+      _showMessage('Could not delete this report. Please try again.',
+          error: true);
+    } finally {
+      if (mounted) {
+        setState(() => _deletingReportId = null);
+      }
     }
   }
 
-  void _askAIAboutReport(String fileName, String category, String description) {
-    final contextText = '''
-Report Name: $fileName
+  void _askAIAboutReport(Map<String, dynamic> data) {
+    final name = (data['fileName'] ?? 'Medical report').toString();
+    final category = (data['category'] ?? 'General').toString();
+    final description = (data['description'] ?? '').toString();
+
+    final reportContext = '''
+Please help me understand this medical report.
+
+Report name: $name
 Category: $category
 Description: $description
+
+Explain medical terms in simple language, identify information that may
+need clarification, and suggest questions I can ask my healthcare provider.
+Do not diagnose me or recommend treatment.
 ''';
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => AIAssistantScreen(initialReportContext: contextText),
+        builder: (_) => AIAssistantScreen(
+          reportContext: reportContext,
+        ),
       ),
     );
+  }
+
+  String _formatDate(dynamic value) {
+    DateTime? date;
+
+    if (value is Timestamp) {
+      date = value.toDate();
+    } else if (value is DateTime) {
+      date = value;
+    } else if (value is String) {
+      date = DateTime.tryParse(value);
+    }
+
+    if (date == null) return 'Date unavailable';
+
+    final localDate = date.toLocal();
+    final day = localDate.day.toString().padLeft(2, '0');
+    final month = localDate.month.toString().padLeft(2, '0');
+
+    return '$day/$month/${localDate.year}';
+  }
+
+  String _formatSize(dynamic value) {
+    final bytes = value is num ? value.toDouble() : 0.0;
+
+    if (bytes <= 0) return 'Size unavailable';
+    if (bytes < 1024) return '${bytes.toStringAsFixed(0)} B';
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    }
+
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  IconData _fileIcon(Map<String, dynamic> data) {
+    final type = (data['fileType'] ?? '').toString().toLowerCase();
+    final name = (data['fileName'] ?? '').toString().toLowerCase();
+
+    if (type.contains('pdf') || name.endsWith('.pdf')) {
+      return Icons.picture_as_pdf_rounded;
+    }
+
+    if (type.contains('image') ||
+        name.endsWith('.jpg') ||
+        name.endsWith('.jpeg') ||
+        name.endsWith('.png')) {
+      return Icons.image_rounded;
+    }
+
+    return Icons.description_rounded;
+  }
+
+  Color _fileColor(Map<String, dynamic> data) {
+    final type = (data['fileType'] ?? '').toString().toLowerCase();
+    final name = (data['fileName'] ?? '').toString().toLowerCase();
+
+    if (type.contains('pdf') || name.endsWith('.pdf')) {
+      return const Color(0xFFD9534F);
+    }
+
+    if (type.contains('image') ||
+        name.endsWith('.jpg') ||
+        name.endsWith('.jpeg') ||
+        name.endsWith('.png')) {
+      return AppColors.teal;
+    }
+
+    return const Color(0xFF7185A5);
   }
 
   @override
@@ -94,330 +307,608 @@ Description: $description
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Medical Vault',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.dark,
-                            ),
-                          ),
-                          SizedBox(height: 3),
-                          Text(
-                            'All saved medical reports in one place.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ],
+            _buildHeader(),
+            Expanded(
+              child: StreamBuilder<
+                  QuerySnapshot<Map<String, dynamic>>>(
+                stream: _reportService.getReports(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.teal,
                       ),
-                      FilledButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const UploadScreen(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.upload_file, size: 18),
-                        label: const Text('Upload'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.teal,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return _buildErrorState();
+                  }
+
+                  final documents = snapshot.data?.docs ?? [];
+
+                  if (documents.isEmpty) {
+                    return _buildEmptyState();
+                  }
+
+                  final reports = _filterReports(documents);
+
+                  return Column(
+                    children: [
+                      _buildSummary(documents.length),
+                      _buildFilters(),
+                      Expanded(
+                        child: reports.isEmpty
+                            ? _buildNoResults()
+                            : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            20,
+                            8,
+                            20,
+                            110,
                           ),
+                          itemCount: reports.length,
+                          separatorBuilder: (_, __) =>
+                          const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final document = reports[index];
+                            return _buildReportCard(
+                              document.id,
+                              document.data(),
+                            );
+                          },
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: searchController,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'Search reports by name or notes...',
-                      prefixIcon: const Icon(Icons.search, color: AppColors.teal),
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(15),
-                        borderSide: const BorderSide(color: AppColors.border),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const UploadScreen(),
+            ),
+          );
+        },
+        backgroundColor: AppColors.teal,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Add Report',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 44,
+                width: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.folder_copy_rounded,
+                  color: AppColors.teal,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'My Health Records',
+                      style: TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
+                    SizedBox(height: 3),
+                    Text(
+                      'Your medical documents in one place',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: _searchController,
+            onChanged: (value) {
+              setState(() => _searchQuery = value.trim().toLowerCase());
+            },
+            decoration: InputDecoration(
+              hintText: 'Search reports...',
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.muted,
+              ),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                },
+                icon: const Icon(Icons.close_rounded),
+              )
+                  : null,
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(
+                  color: AppColors.teal,
+                  width: 1.4,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummary(int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.teal, AppColors.darkTeal],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 45,
+              width: 45,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(
+                Icons.folder_special_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$count ${count == 1 ? 'Report' : 'Reports'}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: ['All', 'PDF', 'Images', 'Lab Result', 'Prescription'].map((value) {
-                        final selected = filter == value;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(value),
-                            selected: selected,
-                            onSelected: (_) => setState(() => filter = value),
-                            selectedColor: AppColors.pale,
-                            labelStyle: TextStyle(
-                              color: selected ? AppColors.teal : AppColors.muted,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            side: BorderSide(
-                              color: selected ? AppColors.teal : AppColors.border,
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'Saved in your health vault',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            Expanded(
-              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: service.getReports(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const Center(child: Text('Unable to load reports.'));
-                  }
+            const Icon(
+              Icons.verified_user_outlined,
+              color: Colors.white70,
+              size: 25,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: AppColors.teal),
-                    );
-                  }
+  Widget _buildFilters() {
+    return SizedBox(
+      height: 47,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        scrollDirection: Axis.horizontal,
+        itemCount: _filters.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final filter = _filters[index];
+          final selected = _selectedFilter == filter;
 
-                  final docs = snapshot.data?.docs ?? [];
-                  final query = searchController.text.trim().toLowerCase();
+          return ChoiceChip(
+            label: Text(filter),
+            selected: selected,
+            onSelected: (_) {
+              setState(() => _selectedFilter = filter);
+            },
+            selectedColor: AppColors.teal,
+            backgroundColor: Colors.white,
+            labelStyle: TextStyle(
+              color: selected ? Colors.white : AppColors.dark,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+            side: BorderSide(
+              color: selected ? AppColors.teal : AppColors.border,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            showCheckmark: false,
+          );
+        },
+      ),
+    );
+  }
 
-                  final filtered = docs.where((doc) {
-                    final data = doc.data();
-                    final name = (data['fileName'] ?? '').toString().toLowerCase();
-                    final type = (data['fileType'] ?? '').toString().toLowerCase();
-                    final category = (data['category'] ?? '').toString().toLowerCase();
-                    final desc = (data['description'] ?? '').toString().toLowerCase();
+  Widget _buildReportCard(
+      String documentId,
+      Map<String, dynamic> data,
+      ) {
+    final name = (data['fileName'] ?? 'Medical document').toString();
+    final category = (data['category'] ?? 'General').toString();
+    final date = _formatDate(data['createdAt']);
+    final size = _formatSize(data['fileSize']);
+    final color = _fileColor(data);
+    final isOpening = _openingReportId == documentId;
+    final isDeleting = _deletingReportId == documentId;
 
-                    final matchesSearch = name.contains(query) || desc.contains(query);
-                    bool matchesFilter = true;
-
-                    if (filter == 'PDF') {
-                      matchesFilter = type == 'pdf';
-                    } else if (filter == 'Images') {
-                      matchesFilter = ['png', 'jpg', 'jpeg'].contains(type);
-                    } else if (filter != 'All') {
-                      matchesFilter = category == filter.toLowerCase();
-                    }
-
-                    return matchesSearch && matchesFilter;
-                  }).toList();
-
-                  if (filtered.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.folder_open_outlined,
-                              size: 56,
-                              color: AppColors.teal,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              docs.isEmpty ? 'Your vault is empty' : 'No matching reports',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.dark,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              docs.isEmpty
-                                  ? 'Upload your first medical report to keep it safe.'
-                                  : 'Try adjusting your search query or filter chip.',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.muted, fontSize: 13),
-                            ),
-                            if (docs.isEmpty) ...[
-                              const SizedBox(height: 18),
-                              FilledButton.icon(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const UploadScreen(),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.upload_file),
-                                label: const Text('Upload Report'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.teal,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-
-                  return ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final doc = filtered[index];
-                      final data = doc.data();
-                      final name = (data['fileName'] ?? 'Medical Report').toString();
-                      final type = (data['fileType'] ?? '').toString().toLowerCase();
-                      final category = (data['category'] ?? 'General').toString();
-                      final description = (data['description'] ?? '').toString();
-                      final path = (data['localPath'] ?? '').toString();
-                      final downloadUrl = (data['downloadUrl'] ?? '').toString();
-                      final size = data['fileSize'] is num ? (data['fileSize'] as num).toInt() : 0;
-
-                      final sizeText = size >= 1024 * 1024
-                          ? '${(size / (1024 * 1024)).toStringAsFixed(1)} MB'
-                          : '${(size / 1024).toStringAsFixed(0)} KB';
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.border),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.dark.withValues(alpha: 0.03),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: ListTile(
-                          onTap: () => openReport(path),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          leading: Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: AppColors.pale,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Icon(
-                              type == 'pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
-                              color: AppColors.teal,
-                              size: 26,
-                            ),
-                          ),
-                          title: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.dark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '$category • ${type.toUpperCase()} • $sizeText',
-                                  style: const TextStyle(
-                                    color: AppColors.teal,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                if (description.isNotEmpty)
-                                  Text(
-                                    description,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: AppColors.muted, fontSize: 11),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.auto_awesome, color: AppColors.teal, size: 20),
-                                tooltip: 'Explain with AI',
-                                onPressed: () => _askAIAboutReport(name, category, description),
-                              ),
-                              PopupMenuButton<String>(
-                                onSelected: (val) {
-                                  if (val == 'open') {
-                                    openReport(path);
-                                  } else if (val == 'ai') {
-                                    _askAIAboutReport(name, category, description);
-                                  } else if (val == 'delete') {
-                                    deleteReport(doc.id, path, downloadUrl: downloadUrl);
-                                  }
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                    value: 'open',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.visibility_outlined, size: 18, color: AppColors.dark),
-                                        SizedBox(width: 8),
-                                        Text('Open Report'),
-                                      ],
-                                    ),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'ai',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.auto_awesome, size: 18, color: AppColors.teal),
-                                        SizedBox(width: 8),
-                                        Text('Explain with AI'),
-                                      ],
-                                    ),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'delete',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.delete_outline, size: 18, color: AppColors.red),
-                                        SizedBox(width: 8),
-                                        Text('Delete Report', style: TextStyle(color: AppColors.red)),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  _fileIcon(data),
+                  color: color,
+                  size: 25,
+                ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      category,
+                      style: const TextStyle(
+                        color: AppColors.teal,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  color: AppColors.muted,
+                ),
+                onSelected: (value) {
+                  if (value == 'open') {
+                    _openReport(documentId, data);
+                  } else if (value == 'delete') {
+                    _deleteReport(documentId, data);
+                  } else if (value == 'ai') {
+                    _askAIAboutReport(data);
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'open',
+                    child: ListTile(
+                      leading: Icon(Icons.open_in_new_rounded),
+                      title: Text('Open report'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'ai',
+                    child: ListTile(
+                      leading: Icon(Icons.auto_awesome_rounded),
+                      title: Text('Ask AI'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.red,
+                      ),
+                      title: Text(
+                        'Delete',
+                        style: TextStyle(color: AppColors.red),
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 11),
+          Row(
+            children: [
+              const Icon(
+                Icons.calendar_today_rounded,
+                size: 13,
+                color: AppColors.muted,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                date,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Icon(
+                Icons.storage_rounded,
+                size: 13,
+                color: AppColors.muted,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                size,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                ),
+              ),
+              const Spacer(),
+              if (isOpening || isDeleting)
+                const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.teal,
+                  ),
+                )
+              else
+                TextButton.icon(
+                  onPressed: () => _openReport(documentId, data),
+                  icon: const Icon(
+                    Icons.visibility_outlined,
+                    size: 16,
+                  ),
+                  label: const Text('View'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.teal,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              height: 100,
+              width: 100,
+              decoration: const BoxDecoration(
+                color: AppColors.pale,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.folder_open_rounded,
+                size: 48,
+                color: AppColors.teal,
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Your health vault is empty',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Upload your first medical report to keep your health '
+                  'documents organized in one place.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const UploadScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Upload first report'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoResults() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.search_off_rounded,
+              size: 52,
+              color: AppColors.muted,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'No matching reports',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Try another search term or category.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12,
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                _searchController.clear();
+                setState(() {
+                  _searchQuery = '';
+                  _selectedFilter = 'All';
+                });
+              },
+              child: const Text(
+                'Clear filters',
+                style: TextStyle(color: AppColors.teal),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 52,
+              color: AppColors.muted,
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Unable to load reports',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'Please check your connection and try again.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => setState(() {}),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.teal,
+              ),
+              child: const Text('Retry'),
             ),
           ],
         ),

@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../home/home_screen.dart';
 import '../reports/reports_screen.dart';
@@ -14,9 +16,9 @@ class MainNavigation extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  int selectedIndex = 0;
+  int _selectedIndex = 0;
 
-  final pages = const [
+  final List<Widget> _screens =  [
     HomeScreen(),
     ReportsScreen(),
     AIAssistantScreen(),
@@ -24,66 +26,95 @@ class _MainNavigationState extends State<MainNavigation> {
     ProfileScreen(),
   ];
 
-  void goToTab(int index) {
-    if (index < 0 || index >= pages.length) return;
-    setState(() => selectedIndex = index);
+  void _onItemTapped(int index) {
+    if (index < 0 || index >= _screens.length) return;
+
+    setState(() {
+      _selectedIndex = index;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: IndexedStack(
-          index: selectedIndex,
-          children: pages,
-        ),
+
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: AppColors.border)),
-        ),
-        child: NavigationBar(
-          height: 70,
-          selectedIndex: selectedIndex,
-          backgroundColor: Colors.white,
-          indicatorColor: AppColors.pale,
-          elevation: 0,
-          onDestinationSelected: goToTab,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home, color: AppColors.teal),
-              label: 'Home',
+
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              top: BorderSide(
+                color: AppColors.border,
+                width: 1,
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.folder_open_outlined),
-              selectedIcon: Icon(Icons.folder, color: AppColors.teal),
-              label: 'Reports',
+          ),
+          child: BottomNavigationBar(
+            currentIndex: _selectedIndex,
+            onTap: _onItemTapped,
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: Colors.white,
+            elevation: 0,
+            selectedItemColor: AppColors.teal,
+            unselectedItemColor: AppColors.muted,
+            selectedFontSize: 11,
+            unselectedFontSize: 10,
+            showUnselectedLabels: true,
+            selectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w800,
             ),
-            NavigationDestination(
-              icon: Icon(Icons.auto_awesome_outlined, color: AppColors.teal),
-              selectedIcon: Icon(Icons.auto_awesome, color: AppColors.teal),
-              label: 'Ask AI',
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
             ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month, color: AppColors.teal),
-              label: 'Appointments',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person, color: AppColors.teal),
-              label: 'Profile',
-            ),
-          ],
+            items: [
+              _navigationItem(
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home_rounded,
+                label: 'Home',
+              ),
+              _navigationItem(
+                icon: Icons.folder_open_outlined,
+                activeIcon: Icons.folder_rounded,
+                label: 'Reports',
+              ),
+              _navigationItem(
+                icon: Icons.auto_awesome_outlined,
+                activeIcon: Icons.auto_awesome,
+                label: 'Ask AI',
+              ),
+              _navigationItem(
+                icon: Icons.calendar_month_outlined,
+                activeIcon: Icons.calendar_month_rounded,
+                label: 'Appointments',
+              ),
+              _navigationItem(
+                icon: Icons.person_outline_rounded,
+                activeIcon: Icons.person_rounded,
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-}
 
-void goToTab(BuildContext context, int index) {
-  context.findAncestorStateOfType<_MainNavigationState>()?.goToTab(index);
+  BottomNavigationBarItem _navigationItem({
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+  }) {
+    return BottomNavigationBarItem(
+      icon: Icon(icon, size: 23),
+      activeIcon: Icon(activeIcon, size: 24),
+      label: label,
+    );
+  }
 }

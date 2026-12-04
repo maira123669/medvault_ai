@@ -1,219 +1,353 @@
+
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 
-class ShareScreen extends StatefulWidget {
+class ShareScreen extends StatelessWidget {
   const ShareScreen({super.key});
-
-  @override
-  State<ShareScreen> createState() => _ShareScreenState();
-}
-
-class _ShareScreenState extends State<ShareScreen> {
-  String shareTarget = 'My Complete Records';
-  String shareDuration = '24 Hours';
-  bool isGenerating = false;
-  String? generatedLink;
-
-  void _generateShareLink() {
-    setState(() => isGenerating = true);
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) {
-        setState(() {
-          isGenerating = false;
-          generatedLink = 'https://medvault.ai/share/doc_view_${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
-        });
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Share Health Records'),
         backgroundColor: AppColors.background,
-        foregroundColor: AppColors.dark,
         elevation: 0,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.pale,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.shield_outlined, color: AppColors.teal, size: 36),
-                    SizedBox(height: 10),
-                    Text(
-                      'Doctor Access & Secure Sharing',
-                      style: TextStyle(
-                        color: AppColors.dark,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                      ),
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      'Create time-limited access links for your doctor or healthcare provider during hospital visits.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'SELECT RECORDS TO SHARE',
-                style: TextStyle(
-                  color: Color(0xFF526663),
-                  fontSize: 11,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: shareTarget,
-                decoration: _dropdownDecoration(),
-                items: [
-                  'My Complete Records',
-                  'Lab Results Only',
-                  'Prescriptions Only',
-                  'Recent 30 Days'
-                ].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                onChanged: (val) {
-                  if (val != null) setState(() => shareTarget = val);
-                },
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'LINK EXPIRATION DURATION',
-                style: TextStyle(
-                  color: Color(0xFF526663),
-                  fontSize: 11,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: shareDuration,
-                decoration: _dropdownDecoration(),
-                items: ['1 Hour', '24 Hours', '7 Days', '30 Days']
-                    .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) setState(() => shareDuration = val);
-                },
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
-                  onPressed: isGenerating ? null : _generateShareLink,
-                  icon: isGenerating
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : const Icon(Icons.link),
-                  label: const Text(
-                    'Generate Secure Share Link',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.teal,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                ),
-              ),
-              if (generatedLink != null) ...[
-                const SizedBox(height: 22),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.teal),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.check_circle, color: AppColors.teal, size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Active Share Link Created',
-                            style: TextStyle(
-                              color: AppColors.dark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      SelectableText(
-                        generatedLink!,
-                        style: const TextStyle(
-                          color: AppColors.teal,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Share link copied to clipboard!'),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.copy, size: 16),
-                              label: const Text('Copy Link'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
+        surfaceTintColor: Colors.transparent,
+        iconTheme: const IconThemeData(color: AppColors.dark),
+        title: const Text(
+          'Share Health Records',
+          style: TextStyle(
+            color: AppColors.dark,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
           ),
         ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+        children: [
+          _buildIntro(),
+          const SizedBox(height: 22),
+          _buildStatusCard(),
+          const SizedBox(height: 22),
+          _buildHowItWorks(),
+          const SizedBox(height: 22),
+          _buildSecurityCard(),
+          const SizedBox(height: 22),
+          _buildComingSoonCard(),
+        ],
       ),
     );
   }
 
-  InputDecoration _dropdownDecoration() {
-    return InputDecoration(
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.border),
+  Widget _buildIntro() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.teal, AppColors.darkTeal],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.share_rounded,
+            color: Colors.white,
+            size: 35,
+          ),
+          SizedBox(height: 15),
+          Text(
+            'Your health records, your choice.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Share selected medical information with healthcare professionals when secure sharing is available.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusCard() {
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.lock_outline_rounded,
+                  color: AppColors.teal,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Secure sharing',
+                      style: TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Backend setup required',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'Not active',
+                  style: TextStyle(
+                    color: AppColors.darkTeal,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 17),
+          const Text(
+            'No public sharing links are currently generated by this screen.',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHowItWorks() {
+    final steps = [
+      (
+      Icons.folder_open_outlined,
+      'Select records',
+      'Choose exactly which reports you want to share.'
+      ),
+      (
+      Icons.timer_outlined,
+      'Set access duration',
+      'Choose how long an authorized person can access them.'
+      ),
+      (
+      Icons.link_rounded,
+      'Create a secure link',
+      'Generate a protected link after backend access controls are configured.'
+      ),
+      (
+      Icons.block_outlined,
+      'Revoke access',
+      'Disable an existing share when you no longer need it.'
+      ),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'How sharing will work',
+            style: TextStyle(
+              color: AppColors.dark,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 17),
+          ...steps.asMap().entries.map((entry) {
+            final step = entry.value;
+            final isLast = entry.key == steps.length - 1;
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: isLast ? 0 : 17,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 38,
+                    width: 38,
+                    decoration: BoxDecoration(
+                      color: AppColors.pale,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      step.$1,
+                      color: AppColors.teal,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          step.$2,
+                          style: const TextStyle(
+                            color: AppColors.dark,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          step.$3,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecurityCard() {
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: AppColors.pale,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.verified_user_outlined,
+            color: AppColors.teal,
+            size: 25,
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Privacy matters',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Medical records should only be accessible to people you authorize. A production sharing system needs server-side permission checks, expiring access and revocation.',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 11,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComingSoonCard() {
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.construction_outlined,
+            color: AppColors.teal,
+            size: 30,
+          ),
+          SizedBox(height: 10),
+          Text(
+            'Secure sharing setup required',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.dark,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: 7),
+          Text(
+            'This feature will be activated after the Firebase sharing backend and security rules are implemented.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 11,
+              height: 1.5,
+            ),
+          ),
+        ],
       ),
     );
   }

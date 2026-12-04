@@ -1,45 +1,45 @@
-
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 
 class AppTheme {
-  static const Color primary = Color(0xFF10988B);
-  static const Color background = Color(0xFFF7FBFA);
-  static const Color darkText = Color(0xFF173E3B);
-  static const Color paleGreen = Color(0xFFEFFBF8);
-  static const Color cardBorder = Color(0xFFE8EBF0);
-
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
-    scaffoldBackgroundColor: background,
+    scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(
       seedColor: primary,
       primary: primary,
       surface: Colors.white,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: background,
-      foregroundColor: darkText,
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.dark,
       elevation: 0,
       centerTitle: false,
+      scrolledUnderElevation: 0,
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: cardBorder),
+        side: const BorderSide(color: AppColors.border),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: cardBorder),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: cardBorder),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
       ),
     ),
   );

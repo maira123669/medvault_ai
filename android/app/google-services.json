@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "15184405983-l6uhp6btnprfmkl5jog8jm0l6habb6v0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.medvault_ai",
+            "certificate_hash": "d038b37c5b8cf5896291b0e498e59d5689b486c2"
+          }
+        },
+        {
           "client_id": "15184405983-uakl93ubvfian7c3uttoqvfqgr71dnck.apps.googleusercontent.com",
           "client_type": 3
         }

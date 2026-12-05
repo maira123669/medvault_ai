@@ -82,7 +82,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       String documentId,
       Map<String, dynamic> data,
       ) async {
-    if (_openingReportId != null) return;
+    if (_openingReportId != null || _deletingReportId != null) return;
 
     setState(() => _openingReportId = documentId);
 
@@ -99,20 +99,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
         }
       }
 
-      // If the local copy is unavailable, try downloading the cloud copy.
       if (file == null) {
         final downloadUrl = (data['downloadUrl'] ?? '').toString();
 
         if (downloadUrl.isEmpty) {
-          _showMessage('This report file is not available.', error: true);
+          _showMessage(
+            'This report is not available on this device or cloud.',
+            error: true,
+          );
           return;
         }
 
         final temporaryDirectory = await getTemporaryDirectory();
+
         final safeName = fileName.replaceAll(
           RegExp(r'[<>:"/\\|?*]'),
           '_',
         );
+
         final downloadedFile = File(
           '${temporaryDirectory.path}/$safeName',
         );
@@ -123,6 +127,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
         file = downloadedFile;
       }
+
+      if (!mounted) return;
 
       final result = await OpenFilex.open(file.path);
 
@@ -135,8 +141,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
         );
       }
     } catch (e) {
-      _showMessage('Could not open this report. Please try again.',
-          error: true);
+      _showMessage(
+        'Could not open this report. Please check the file and connection.',
+        error: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _openingReportId = null);
@@ -148,38 +156,36 @@ class _ReportsScreenState extends State<ReportsScreen> {
       String documentId,
       Map<String, dynamic> data,
       ) async {
-    if (_deletingReportId != null) return;
+    if (_deletingReportId != null || _openingReportId != null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Delete report?'),
-          content: const Text(
-            'This report will be removed from your MedVault library. '
-                'This action cannot be undone.',
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete report?'),
+        content: const Text(
+          'This report will be removed from your MedVault library. '
+              'This action cannot be undone.',
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.red,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.red,
-              ),
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     setState(() => _deletingReportId = documentId);
 
@@ -196,8 +202,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
       _showMessage('Report deleted successfully.');
     } catch (e) {
-      _showMessage('Could not delete this report. Please try again.',
-          error: true);
+      _showMessage(
+        'Could not delete this report. Please try again.',
+        error: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _deletingReportId = null);
@@ -226,7 +234,7 @@ Do not diagnose me or recommend treatment.
       context,
       MaterialPageRoute(
         builder: (_) => AIAssistantScreen(
-          reportContext: reportContext,
+          initialReportContext: reportContext,
         ),
       ),
     );
@@ -309,8 +317,7 @@ Do not diagnose me or recommend treatment.
           children: [
             _buildHeader(),
             Expanded(
-              child: StreamBuilder<
-                  QuerySnapshot<Map<String, dynamic>>>(
+              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: _reportService.getReports(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
@@ -348,10 +355,11 @@ Do not diagnose me or recommend treatment.
                             110,
                           ),
                           itemCount: reports.length,
-                          separatorBuilder: (_, __) =>
+                          separatorBuilder: (_, index) =>
                           const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final document = reports[index];
+
                             return _buildReportCard(
                               document.id,
                               document.data(),
@@ -551,7 +559,7 @@ Do not diagnose me or recommend treatment.
         padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
         itemCount: _filters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final filter = _filters[index];
           final selected = _selectedFilter == filter;
@@ -593,6 +601,7 @@ Do not diagnose me or recommend treatment.
     final color = _fileColor(data);
     final isOpening = _openingReportId == documentId;
     final isDeleting = _deletingReportId == documentId;
+    final isBusy = isOpening || isDeleting;
 
     return Container(
       padding: const EdgeInsets.all(15),
@@ -646,6 +655,7 @@ Do not diagnose me or recommend treatment.
                 ),
               ),
               PopupMenuButton<String>(
+                enabled: !isBusy,
                 icon: const Icon(
                   Icons.more_vert_rounded,
                   color: AppColors.muted,
@@ -727,7 +737,7 @@ Do not diagnose me or recommend treatment.
                 ),
               ),
               const Spacer(),
-              if (isOpening || isDeleting)
+              if (isBusy)
                 const SizedBox(
                   height: 18,
                   width: 18,

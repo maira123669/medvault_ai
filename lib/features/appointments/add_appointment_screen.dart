@@ -25,9 +25,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   final _formKey = GlobalKey<FormState>();
   final AppointmentService _appointmentService = AppointmentService();
 
-  final _doctorController = TextEditingController();
-  final _locationController = TextEditingController();
-  final _notesController = TextEditingController();
+  final TextEditingController _doctorController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
 
   final List<String> _specialties = [
     'General Physician',
@@ -43,8 +43,12 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   ];
 
   String _specialty = 'General Physician';
-  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
-  TimeOfDay _selectedTime = const TimeOfDay(hour: 10, minute: 0);
+
+  DateTime _selectedDate =
+  DateTime.now().add(const Duration(days: 1));
+
+  TimeOfDay _selectedTime =
+  const TimeOfDay(hour: 10, minute: 0);
 
   bool _isSaving = false;
 
@@ -56,36 +60,40 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
     final data = widget.initialData;
 
-    if (data != null) {
-      _doctorController.text =
-          (data['doctorName'] ?? '').toString();
-      _locationController.text =
-          (data['location'] ?? '').toString();
-      _notesController.text =
-          (data['notes'] ?? '').toString();
+    if (data == null) return;
 
-      final specialty = (data['specialty'] ?? '').toString();
-      if (_specialties.contains(specialty)) {
-        _specialty = specialty;
-      } else if (specialty.isNotEmpty) {
-        _specialty = 'Other';
-      }
+    _doctorController.text =
+        (data['doctorName'] ?? '').toString();
 
-      final rawDate = data['dateTime'];
-      DateTime? dateTime;
+    _locationController.text =
+        (data['location'] ?? '').toString();
 
-      if (rawDate is Timestamp) {
-        dateTime = rawDate.toDate();
-      } else if (rawDate is DateTime) {
-        dateTime = rawDate;
-      } else if (rawDate is String) {
-        dateTime = DateTime.tryParse(rawDate);
-      }
+    _notesController.text =
+        (data['notes'] ?? '').toString();
 
-      if (dateTime != null) {
-        _selectedDate = dateTime;
-        _selectedTime = TimeOfDay.fromDateTime(dateTime);
-      }
+    final specialty = (data['specialty'] ?? '').toString();
+
+    if (_specialties.contains(specialty)) {
+      _specialty = specialty;
+    } else if (specialty.isNotEmpty) {
+      _specialty = 'Other';
+    }
+
+    final rawDate = data['appointmentDateTime'] ?? data['dateTime'];
+
+    DateTime? dateTime;
+
+    if (rawDate is Timestamp) {
+      dateTime = rawDate.toDate();
+    } else if (rawDate is DateTime) {
+      dateTime = rawDate;
+    } else if (rawDate is String) {
+      dateTime = DateTime.tryParse(rawDate);
+    }
+
+    if (dateTime != null) {
+      _selectedDate = dateTime;
+      _selectedTime = TimeOfDay.fromDateTime(dateTime);
     }
   }
 
@@ -198,6 +206,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
       if (_isEditing) {
         final id = widget.appointmentId ??
+            widget.initialData?['appointmentId']?.toString() ??
             widget.initialData?['id']?.toString();
 
         if (id == null || id.isEmpty) {
@@ -205,28 +214,32 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         }
 
         await _appointmentService.updateAppointment(
-          id,
+          appointmentId: id,
           doctorName: doctorName,
           specialty: _specialty,
           location: location,
-          dateTime: dateTime,
+          appointmentDateTime: dateTime,
           notes: notes,
+          status: (widget.initialData?['status'] ?? 'Upcoming').toString(),
         );
-
-        _showMessage('Appointment updated successfully.');
       } else {
         await _appointmentService.addAppointment(
           doctorName: doctorName,
           specialty: _specialty,
           location: location,
-          dateTime: dateTime,
+          appointmentDateTime: dateTime,
           notes: notes,
         );
-
-        _showMessage('Appointment added successfully.');
       }
 
       if (!mounted) return;
+
+      _showMessage(
+        _isEditing
+            ? 'Appointment updated successfully.'
+            : 'Appointment added successfully.',
+      );
+
       Navigator.pop(context, true);
     } catch (e) {
       _showMessage(
@@ -234,7 +247,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         error: true,
       );
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -374,7 +389,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
               Icons.medical_services_outlined,
             ),
             items: _specialties.map((specialty) {
-              return DropdownMenuItem(
+              return DropdownMenuItem<String>(
                 value: specialty,
                 child: Text(specialty),
               );
@@ -410,8 +425,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           _selectionTile(
             icon: Icons.calendar_today_outlined,
             title: 'Appointment date',
-            value: DateFormat('EEEE, dd MMM yyyy')
-                .format(_selectedDate),
+            value: DateFormat('EEEE, dd MMM yyyy').format(_selectedDate),
             onTap: _pickDate,
           ),
           const Divider(height: 22, color: AppColors.border),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class MedVaultLogo extends StatelessWidget {
@@ -46,7 +47,7 @@ class MedVaultLogoPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Draw frame corner brackets if enabled
+    // Draw frame corner brackets.
     if (showFrame) {
       final framePaint = Paint()
         ..color = frameColor
@@ -58,48 +59,58 @@ class MedVaultLogoPainter extends CustomPainter {
       final cornerRadius = w * 0.18;
       final inset = w * 0.05;
 
-      final rect = RRect.fromLTRBR(
-        inset,
-        inset,
-        w - inset,
-        h - inset,
-        Radius.circular(cornerRadius),
-      );
-
-      // Draw top-left corner bracket
+      // Top-left corner.
       final pathTL = Path()
         ..moveTo(inset, inset + bracketLen)
         ..lineTo(inset, inset + cornerRadius)
-        ..arcToPoint(Offset(inset + cornerRadius, inset), radius: Radius.circular(cornerRadius))
+        ..arcToPoint(
+          Offset(inset + cornerRadius, inset),
+          radius: Radius.circular(cornerRadius),
+        )
         ..lineTo(inset + bracketLen, inset);
+
       canvas.drawPath(pathTL, framePaint);
 
-      // Draw top-right corner bracket
+      // Top-right corner.
       final pathTR = Path()
         ..moveTo(w - inset - bracketLen, inset)
         ..lineTo(w - inset - cornerRadius, inset)
-        ..arcToPoint(Offset(w - inset, inset + cornerRadius), radius: Radius.circular(cornerRadius))
+        ..arcToPoint(
+          Offset(w - inset, inset + cornerRadius),
+          radius: Radius.circular(cornerRadius),
+        )
         ..lineTo(w - inset, inset + bracketLen);
+
       canvas.drawPath(pathTR, framePaint);
 
-      // Draw bottom-left corner bracket
+      // Bottom-left corner.
       final pathBL = Path()
         ..moveTo(inset, h - inset - bracketLen)
         ..lineTo(inset, h - inset - cornerRadius)
-        ..arcToPoint(Offset(inset + cornerRadius, h - inset), radius: Radius.circular(cornerRadius), clockwise: false)
+        ..arcToPoint(
+          Offset(inset + cornerRadius, h - inset),
+          radius: Radius.circular(cornerRadius),
+          clockwise: false,
+        )
         ..lineTo(inset + bracketLen, h - inset);
+
       canvas.drawPath(pathBL, framePaint);
 
-      // Draw bottom-right corner bracket
+      // Bottom-right corner.
       final pathBR = Path()
         ..moveTo(w - inset - bracketLen, h - inset)
         ..lineTo(w - inset - cornerRadius, h - inset)
-        ..arcToPoint(Offset(w - inset, h - inset - cornerRadius), radius: Radius.circular(cornerRadius), clockwise: false)
+        ..arcToPoint(
+          Offset(w - inset, h - inset - cornerRadius),
+          radius: Radius.circular(cornerRadius),
+          clockwise: false,
+        )
         ..lineTo(w - inset, h - inset - bracketLen);
+
       canvas.drawPath(pathBR, framePaint);
     }
 
-    // Draw the stylized "M" crown logo
+    // Draw the stylized MedVault M logo.
     final logoPaint = Paint()
       ..color = logoColor
       ..style = PaintingStyle.stroke
@@ -109,7 +120,6 @@ class MedVaultLogoPainter extends CustomPainter {
 
     final logoPath = Path();
 
-    // M outline points relative to size
     final startX = w * 0.28;
     final endX = w * 0.72;
     final topY = h * 0.32;
@@ -117,11 +127,12 @@ class MedVaultLogoPainter extends CustomPainter {
     final midY = h * 0.50;
     final midX = w * 0.50;
 
-    logoPath.moveTo(startX, bottomY);
-    logoPath.lineTo(startX, topY);
-    logoPath.lineTo(midX, midY);
-    logoPath.lineTo(endX, topY);
-    logoPath.lineTo(endX, bottomY);
+    logoPath
+      ..moveTo(startX, bottomY)
+      ..lineTo(startX, topY)
+      ..lineTo(midX, midY)
+      ..lineTo(endX, topY)
+      ..lineTo(endX, bottomY);
 
     canvas.drawPath(logoPath, logoPaint);
   }

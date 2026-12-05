@@ -30,6 +30,8 @@ dependencies:
   path_provider: ^2.1.6
   open_filex: ^5.0.0
   http: ^1.6.0
+  google_mlkit_text_recognition: 1.0.3
+  pdfx: 2.11.1
 
 dev_dependencies:
   flutter_test:
@@ -40,3 +42,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/medvault_logo.png
+    - assets/images/medvault_logo.png
+    - assets/ai/medvault_v55.json

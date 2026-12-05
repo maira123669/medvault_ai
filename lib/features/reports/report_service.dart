@@ -3,9 +3,24 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:uuid/uuid.dart';
+
+class OcrResult {
+  final String text;
+  final String status;
+  final int pagesProcessed;
+
+  const OcrResult({
+    required this.text,
+    required this.status,
+    this.pagesProcessed = 0,
+  });
+}
 
 class ReportService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -25,44 +40,151 @@ class ReportService {
         .collection('reports');
   }
 
-  Future<String?> pickAndSaveReport() async {
+  Future<File?> pickReportFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
     );
 
-    if (result == null || result.files.single.path == null) {
-      return null;
+    if (result == null || result.files.isEmpty) return null;
+
+    final path = result.files.single.path;
+    if (path == null) {
+      throw Exception('The selected file could not be accessed.');
     }
 
-    final selected = result.files.single;
-
-    return _saveFile(
-      File(selected.path!),
-      selected.name,
-      selected.extension ?? 'unknown',
-      selected.size,
-    );
+    return File(path);
   }
 
-  Future<String?> pickAndSaveImage(ImageSource source) async {
+  Future<File?> pickImageFile(ImageSource source) async {
     final image = await _imagePicker.pickImage(source: source);
-
     if (image == null) return null;
-
-    final file = File(image.path);
-    final size = await file.length();
-    final extension = image.name.split('.').last;
-
-    return _saveFile(file, image.name, extension, size);
+    return File(image.path);
   }
 
-  Future<String> _saveFile(
-      File source,
-      String originalName,
-      String extension,
-      int size,
-      ) async {
+  Future<OcrResult> extractText(File file) async {
+    if (!await file.exists()) {
+      throw Exception('Selected file could not be found.');
+    }
+
+    final extension = file.path.split('.').last.toLowerCase();
+
+    if (extension == 'pdf') {
+      return _extractPdfText(file);
+    }
+
+    if (['png', 'jpg', 'jpeg'].contains(extension)) {
+      return _extractImageText(file);
+    }
+
+    return const OcrResult(text: '', status: 'unsupported');
+  }
+
+  Future<OcrResult> _extractImageText(File file) async {
+    final recognizer = TextRecognizer(
+      script: TextRecognitionScript.latin,
+    );
+
+    try {
+      final inputImage = InputImage.fromFilePath(file.path);
+      final result = await recognizer.processImage(inputImage);
+      final text = result.text.trim();
+
+      return OcrResult(
+        text: text,
+        status: text.isEmpty ? 'no_text' : 'success',
+        pagesProcessed: 1,
+      );
+    } finally {
+      await recognizer.close();
+    }
+  }
+
+  Future<OcrResult> _extractPdfText(File file) async {
+    final recognizer = TextRecognizer(
+      script: TextRecognitionScript.latin,
+    );
+
+    PdfDocument? document;
+    File? temporaryImage;
+
+    try {
+      document = await PdfDocument.openFile(file.path);
+
+      final totalPages = document.pagesCount;
+      final pagesToProcess = totalPages > 10 ? 10 : totalPages;
+
+      final tempDirectory = await getTemporaryDirectory();
+      temporaryImage = File(
+        '${tempDirectory.path}/medvault_ocr_page.png',
+      );
+
+      final extractedPages = <String>[];
+
+      for (var pageNumber = 1;
+      pageNumber <= pagesToProcess;
+      pageNumber++) {
+        final page = await document.getPage(pageNumber);
+
+        try {
+          final rendered = await page.render(
+            width: page.width * 2,
+            height: page.height * 2,
+            format: PdfPageImageFormat.png,
+          );
+
+                    if (rendered == null) {
+            continue;
+          }
+
+          await temporaryImage.writeAsBytes(
+            rendered.bytes,
+            flush: true,
+          );
+
+          final inputImage = InputImage.fromFilePath(
+            temporaryImage.path,
+          );
+
+          final result = await recognizer.processImage(inputImage);
+          final pageText = result.text.trim();
+
+          if (pageText.isNotEmpty) {
+            extractedPages.add(
+              '--- Page $pageNumber ---\n$pageText',
+            );
+          }
+        } finally {
+          await page.close();
+        }
+      }
+
+      final text = extractedPages.join('\n\n').trim();
+
+      return OcrResult(
+        text: text,
+        status: text.isEmpty ? 'no_text' : 'success',
+        pagesProcessed: pagesToProcess,
+      );
+    } finally {
+      if (temporaryImage != null &&
+          await temporaryImage.exists()) {
+        await temporaryImage.delete();
+      }
+
+      await document?.close();
+      await recognizer.close();
+    }
+  }
+
+  Future<String> saveReport({
+    required File source,
+    required String originalName,
+    required String category,
+    required String description,
+    required String extractedText,
+    required String ocrStatus,
+  }) async {
     final user = _auth.currentUser;
 
     if (user == null) {
@@ -82,6 +204,10 @@ class ReportService {
     await directory.create(recursive: true);
 
     final id = const Uuid().v4();
+    final extension = originalName.contains('.')
+        ? originalName.split('.').last.toLowerCase()
+        : 'unknown';
+
     final safeName = originalName.replaceAll(
       RegExp(r'[^a-zA-Z0-9._-]'),
       '_',
@@ -93,20 +219,30 @@ class ReportService {
 
     await source.copy(destination.path);
 
+    // Keep the extracted text below Firestore's document size limit.
+    final safeExtractedText = extractedText.length > 40000
+        ? extractedText.substring(0, 40000)
+        : extractedText;
+
     try {
       await _reports.doc(id).set({
         'reportId': id,
         'fileName': originalName,
-        'fileType': extension.toLowerCase(),
+        'fileType': extension,
+        'category': category,
+        'description': description,
         'localPath': destination.path,
-        'fileSize': size,
+        'fileSize': await destination.length(),
+        'extractedText': safeExtractedText,
+        'ocrStatus': ocrStatus,
+        'ocrEngine': 'Google ML Kit - Latin',
         'createdAt': FieldValue.serverTimestamp(),
         'storageType': 'local',
         'status': 'saved',
       });
 
       return id;
-    } catch (e) {
+    } catch (_) {
       if (await destination.exists()) {
         await destination.delete();
       }
@@ -122,12 +258,26 @@ class ReportService {
 
   Future<void> deleteReport(
       String reportId,
-      String localPath,
-      ) async {
-    final file = File(localPath);
+      String localPath, {
+        String? downloadUrl,
+      }) async {
+    if (localPath.isNotEmpty) {
+      final file = File(localPath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    }
 
-    if (await file.exists()) {
-      await file.delete();
+    // Support deleting older reports that may already have a Storage URL.
+    if (downloadUrl != null && downloadUrl.isNotEmpty) {
+      try {
+        await FirebaseStorage.instance
+            .refFromURL(downloadUrl)
+            .delete();
+      } catch (_) {
+        // Continue deleting the Firestore record if the remote file
+        // is already missing or cannot be reached.
+      }
     }
 
     await _reports.doc(reportId).delete();

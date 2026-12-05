@@ -1,9 +1,10 @@
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/services/report_service.dart';
+import 'report_service.dart';
 
 class UploadScreen extends StatefulWidget {
   const UploadScreen({super.key});
@@ -16,7 +17,6 @@ class _UploadScreenState extends State<UploadScreen> {
   final ReportService _reportService = ReportService();
   final TextEditingController _descriptionController =
   TextEditingController();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   String _selectedCategory = 'Lab Result';
   bool _isSaving = false;
@@ -36,13 +36,24 @@ class _UploadScreenState extends State<UploadScreen> {
     super.dispose();
   }
 
-  Future<void> _saveReport(
-      Future<String?> Function() saveAction,
+  void _showMessage(String message, {bool isError = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor:
+        isError ? AppColors.red : AppColors.dark,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _handleUpload(
+      Future<File?> Function() picker,
       String source,
       ) async {
     if (_isSaving) return;
-
-    if (!_formKey.currentState!.validate()) return;
 
     setState(() {
       _isSaving = true;
@@ -50,23 +61,72 @@ class _UploadScreenState extends State<UploadScreen> {
     });
 
     try {
-      final result = await saveAction();
+      final file = await picker();
 
       if (!mounted) return;
 
-      if (result == null) {
+      if (file == null) {
         _showMessage('No file was selected.');
         return;
       }
 
-      _showMessage('Report saved successfully.');
-      Navigator.pop(context, true);
-    } catch (error) {
+      _showMessage('Reading your report...');
+
+      OcrResult ocrResult;
+
+      try {
+        ocrResult = await _reportService.extractText(file);
+      } catch (error) {
+        debugPrint('OCR error: $error');
+
+        ocrResult = const OcrResult(
+          text: '',
+          status: 'failed',
+        );
+      }
+
       if (!mounted) return;
-      _showMessage(
-        'Unable to save the report. Please try again.',
-        isError: true,
+
+      final fileName = file.path.split(Platform.pathSeparator).last;
+
+      final reviewedText = await _showOcrReview(
+        initialText: ocrResult.text,
+        status: ocrResult.status,
+        pagesProcessed: ocrResult.pagesProcessed,
       );
+
+      if (!mounted) return;
+
+      if (reviewedText == null) {
+        _showMessage('Report upload cancelled.');
+        return;
+      }
+
+      final reportId = await _reportService.saveReport(
+        source: file,
+        originalName: fileName,
+        category: _selectedCategory,
+        description: _descriptionController.text.trim(),
+        extractedText: reviewedText,
+        ocrStatus: ocrResult.status,
+      );
+
+      if (!mounted) return;
+
+      debugPrint('MedVault report saved: $reportId');
+
+      _showMessage('Report and extracted text saved successfully.');
+      Navigator.pop(context, true);
+    } catch (error, stackTrace) {
+      debugPrint('Report upload error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (mounted) {
+        _showMessage(
+          'Unable to save the report. Please try again.',
+          isError: true,
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -77,14 +137,158 @@ class _UploadScreenState extends State<UploadScreen> {
     }
   }
 
-  void _showMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.red : AppColors.dark,
-        behavior: SnackBarBehavior.floating,
-      ),
+  Future<String?> _showOcrReview({
+    required String initialText,
+    required String status,
+    required int pagesProcessed,
+  }) async {
+    final controller = TextEditingController(text: initialText);
+
+    final result = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: const Text(
+            'Review extracted text',
+            style: TextStyle(
+              color: AppColors.dark,
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+            ),
+          ),
+          content: SizedBox(
+            width: 500,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.pale,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.document_scanner_rounded,
+                          color: AppColors.teal,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            status == 'success'
+                                ? 'Text extracted. Please check it carefully before saving.'
+                                : status == 'no_text'
+                                ? 'No readable text was detected. You can still save the original document.'
+                                : 'Text extraction was unsuccessful. You can still save the original document and add text manually.',
+                            style: const TextStyle(
+                              color: AppColors.dark,
+                              fontSize: 12,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (pagesProcessed > 0) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '$pagesProcessed page(s) processed.',
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Extracted report content',
+                    style: TextStyle(
+                      color: AppColors.dark,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: controller,
+                    minLines: 8,
+                    maxLines: 14,
+                    maxLength: 40000,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: 'Extracted text will appear here...',
+                      filled: true,
+                      fillColor: const Color(0xFFF8FBFA),
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(13),
+                        borderSide: const BorderSide(
+                          color: AppColors.border,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(13),
+                        borderSide: const BorderSide(
+                          color: AppColors.border,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(13),
+                        borderSide: const BorderSide(
+                          color: AppColors.teal,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'OCR can misread medical names, numbers, units and dates. Compare this text with the original report before relying on it.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.muted),
+              ),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, controller.text.trim());
+              },
+              child: const Text('Save report'),
+            ),
+          ],
+        );
+      },
     );
+
+    controller.dispose();
+    return result;
   }
 
   Future<void> _showImageOptions() async {
@@ -132,7 +336,12 @@ class _UploadScreenState extends State<UploadScreen> {
                         subtitle: 'Take a new photo',
                         onTap: () {
                           Navigator.pop(sheetContext);
-                          _saveImage(ImageSource.camera);
+                          _handleUpload(
+                                () => _reportService.pickImageFile(
+                              ImageSource.camera,
+                            ),
+                            'Camera',
+                          );
                         },
                       ),
                     ),
@@ -144,7 +353,12 @@ class _UploadScreenState extends State<UploadScreen> {
                         subtitle: 'Choose an image',
                         onTap: () {
                           Navigator.pop(sheetContext);
-                          _saveImage(ImageSource.gallery);
+                          _handleUpload(
+                                () => _reportService.pickImageFile(
+                              ImageSource.gallery,
+                            ),
+                            'Gallery',
+                          );
                         },
                       ),
                     ),
@@ -203,27 +417,6 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 
-  Future<void> _saveImage(ImageSource source) async {
-    await _saveReport(
-          () => _reportService.pickAndSaveImage(
-        source,
-        category: _selectedCategory,
-        description: _descriptionController.text.trim(),
-      ),
-      source == ImageSource.camera ? 'Camera' : 'Gallery',
-    );
-  }
-
-  Future<void> _savePdf() async {
-    await _saveReport(
-          () => _reportService.pickAndSaveReport(
-        category: _selectedCategory,
-        description: _descriptionController.text.trim(),
-      ),
-      'PDF / File',
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -248,112 +441,114 @@ class _UploadScreenState extends State<UploadScreen> {
         ),
       ),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
-              _buildIntroCard(),
-              const SizedBox(height: 24),
-              _sectionTitle('Report category'),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: _selectedCategory,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(
-                    Icons.category_outlined,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            _buildIntroCard(),
+            const SizedBox(height: 24),
+            _sectionTitle('Report category'),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCategory,
+              decoration: const InputDecoration(
+                prefixIcon: Icon(
+                  Icons.category_outlined,
+                  color: AppColors.teal,
+                ),
+                hintText: 'Select report category',
+              ),
+              items: _categories.map((category) {
+                return DropdownMenuItem<String>(
+                  value: category,
+                  child: Text(category),
+                );
+              }).toList(),
+              onChanged: _isSaving
+                  ? null
+                  : (value) {
+                if (value != null) {
+                  setState(() => _selectedCategory = value);
+                }
+              },
+            ),
+            const SizedBox(height: 22),
+            _sectionTitle('Description'),
+            const SizedBox(height: 10),
+            TextFormField(
+              controller: _descriptionController,
+              enabled: !_isSaving,
+              maxLines: 3,
+              maxLength: 250,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText:
+                'Example: Blood test report from December 2026',
+                alignLabelWithHint: true,
+                prefixIcon: Padding(
+                  padding: EdgeInsets.only(bottom: 48),
+                  child: Icon(
+                    Icons.notes_rounded,
                     color: AppColors.teal,
                   ),
-                  hintText: 'Select report category',
                 ),
-                items: _categories.map((category) {
-                  return DropdownMenuItem<String>(
-                    value: category,
-                    child: Text(category),
-                  );
-                }).toList(),
-                onChanged: _isSaving
-                    ? null
-                    : (value) {
-                  if (value != null) {
-                    setState(() => _selectedCategory = value);
-                  }
-                },
               ),
-              const SizedBox(height: 22),
-              _sectionTitle('Description'),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: _descriptionController,
-                enabled: !_isSaving,
-                maxLines: 3,
-                maxLength: 250,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText:
-                  'Example: Blood test report from December 2026',
-                  alignLabelWithHint: true,
-                  prefixIcon: Padding(
-                    padding: EdgeInsets.only(bottom: 48),
-                    child: Icon(
-                      Icons.notes_rounded,
-                      color: AppColors.teal,
+            ),
+            const SizedBox(height: 18),
+            _sectionTitle('Choose your file'),
+            const SizedBox(height: 5),
+            const Text(
+              'Select a PDF document or an image of your report.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _buildUploadOption(
+              icon: Icons.picture_as_pdf_rounded,
+              iconColor: const Color(0xFFD9534F),
+              title: 'Upload PDF',
+              subtitle: 'Choose a PDF from your device',
+              buttonText: 'Browse files',
+              isLoading: _selectedSource == 'PDF / File',
+              onTap: () {
+                _handleUpload(
+                  _reportService.pickReportFile,
+                  'PDF / File',
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            _buildUploadOption(
+              icon: Icons.image_rounded,
+              iconColor: AppColors.teal,
+              title: 'Upload image',
+              subtitle: 'Choose a photo or scan a report',
+              buttonText: 'Choose image',
+              isLoading: _selectedSource == 'Camera' ||
+                  _selectedSource == 'Gallery',
+              onTap: _showImageOptions,
+            ),
+            const SizedBox(height: 22),
+            _buildPrivacyNote(),
+            const SizedBox(height: 20),
+            if (_isSaving)
+              const Column(
+                children: [
+                  CircularProgressIndicator(
+                    color: AppColors.teal,
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Processing your report...',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
                     ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: 18),
-              _sectionTitle('Choose your file'),
-              const SizedBox(height: 5),
-              const Text(
-                'Select a PDF document or an image of your report.',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 14),
-              _buildUploadOption(
-                icon: Icons.picture_as_pdf_rounded,
-                iconColor: const Color(0xFFD9534F),
-                title: 'Upload PDF',
-                subtitle: 'Choose a PDF from your device',
-                buttonText: 'Browse files',
-                isLoading: _selectedSource == 'PDF / File',
-                onTap: _savePdf,
-              ),
-              const SizedBox(height: 12),
-              _buildUploadOption(
-                icon: Icons.image_rounded,
-                iconColor: AppColors.teal,
-                title: 'Upload image',
-                subtitle: 'Choose a photo or scan a report',
-                buttonText: 'Choose image',
-                isLoading: _selectedSource == 'Camera' ||
-                    _selectedSource == 'Gallery',
-                onTap: _showImageOptions,
-              ),
-              const SizedBox(height: 22),
-              _buildPrivacyNote(),
-              const SizedBox(height: 20),
-              if (_isSaving)
-                const Column(
-                  children: [
-                    CircularProgressIndicator(
-                      color: AppColors.teal,
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      'Saving your report...',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -514,7 +709,9 @@ class _UploadScreenState extends State<UploadScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFBF0),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF0E5C7)),
+        border: Border.all(
+          color: const Color(0xFFF0E5C7),
+        ),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,

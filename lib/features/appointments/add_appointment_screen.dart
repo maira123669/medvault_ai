@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -10,15 +9,10 @@ class AddAppointmentScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
   final String? appointmentId;
 
-  const AddAppointmentScreen({
-    super.key,
-    this.initialData,
-    this.appointmentId,
-  });
+  const AddAppointmentScreen({super.key, this.initialData, this.appointmentId});
 
   @override
-  State<AddAppointmentScreen> createState() =>
-      _AddAppointmentScreenState();
+  State<AddAppointmentScreen> createState() => _AddAppointmentScreenState();
 }
 
 class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
@@ -44,11 +38,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
   String _specialty = 'General Physician';
 
-  DateTime _selectedDate =
-  DateTime.now().add(const Duration(days: 1));
+  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
 
-  TimeOfDay _selectedTime =
-  const TimeOfDay(hour: 10, minute: 0);
+  TimeOfDay _selectedTime = const TimeOfDay(hour: 10, minute: 0);
 
   bool _isSaving = false;
 
@@ -62,14 +54,11 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
     if (data == null) return;
 
-    _doctorController.text =
-        (data['doctorName'] ?? '').toString();
+    _doctorController.text = (data['doctorName'] ?? '').toString();
 
-    _locationController.text =
-        (data['location'] ?? '').toString();
+    _locationController.text = (data['location'] ?? '').toString();
 
-    _notesController.text =
-        (data['notes'] ?? '').toString();
+    _notesController.text = (data['notes'] ?? '').toString();
 
     final specialty = (data['specialty'] ?? '').toString();
 
@@ -122,9 +111,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate.isBefore(now)
-          ? now
-          : _selectedDate,
+      initialDate: _selectedDate.isBefore(now) ? now : _selectedDate,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 5),
       builder: (context, child) {
@@ -189,10 +176,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_appointmentDateTime.isBefore(DateTime.now())) {
-      _showMessage(
-        'Please choose a future appointment time.',
-        error: true,
-      );
+      _showMessage('Please choose a future appointment time.', error: true);
       return;
     }
 
@@ -205,7 +189,8 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       final dateTime = _appointmentDateTime;
 
       if (_isEditing) {
-        final id = widget.appointmentId ??
+        final id =
+            widget.appointmentId ??
             widget.initialData?['appointmentId']?.toString() ??
             widget.initialData?['id']?.toString();
 
@@ -296,10 +281,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
               const Center(
                 child: Text(
                   'Keep your healthcare visits organized.',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
                 ),
               ),
             ],
@@ -318,11 +300,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.calendar_month_rounded,
-            color: AppColors.teal,
-            size: 35,
-          ),
+          Icon(Icons.calendar_month_rounded, color: AppColors.teal, size: 35),
           SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -467,10 +445,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 10),
                 ),
                 const SizedBox(height: 5),
                 Text(
@@ -501,13 +476,11 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         maxLines: 4,
         maxLength: 500,
         textCapitalization: TextCapitalization.sentences,
-        decoration: _decoration(
-          'Notes (optional)',
-          Icons.notes_rounded,
-        ).copyWith(
-          hintText: 'Add symptoms, questions or visit reminders...',
-          alignLabelWithHint: true,
-        ),
+        decoration: _decoration('Notes (optional)', Icons.notes_rounded)
+            .copyWith(
+              hintText: 'Add symptoms, questions or visit reminders...',
+              alignLabelWithHint: true,
+            ),
       ),
     );
   }
@@ -523,9 +496,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       controller: controller,
       validator: validator,
       textCapitalization: TextCapitalization.words,
-      decoration: _decoration(label, icon).copyWith(
-        hintText: hint,
-      ),
+      decoration: _decoration(label, icon).copyWith(hintText: hint),
     );
   }
 
@@ -535,10 +506,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       prefixIcon: Icon(icon, color: AppColors.teal, size: 20),
       filled: true,
       fillColor: AppColors.background,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 15,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
         borderSide: const BorderSide(color: AppColors.border),
@@ -549,10 +517,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: AppColors.teal,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
@@ -580,18 +545,16 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         onPressed: _isSaving ? null : _saveAppointment,
         icon: _isSaving
             ? const SizedBox(
-          height: 18,
-          width: 18,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
-        )
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
             : Icon(
-          _isEditing
-              ? Icons.save_outlined
-              : Icons.calendar_month_rounded,
-        ),
+                _isEditing ? Icons.save_outlined : Icons.calendar_month_rounded,
+              ),
         label: Text(
           _isSaving
               ? 'Saving...'
@@ -605,10 +568,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
     );

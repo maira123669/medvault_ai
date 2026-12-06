@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -20,12 +19,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   String _selectedFilter = 'Upcoming';
   String? _processingId;
 
-  final List<String> _filters = [
-    'Upcoming',
-    'Completed',
-    'Cancelled',
-    'All',
-  ];
+  final List<String> _filters = ['Upcoming', 'Completed', 'Cancelled', 'All'];
 
   DateTime? _appointmentDate(dynamic value) {
     if (value is Timestamp) return value.toDate();
@@ -47,8 +41,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   }
 
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterAppointments(
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
-      ) {
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
     final now = DateTime.now();
 
     return docs.where((doc) {
@@ -58,14 +52,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
       switch (_selectedFilter) {
         case 'Upcoming':
-          return status == 'Upcoming' &&
-              date != null &&
-              !date.isBefore(now);
+          return status == 'Upcoming' && date != null && !date.isBefore(now);
         case 'Completed':
           return status == 'Completed' ||
-              (status == 'Upcoming' &&
-                  date != null &&
-                  date.isBefore(now));
+              (status == 'Upcoming' && date != null && date.isBefore(now));
         case 'Cancelled':
           return status == 'Cancelled';
         default:
@@ -77,21 +67,15 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   Future<void> _addAppointment() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const AddAppointmentScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const AddAppointmentScreen()),
     );
   }
 
-  Future<void> _editAppointment(
-      Map<String, dynamic> data,
-      ) async {
+  Future<void> _editAppointment(Map<String, dynamic> data) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => AddAppointmentScreen(
-          initialData: data,
-        ),
+        builder: (_) => AddAppointmentScreen(initialData: data),
       ),
     );
   }
@@ -104,18 +88,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         content: const Text(
           'Are you sure you want to cancel this appointment?',
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Keep appointment'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Cancel appointment'),
           ),
@@ -151,9 +131,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
           ),
@@ -196,16 +174,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           children: [
             _buildHeader(),
             Expanded(
-              child: StreamBuilder<
-                  QuerySnapshot<Map<String, dynamic>>>(
+              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: _appointmentService.getAppointments(),
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState ==
-                      ConnectionState.waiting) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.teal,
-                      ),
+                      child: CircularProgressIndicator(color: AppColors.teal),
                     );
                   }
 
@@ -224,23 +198,23 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                         child: filtered.isEmpty
                             ? _buildEmptyState()
                             : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
-                            20,
-                            12,
-                            20,
-                            110,
-                          ),
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, __) =>
-                          const SizedBox(height: 13),
-                          itemBuilder: (context, index) {
-                            final doc = filtered[index];
-                            return _buildAppointmentCard(
-                              doc.id,
-                              doc.data(),
-                            );
-                          },
-                        ),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  12,
+                                  20,
+                                  110,
+                                ),
+                                itemCount: filtered.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 13),
+                                itemBuilder: (context, index) {
+                                  final doc = filtered[index];
+                                  return _buildAppointmentCard(
+                                    doc.id,
+                                    doc.data(),
+                                  );
+                                },
+                              ),
                       ),
                     ],
                   );
@@ -297,10 +271,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 SizedBox(height: 3),
                 Text(
                   'Manage your healthcare visits',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),
@@ -311,8 +282,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   }
 
   Widget _buildStatistics(
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
-      ) {
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
     final now = DateTime.now();
 
     final upcoming = docs.where((doc) {
@@ -364,17 +335,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
   }
 
-  Widget _statCard(
-      String label,
-      String value,
-      IconData icon,
-      Color color,
-      ) {
+  Widget _statCard(String label, String value, IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 14,
-        horizontal: 10,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -444,10 +407,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
   }
 
-  Widget _buildAppointmentCard(
-      String id,
-      Map<String, dynamic> data,
-      ) {
+  Widget _buildAppointmentCard(String id, Map<String, dynamic> data) {
     final doctor = (data['doctorName'] ?? 'Doctor').toString();
     final specialty = (data['specialty'] ?? 'General').toString();
     final location = (data['location'] ?? 'Location not provided').toString();
@@ -513,10 +473,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(9),
@@ -582,10 +539,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   location,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
                 ),
               ),
             ],
@@ -596,10 +550,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               'Note: ${data['notes']}',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-              ),
+              style: const TextStyle(color: AppColors.muted, fontSize: 11),
             ),
           ],
           const SizedBox(height: 12),
@@ -630,23 +581,16 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   ),
                   TextButton(
                     onPressed: () => _cancelAppointment(id),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.red,
-                    ),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.red),
                     child: const Text('Cancel'),
                   ),
                 ],
                 if (status == 'Cancelled' || status == 'Completed')
                   TextButton.icon(
                     onPressed: () => _deleteAppointment(id),
-                    icon: const Icon(
-                      Icons.delete_outline_rounded,
-                      size: 16,
-                    ),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
                     label: const Text('Delete'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.red,
-                    ),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.red),
                   ),
               ],
             ),
@@ -692,10 +636,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             const Text(
               'Your appointment schedule will appear here.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
             if (isUpcoming) ...[
               const SizedBox(height: 18),
@@ -739,9 +680,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: () => setState(() {}),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.teal,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
               child: const Text('Try again'),
             ),
           ],

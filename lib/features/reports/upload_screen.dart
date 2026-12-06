@@ -15,8 +15,7 @@ class UploadScreen extends StatefulWidget {
 
 class _UploadScreenState extends State<UploadScreen> {
   final ReportService _reportService = ReportService();
-  final TextEditingController _descriptionController =
-  TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
 
   String _selectedCategory = 'Lab Result';
   bool _isSaving = false;
@@ -42,17 +41,16 @@ class _UploadScreenState extends State<UploadScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-        isError ? AppColors.red : AppColors.dark,
+        backgroundColor: isError ? AppColors.red : AppColors.dark,
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
   Future<void> _handleUpload(
-      Future<File?> Function() picker,
-      String source,
-      ) async {
+    Future<File?> Function() picker,
+    String source,
+  ) async {
     if (_isSaving) return;
 
     setState(() {
@@ -79,10 +77,7 @@ class _UploadScreenState extends State<UploadScreen> {
       } catch (error) {
         debugPrint('OCR error: $error');
 
-        ocrResult = const OcrResult(
-          text: '',
-          status: 'failed',
-        );
+        ocrResult = const OcrResult(text: '', status: 'failed');
       }
 
       if (!mounted) return;
@@ -232,15 +227,11 @@ class _UploadScreenState extends State<UploadScreen> {
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(13),
-                        borderSide: const BorderSide(
-                          color: AppColors.border,
-                        ),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(13),
-                        borderSide: const BorderSide(
-                          color: AppColors.border,
-                        ),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(13),
@@ -298,9 +289,7 @@ class _UploadScreenState extends State<UploadScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -337,7 +326,7 @@ class _UploadScreenState extends State<UploadScreen> {
                         onTap: () {
                           Navigator.pop(sheetContext);
                           _handleUpload(
-                                () => _reportService.pickImageFile(
+                            () => _reportService.pickImageFile(
                               ImageSource.camera,
                             ),
                             'Camera',
@@ -354,7 +343,7 @@ class _UploadScreenState extends State<UploadScreen> {
                         onTap: () {
                           Navigator.pop(sheetContext);
                           _handleUpload(
-                                () => _reportService.pickImageFile(
+                            () => _reportService.pickImageFile(
                               ImageSource.gallery,
                             ),
                             'Gallery',
@@ -382,10 +371,7 @@ class _UploadScreenState extends State<UploadScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(17),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: 20,
-          horizontal: 10,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
         decoration: BoxDecoration(
           color: AppColors.pale,
           borderRadius: BorderRadius.circular(17),
@@ -406,10 +392,7 @@ class _UploadScreenState extends State<UploadScreen> {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-              ),
+              style: const TextStyle(color: AppColors.muted, fontSize: 11),
             ),
           ],
         ),
@@ -431,13 +414,8 @@ class _UploadScreenState extends State<UploadScreen> {
           ),
         ),
         leading: IconButton(
-          onPressed: _isSaving
-              ? null
-              : () => Navigator.maybePop(context),
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 19,
-          ),
+          onPressed: _isSaving ? null : () => Navigator.maybePop(context),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
         ),
       ),
       body: SafeArea(
@@ -466,10 +444,10 @@ class _UploadScreenState extends State<UploadScreen> {
               onChanged: _isSaving
                   ? null
                   : (value) {
-                if (value != null) {
-                  setState(() => _selectedCategory = value);
-                }
-              },
+                      if (value != null) {
+                        setState(() => _selectedCategory = value);
+                      }
+                    },
             ),
             const SizedBox(height: 22),
             _sectionTitle('Description'),
@@ -481,15 +459,11 @@ class _UploadScreenState extends State<UploadScreen> {
               maxLength: 250,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                hintText:
-                'Example: Blood test report from December 2026',
+                hintText: 'Example: Blood test report from December 2026',
                 alignLabelWithHint: true,
                 prefixIcon: Padding(
                   padding: EdgeInsets.only(bottom: 48),
-                  child: Icon(
-                    Icons.notes_rounded,
-                    color: AppColors.teal,
-                  ),
+                  child: Icon(Icons.notes_rounded, color: AppColors.teal),
                 ),
               ),
             ),
@@ -498,10 +472,7 @@ class _UploadScreenState extends State<UploadScreen> {
             const SizedBox(height: 5),
             const Text(
               'Select a PDF document or an image of your report.',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
             const SizedBox(height: 14),
             _buildUploadOption(
@@ -512,10 +483,7 @@ class _UploadScreenState extends State<UploadScreen> {
               buttonText: 'Browse files',
               isLoading: _selectedSource == 'PDF / File',
               onTap: () {
-                _handleUpload(
-                  _reportService.pickReportFile,
-                  'PDF / File',
-                );
+                _handleUpload(_reportService.pickReportFile, 'PDF / File');
               },
             ),
             const SizedBox(height: 12),
@@ -525,8 +493,8 @@ class _UploadScreenState extends State<UploadScreen> {
               title: 'Upload image',
               subtitle: 'Choose a photo or scan a report',
               buttonText: 'Choose image',
-              isLoading: _selectedSource == 'Camera' ||
-                  _selectedSource == 'Gallery',
+              isLoading:
+                  _selectedSource == 'Camera' || _selectedSource == 'Gallery',
               onTap: _showImageOptions,
             ),
             const SizedBox(height: 22),
@@ -535,16 +503,11 @@ class _UploadScreenState extends State<UploadScreen> {
             if (_isSaving)
               const Column(
                 children: [
-                  CircularProgressIndicator(
-                    color: AppColors.teal,
-                  ),
+                  CircularProgressIndicator(color: AppColors.teal),
                   SizedBox(height: 10),
                   Text(
                     'Processing your report...',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -661,10 +624,7 @@ class _UploadScreenState extends State<UploadScreen> {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
                 ),
               ],
             ),
@@ -675,28 +635,25 @@ class _UploadScreenState extends State<UploadScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.teal,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 11,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               visualDensity: VisualDensity.compact,
             ),
             child: isLoading
                 ? const SizedBox(
-              height: 16,
-              width: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : Text(
-              buttonText,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+                    buttonText,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -709,24 +666,18 @@ class _UploadScreenState extends State<UploadScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFBF0),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: const Color(0xFFF0E5C7),
-        ),
+        border: Border.all(color: const Color(0xFFF0E5C7)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: Color(0xFF9B792D),
-            size: 20,
-          ),
+          Icon(Icons.info_outline_rounded, color: Color(0xFF9B792D), size: 20),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'Only upload medical documents you are authorized to store. '
-                  'Keep your device protected and avoid sharing sensitive '
-                  'health information with people you do not trust.',
+              'Keep your device protected and avoid sharing sensitive '
+              'health information with people you do not trust.',
               style: TextStyle(
                 color: Color(0xFF806B3B),
                 fontSize: 11,

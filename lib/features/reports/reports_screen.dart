@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -56,17 +55,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterReports(
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> documents,
-      ) {
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> documents,
+  ) {
     return documents.where((document) {
       final data = document.data();
 
       final name = (data['fileName'] ?? '').toString().toLowerCase();
       final category = (data['category'] ?? 'General').toString();
-      final description =
-      (data['description'] ?? '').toString().toLowerCase();
+      final description = (data['description'] ?? '').toString().toLowerCase();
 
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           name.contains(_searchQuery) ||
           category.toLowerCase().contains(_searchQuery) ||
           description.contains(_searchQuery);
@@ -78,10 +77,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }).toList();
   }
 
-  Future<void> _openReport(
-      String documentId,
-      Map<String, dynamic> data,
-      ) async {
+  Future<void> _openReport(String documentId, Map<String, dynamic> data) async {
     if (_openingReportId != null || _deletingReportId != null) return;
 
     setState(() => _openingReportId = documentId);
@@ -112,14 +108,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
         final temporaryDirectory = await getTemporaryDirectory();
 
-        final safeName = fileName.replaceAll(
-          RegExp(r'[<>:"/\\|?*]'),
-          '_',
-        );
+        final safeName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
 
-        final downloadedFile = File(
-          '${temporaryDirectory.path}/$safeName',
-        );
+        final downloadedFile = File('${temporaryDirectory.path}/$safeName');
 
         await FirebaseStorage.instance
             .refFromURL(downloadUrl)
@@ -153,9 +144,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   Future<void> _deleteReport(
-      String documentId,
-      Map<String, dynamic> data,
-      ) async {
+    String documentId,
+    Map<String, dynamic> data,
+  ) async {
     if (_deletingReportId != null || _openingReportId != null) return;
 
     final confirmed = await showDialog<bool>(
@@ -164,20 +155,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
         title: const Text('Delete report?'),
         content: const Text(
           'This report will be removed from your MedVault library. '
-              'This action cannot be undone.',
+          'This action cannot be undone.',
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
           ),
@@ -213,29 +200,194 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
+  Future<void> _showReportDetails(
+    String documentId,
+    Map<String, dynamic> data,
+  ) async {
+    final name = (data['fileName'] ?? 'Medical report').toString();
+    final category = (data['category'] ?? 'General').toString();
+    final description = (data['description'] ?? '').toString();
+    final extractedText = (data['extractedText'] ?? '').toString();
+    final ocrStatus = (data['ocrStatus'] ?? 'unknown').toString();
+    final fileType = (data['fileType'] ?? 'Unknown').toString();
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Report Details',
+          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.w800),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _detailRow('Category', category),
+                _detailRow('File type', fileType.toUpperCase()),
+                _detailRow('Date saved', _formatDate(data['createdAt'])),
+                _detailRow('File size', _formatSize(data['fileSize'])),
+                _detailRow('OCR status', ocrStatus),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Description',
+                    style: TextStyle(
+                      color: AppColors.dark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    description,
+                    style: const TextStyle(color: AppColors.muted, height: 1.4),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                const Divider(color: AppColors.border),
+                const SizedBox(height: 10),
+                const Text(
+                  'Extracted Text (OCR)',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxHeight: 260),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      extractedText.isEmpty
+                          ? 'No text was extracted from this report.'
+                          : extractedText,
+                      style: const TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'OCR may misread medical terms, numbers or units. '
+                  'Always compare this text with the original report.',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text(
+              'Close',
+              style: TextStyle(color: AppColors.muted),
+            ),
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.teal,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _openReport(documentId, data);
+            },
+            icon: const Icon(Icons.open_in_new_rounded, size: 17),
+            label: const Text('Open Original'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 95,
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: AppColors.dark,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _askAIAboutReport(Map<String, dynamic> data) {
     final name = (data['fileName'] ?? 'Medical report').toString();
     final category = (data['category'] ?? 'General').toString();
     final description = (data['description'] ?? '').toString();
+    final extractedText = (data['extractedText'] ?? '').toString().trim();
 
-    final reportContext = '''
-Please help me understand this medical report.
+    final reportContext =
+        '''
+REPORT NAME: $name
+CATEGORY: $category
+DESCRIPTION: $description
 
-Report name: $name
-Category: $category
-Description: $description
+<REPORT_OCR_TEXT>
+${extractedText.isEmpty ? 'No OCR text is available for this report.' : extractedText}
+</REPORT_OCR_TEXT>
 
-Explain medical terms in simple language, identify information that may
-need clarification, and suggest questions I can ask my healthcare provider.
-Do not diagnose me or recommend treatment.
+REPORT ASSISTANCE INSTRUCTIONS:
+- Use the extracted report text when answering report-specific questions.
+- Explain medical terminology in simple language.
+- Do not invent values, units, dates, or findings.
+- If requested information is not present, clearly say so.
+- Mention when OCR text may be incomplete or inaccurate.
+- Do not diagnose any medical condition.
+- Do not recommend treatment or medication.
+- Suggest useful questions the user can ask a healthcare professional.
 ''';
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => AIAssistantScreen(
-          initialReportContext: reportContext,
-        ),
+        builder: (_) => AIAssistantScreen(initialReportContext: reportContext),
       ),
     );
   }
@@ -322,9 +474,7 @@ Do not diagnose me or recommend treatment.
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.teal,
-                      ),
+                      child: CircularProgressIndicator(color: AppColors.teal),
                     );
                   }
 
@@ -348,24 +498,24 @@ Do not diagnose me or recommend treatment.
                         child: reports.isEmpty
                             ? _buildNoResults()
                             : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
-                            20,
-                            8,
-                            20,
-                            110,
-                          ),
-                          itemCount: reports.length,
-                          separatorBuilder: (_, index) =>
-                          const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final document = reports[index];
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  8,
+                                  20,
+                                  110,
+                                ),
+                                itemCount: reports.length,
+                                separatorBuilder: (_, index) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final document = reports[index];
 
-                            return _buildReportCard(
-                              document.id,
-                              document.data(),
-                            );
-                          },
-                        ),
+                                  return _buildReportCard(
+                                    document.id,
+                                    document.data(),
+                                  );
+                                },
+                              ),
                       ),
                     ],
                   );
@@ -379,9 +529,7 @@ Do not diagnose me or recommend treatment.
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const UploadScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const UploadScreen()),
           );
         },
         backgroundColor: AppColors.teal,
@@ -432,10 +580,7 @@ Do not diagnose me or recommend treatment.
                     SizedBox(height: 3),
                     Text(
                       'Your medical documents in one place',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -456,12 +601,12 @@ Do not diagnose me or recommend treatment.
               ),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() => _searchQuery = '');
-                },
-                icon: const Icon(Icons.close_rounded),
-              )
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    )
                   : null,
               filled: true,
               fillColor: Colors.white,
@@ -476,10 +621,7 @@ Do not diagnose me or recommend treatment.
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(15),
-                borderSide: const BorderSide(
-                  color: AppColors.teal,
-                  width: 1.4,
-                ),
+                borderSide: const BorderSide(color: AppColors.teal, width: 1.4),
               ),
             ),
           ),
@@ -533,10 +675,7 @@ Do not diagnose me or recommend treatment.
                   const SizedBox(height: 3),
                   const Text(
                     'Saved in your health vault',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
@@ -590,10 +729,7 @@ Do not diagnose me or recommend treatment.
     );
   }
 
-  Widget _buildReportCard(
-      String documentId,
-      Map<String, dynamic> data,
-      ) {
+  Widget _buildReportCard(String documentId, Map<String, dynamic> data) {
     final name = (data['fileName'] ?? 'Medical document').toString();
     final category = (data['category'] ?? 'General').toString();
     final date = _formatDate(data['createdAt']);
@@ -621,11 +757,7 @@ Do not diagnose me or recommend treatment.
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
-                  _fileIcon(data),
-                  color: color,
-                  size: 25,
-                ),
+                child: Icon(_fileIcon(data), color: color, size: 25),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -661,7 +793,9 @@ Do not diagnose me or recommend treatment.
                   color: AppColors.muted,
                 ),
                 onSelected: (value) {
-                  if (value == 'open') {
+                  if (value == 'details') {
+                    _showReportDetails(documentId, data);
+                  } else if (value == 'open') {
                     _openReport(documentId, data);
                   } else if (value == 'delete') {
                     _deleteReport(documentId, data);
@@ -670,6 +804,14 @@ Do not diagnose me or recommend treatment.
                   }
                 },
                 itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'details',
+                    child: ListTile(
+                      leading: Icon(Icons.article_outlined),
+                      title: Text('View details'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
                   PopupMenuItem(
                     value: 'open',
                     child: ListTile(
@@ -717,10 +859,7 @@ Do not diagnose me or recommend treatment.
               const SizedBox(width: 5),
               Text(
                 date,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: AppColors.muted, fontSize: 11),
               ),
               const SizedBox(width: 14),
               const Icon(
@@ -731,10 +870,7 @@ Do not diagnose me or recommend treatment.
               const SizedBox(width: 5),
               Text(
                 size,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: AppColors.muted, fontSize: 11),
               ),
               const Spacer(),
               if (isBusy)
@@ -748,11 +884,8 @@ Do not diagnose me or recommend treatment.
                 )
               else
                 TextButton.icon(
-                  onPressed: () => _openReport(documentId, data),
-                  icon: const Icon(
-                    Icons.visibility_outlined,
-                    size: 16,
-                  ),
+                  onPressed: () => _showReportDetails(documentId, data),
+                  icon: const Icon(Icons.visibility_outlined, size: 16),
                   label: const Text('View'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.teal,
@@ -799,7 +932,7 @@ Do not diagnose me or recommend treatment.
             const SizedBox(height: 8),
             const Text(
               'Upload your first medical report to keep your health '
-                  'documents organized in one place.',
+              'documents organized in one place.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.muted,
@@ -812,9 +945,7 @@ Do not diagnose me or recommend treatment.
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const UploadScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const UploadScreen()),
                 );
               },
               icon: const Icon(Icons.add_rounded),
@@ -858,10 +989,7 @@ Do not diagnose me or recommend treatment.
             const SizedBox(height: 6),
             const Text(
               'Try another search term or category.',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
             TextButton(
               onPressed: () {
@@ -907,17 +1035,12 @@ Do not diagnose me or recommend treatment.
             const Text(
               'Please check your connection and try again.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: () => setState(() {}),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.teal,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
               child: const Text('Retry'),
             ),
           ],

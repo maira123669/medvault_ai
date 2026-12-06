@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_colors.dart';
 import 'firebase_options.dart';
@@ -10,9 +11,7 @@ import 'features/navigation/main_navigation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MedVaultApp());
 }
 
@@ -47,9 +46,7 @@ class MedVaultAuthGate extends StatelessWidget {
           );
         }
 
-        return snapshot.hasData
-            ? const MainNavigation()
-            : const LoginScreen();
+        return snapshot.hasData ? const MainNavigation() : const LoginScreen();
       },
     );
   }

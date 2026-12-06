@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -9,12 +8,10 @@ class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() =>
-      _ForgotPasswordScreenState();
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState
-    extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
 
@@ -35,8 +32,7 @@ class _ForgotPasswordScreenState
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor:
-          error ? AppColors.red : AppColors.darkTeal,
+          backgroundColor: error ? AppColors.red : AppColors.darkTeal,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -87,10 +83,7 @@ class _ForgotPasswordScreenState
 
       _showMessage(message, error: true);
     } catch (_) {
-      _showMessage(
-        'Something went wrong. Please try again.',
-        error: true,
-      );
+      _showMessage('Something went wrong. Please try again.', error: true);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -117,14 +110,9 @@ class _ForgotPasswordScreenState
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 25,
-              vertical: 20,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 430,
-              ),
+              constraints: const BoxConstraints(maxWidth: 430),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -148,9 +136,7 @@ class _ForgotPasswordScreenState
 
                     Center(
                       child: Text(
-                        _emailSent
-                            ? 'Check Your Email'
-                            : 'Forgot Password?',
+                        _emailSent ? 'Check Your Email' : 'Forgot Password?',
                         style: const TextStyle(
                           color: AppColors.dark,
                           fontSize: 27,
@@ -165,9 +151,9 @@ class _ForgotPasswordScreenState
                       child: Text(
                         _emailSent
                             ? 'If an account is registered with this address, '
-                            'you should receive a password reset link.'
+                                  'you should receive a password reset link.'
                             : 'No worries! Enter your registered email address '
-                            'and we will send you a password reset link.',
+                                  'and we will send you a password reset link.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: AppColors.muted,
@@ -195,9 +181,7 @@ class _ForgotPasswordScreenState
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
-                        autofillHints: const [
-                          AutofillHints.email,
-                        ],
+                        autofillHints: const [AutofillHints.email],
                         onFieldSubmitted: (_) => _sendResetEmail(),
                         decoration: InputDecoration(
                           hintText: 'Enter your registered email',
@@ -207,8 +191,7 @@ class _ForgotPasswordScreenState
                           ),
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding:
-                          const EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 17,
                           ),
@@ -239,9 +222,8 @@ class _ForgotPasswordScreenState
                             return 'Email address is required.';
                           }
 
-                          if (!RegExp(
-                            r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                          ).hasMatch(email)) {
+                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(email)) {
                             return 'Enter a valid email address.';
                           }
 
@@ -255,34 +237,31 @@ class _ForgotPasswordScreenState
                         width: double.infinity,
                         height: 55,
                         child: ElevatedButton(
-                          onPressed:
-                          _loading ? null : _sendResetEmail,
+                          onPressed: _loading ? null : _sendResetEmail,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.teal,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(15),
                             ),
                           ),
                           child: _loading
                               ? const SizedBox(
-                            height: 23,
-                            width: 23,
-                            child:
-                            CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.4,
-                            ),
-                          )
+                                  height: 23,
+                                  width: 23,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.4,
+                                  ),
+                                )
                               : const Text(
-                            'Send Reset Link',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                                  'Send Reset Link',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                         ),
                       ),
                     ] else ...[
@@ -315,15 +294,12 @@ class _ForgotPasswordScreenState
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(15),
                             ),
                           ),
                           child: const Text(
                             'Back to Sign In',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
@@ -335,10 +311,10 @@ class _ForgotPasswordScreenState
                           onPressed: _loading
                               ? null
                               : () {
-                            setState(() {
-                              _emailSent = false;
-                            });
-                          },
+                                  setState(() {
+                                    _emailSent = false;
+                                  });
+                                },
                           child: const Text(
                             'Try another email address',
                             style: TextStyle(
@@ -358,9 +334,7 @@ class _ForgotPasswordScreenState
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.muted.withValues(
-                            alpha: 0.9,
-                          ),
+                          color: AppColors.muted.withValues(alpha: 0.9),
                         ),
                       ),
                     ),

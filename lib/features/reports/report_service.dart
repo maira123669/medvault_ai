@@ -34,10 +34,7 @@ class ReportService {
       throw Exception('Please log in first.');
     }
 
-    return _firestore
-        .collection('users')
-        .doc(user.uid)
-        .collection('reports');
+    return _firestore.collection('users').doc(user.uid).collection('reports');
   }
 
   Future<File?> pickReportFile() async {
@@ -81,14 +78,12 @@ class ReportService {
   }
 
   Future<OcrResult> _extractImageText(File file) async {
-    final recognizer = TextRecognizer(
-      script: TextRecognitionScript.latin,
-    );
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
 
     try {
       final inputImage = InputImage.fromFilePath(file.path);
       final result = await recognizer.processImage(inputImage);
-      final text = result.text.trim();
+      final text = _formatTextWithLayout(result).trim();
 
       return OcrResult(
         text: text,
@@ -101,9 +96,7 @@ class ReportService {
   }
 
   Future<OcrResult> _extractPdfText(File file) async {
-    final recognizer = TextRecognizer(
-      script: TextRecognitionScript.latin,
-    );
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
 
     PdfDocument? document;
     File? temporaryImage;
@@ -115,15 +108,11 @@ class ReportService {
       final pagesToProcess = totalPages > 10 ? 10 : totalPages;
 
       final tempDirectory = await getTemporaryDirectory();
-      temporaryImage = File(
-        '${tempDirectory.path}/medvault_ocr_page.png',
-      );
+      temporaryImage = File('${tempDirectory.path}/medvault_ocr_page.png');
 
       final extractedPages = <String>[];
 
-      for (var pageNumber = 1;
-      pageNumber <= pagesToProcess;
-      pageNumber++) {
+      for (var pageNumber = 1; pageNumber <= pagesToProcess; pageNumber++) {
         final page = await document.getPage(pageNumber);
 
         try {
@@ -133,26 +122,19 @@ class ReportService {
             format: PdfPageImageFormat.png,
           );
 
-                    if (rendered == null) {
+          if (rendered == null) {
             continue;
           }
 
-          await temporaryImage.writeAsBytes(
-            rendered.bytes,
-            flush: true,
-          );
+          await temporaryImage.writeAsBytes(rendered.bytes, flush: true);
 
-          final inputImage = InputImage.fromFilePath(
-            temporaryImage.path,
-          );
+          final inputImage = InputImage.fromFilePath(temporaryImage.path);
 
           final result = await recognizer.processImage(inputImage);
-          final pageText = result.text.trim();
+          final pageText = _formatTextWithLayout(result).trim();
 
           if (pageText.isNotEmpty) {
-            extractedPages.add(
-              '--- Page $pageNumber ---\n$pageText',
-            );
+            extractedPages.add('--- Page $pageNumber ---\n$pageText');
           }
         } finally {
           await page.close();
@@ -167,14 +149,112 @@ class ReportService {
         pagesProcessed: pagesToProcess,
       );
     } finally {
-      if (temporaryImage != null &&
-          await temporaryImage.exists()) {
+      if (temporaryImage != null && await temporaryImage.exists()) {
         await temporaryImage.delete();
       }
 
       await document?.close();
       await recognizer.close();
     }
+  }
+
+  // Reconstruct OCR text using the actual visual positions of lines.
+  // Lines on the same visual row are separated with " | ".
+  String _formatTextWithLayout(RecognizedText recognizedText) {
+    final positionedLines = <_PositionedOcrLine>[];
+
+    for (final block in recognizedText.blocks) {
+      for (final line in block.lines) {
+        final value = line.text.trim();
+
+        if (value.isEmpty) continue;
+
+        final box = line.boundingBox;
+
+        positionedLines.add(
+          _PositionedOcrLine(
+            text: value,
+            left: box.left,
+            top: box.top,
+            right: box.right,
+            bottom: box.bottom,
+          ),
+        );
+      }
+    }
+
+    if (positionedLines.isEmpty) {
+      return recognizedText.text.trim();
+    }
+
+    positionedLines.sort((a, b) {
+      final verticalOrder = a.top.compareTo(b.top);
+      if (verticalOrder != 0) return verticalOrder;
+      return a.left.compareTo(b.left);
+    });
+
+    final rows = <List<_PositionedOcrLine>>[];
+
+    for (final line in positionedLines) {
+      var matchingRow = -1;
+
+      // Search recent visual rows for a line at approximately the same height.
+      for (var rowIndex = rows.length - 1; rowIndex >= 0; rowIndex--) {
+        final row = rows[rowIndex];
+
+        final rowTop = row
+            .map((item) => item.top)
+            .reduce((a, b) => a < b ? a : b);
+
+        final rowBottom = row
+            .map((item) => item.bottom)
+            .reduce((a, b) => a > b ? a : b);
+
+        final rowCenter =
+            row.map((item) => item.centerY).reduce((a, b) => a + b) /
+            row.length;
+
+        final rowMinHeight = row
+            .map((item) => item.height)
+            .reduce((a, b) => a < b ? a : b);
+
+        final overlap =
+            (line.bottom < rowBottom ? line.bottom : rowBottom) -
+            (line.top > rowTop ? line.top : rowTop);
+
+        final centerDifference = (line.centerY - rowCenter).abs();
+
+        final sameVisualRow =
+            overlap >= rowMinHeight * 0.30 ||
+            centerDifference <= rowMinHeight * 0.45;
+
+        if (sameVisualRow) {
+          matchingRow = rowIndex;
+          break;
+        }
+
+        // Lines are sorted from top to bottom.
+        if (line.top > rowBottom + line.height) {
+          break;
+        }
+      }
+
+      if (matchingRow == -1) {
+        rows.add([line]);
+      } else {
+        rows[matchingRow].add(line);
+      }
+    }
+
+    final output = <String>[];
+
+    for (final row in rows) {
+      row.sort((a, b) => a.left.compareTo(b.left));
+
+      output.add(row.map((item) => item.text).join(' | '));
+    }
+
+    return output.join('\n');
   }
 
   Future<String> saveReport({
@@ -208,14 +288,9 @@ class ReportService {
         ? originalName.split('.').last.toLowerCase()
         : 'unknown';
 
-    final safeName = originalName.replaceAll(
-      RegExp(r'[^a-zA-Z0-9._-]'),
-      '_',
-    );
+    final safeName = originalName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
 
-    final destination = File(
-      '${directory.path}/${id}_$safeName',
-    );
+    final destination = File('${directory.path}/${id}_$safeName');
 
     await source.copy(destination.path);
 
@@ -251,16 +326,14 @@ class ReportService {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> getReports() {
-    return _reports
-        .orderBy('createdAt', descending: true)
-        .snapshots();
+    return _reports.orderBy('createdAt', descending: true).snapshots();
   }
 
   Future<void> deleteReport(
-      String reportId,
-      String localPath, {
-        String? downloadUrl,
-      }) async {
+    String reportId,
+    String localPath, {
+    String? downloadUrl,
+  }) async {
     if (localPath.isNotEmpty) {
       final file = File(localPath);
       if (await file.exists()) {
@@ -271,9 +344,7 @@ class ReportService {
     // Support deleting older reports that may already have a Storage URL.
     if (downloadUrl != null && downloadUrl.isNotEmpty) {
       try {
-        await FirebaseStorage.instance
-            .refFromURL(downloadUrl)
-            .delete();
+        await FirebaseStorage.instance.refFromURL(downloadUrl).delete();
       } catch (_) {
         // Continue deleting the Firestore record if the remote file
         // is already missing or cannot be reached.
@@ -282,4 +353,24 @@ class ReportService {
 
     await _reports.doc(reportId).delete();
   }
+}
+
+class _PositionedOcrLine {
+  final String text;
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+
+  const _PositionedOcrLine({
+    required this.text,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  double get centerY => (top + bottom) / 2;
+
+  double get height => bottom - top;
 }

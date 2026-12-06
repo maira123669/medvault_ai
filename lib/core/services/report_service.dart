@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -22,7 +23,10 @@ class ReportService {
     return _firestore.collection('users').doc(user.uid).collection('reports');
   }
 
-  Future<String?> pickAndSaveReport({String category = 'General', String description = ''}) async {
+  Future<String?> pickAndSaveReport({
+    String category = 'General',
+    String description = '',
+  }) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
@@ -102,11 +106,15 @@ class ReportService {
 
     // Upload to Firebase Storage for cloud backup (best effort)
     try {
-      final storageRef = _storage.ref().child('users/${user.uid}/reports/${id}_$safeName');
+      final storageRef = _storage.ref().child(
+        'users/${user.uid}/reports/${id}_$safeName',
+      );
       final uploadTask = await storageRef.putFile(destination);
       downloadUrl = await uploadTask.ref.getDownloadURL();
     } catch (e) {
-      debugPrint('Firebase Storage upload failed (continuing with local copy): $e');
+      debugPrint(
+        'Firebase Storage upload failed (continuing with local copy): $e',
+      );
     }
 
     try {
@@ -137,7 +145,11 @@ class ReportService {
     return _reports.orderBy('createdAt', descending: true).snapshots();
   }
 
-  Future<void> deleteReport(String reportId, String localPath, {String? downloadUrl}) async {
+  Future<void> deleteReport(
+    String reportId,
+    String localPath, {
+    String? downloadUrl,
+  }) async {
     final user = _auth.currentUser;
 
     // 1. Delete local file
@@ -149,7 +161,10 @@ class ReportService {
     // 2. Delete cloud file if user is logged in
     if (user != null) {
       try {
-        final listResult = await _storage.ref().child('users/${user.uid}/reports').listAll();
+        final listResult = await _storage
+            .ref()
+            .child('users/${user.uid}/reports')
+            .listAll();
         for (final item in listResult.items) {
           if (item.name.startsWith(reportId)) {
             await item.delete();

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
@@ -9,10 +8,7 @@ import '../../core/widgets/app_logo.dart';
 class AIAssistantScreen extends StatefulWidget {
   final String? initialReportContext;
 
-  const AIAssistantScreen({
-    super.key,
-    this.initialReportContext,
-  });
+  const AIAssistantScreen({super.key, this.initialReportContext});
 
   @override
   State<AIAssistantScreen> createState() => _AIAssistantScreenState();
@@ -42,9 +38,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     if (widget.initialReportContext != null &&
         widget.initialReportContext!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _sendMessage(
-          'Please explain this medical report in simple language.',
-        );
+        _sendMessage('Please explain this medical report in simple language.');
       });
     } else {
       _addWelcomeMessage();
@@ -63,7 +57,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       ChatMessage(
         id: _uuid.v4(),
         text:
-        'Assalamu Alaikum! I am your MedVault AI health information assistant.\n\n'
+            'Assalamu Alaikum! I am your MedVault AI health information assistant.\n\n'
             'You can ask me about medical terms, common lab tests, '
             'or how to prepare questions for your healthcare provider.\n\n'
             'How can I help you today?',
@@ -74,8 +68,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Future<void> _sendMessage([String? suggestedMessage]) async {
-    final cleanMessage =
-    (suggestedMessage ?? _messageController.text).trim();
+    final cleanMessage = (suggestedMessage ?? _messageController.text).trim();
 
     if (cleanMessage.isEmpty || _isThinking) return;
 
@@ -123,7 +116,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
           ChatMessage(
             id: _uuid.v4(),
             text:
-            'I could not connect to the AI service right now. '
+                'I could not connect to the AI service right now. '
                 'Please check your internet connection and try again.',
             isUser: false,
             timestamp: DateTime.now(),
@@ -181,12 +174,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                 widget.initialReportContext!.trim().isNotEmpty)
               _buildReportBanner(),
             Expanded(
-              child: _messages.isEmpty
-                  ? _buildEmptyChat()
-                  : _buildChatList(),
+              child: _messages.isEmpty ? _buildEmptyChat() : _buildChatList(),
             ),
-            if (_messages.length <= 1 && !_isThinking)
-              _buildSuggestions(),
+            if (_messages.length <= 1 && !_isThinking) _buildSuggestions(),
             _buildInputArea(),
           ],
         ),
@@ -232,18 +222,11 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                 SizedBox(height: 2),
                 Row(
                   children: [
-                    Icon(
-                      Icons.circle,
-                      size: 7,
-                      color: AppColors.teal,
-                    ),
+                    Icon(Icons.circle, size: 7, color: AppColors.teal),
                     SizedBox(width: 5),
                     Text(
                       'Health information assistant',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: AppColors.muted, fontSize: 10),
                     ),
                   ],
                 ),
@@ -256,10 +239,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         IconButton(
           tooltip: 'Clear conversation',
           onPressed: _clearChat,
-          icon: const Icon(
-            Icons.delete_sweep_outlined,
-            color: AppColors.muted,
-          ),
+          icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.muted),
         ),
         const SizedBox(width: 5),
       ],
@@ -277,11 +257,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.description_outlined,
-            color: AppColors.teal,
-            size: 21,
-          ),
+          Icon(Icons.description_outlined, color: AppColors.teal, size: 21),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -319,8 +295,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 17),
       child: Row(
-        mainAxisAlignment:
-        isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
@@ -363,9 +340,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                       bottomLeft: Radius.circular(isUser ? 17 : 5),
                       bottomRight: Radius.circular(isUser ? 5 : 17),
                     ),
-                    border: isUser
-                        ? null
-                        : Border.all(color: AppColors.border),
+                    border: isUser ? null : Border.all(color: AppColors.border),
                   ),
                   child: SelectableText(
                     message.text,
@@ -379,10 +354,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                 const SizedBox(height: 5),
                 Text(
                   _formatTime(message.timestamp),
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 9,
-                  ),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 9),
                 ),
               ],
             ),
@@ -399,10 +371,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 15,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(15),
@@ -422,10 +391,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               SizedBox(width: 10),
               Text(
                 'Preparing a response...',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: AppColors.muted, fontSize: 11),
               ),
             ],
           ),
@@ -468,7 +434,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             const SizedBox(height: 8),
             const Text(
               'Understand health terms and learn more about common '
-                  'medical tests in simple language.',
+              'medical tests in simple language.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.muted,
@@ -505,9 +471,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             children: _suggestions.map((suggestion) {
               return ActionChip(
                 label: Text(suggestion),
-                onPressed: _isThinking
-                    ? null
-                    : () => _sendMessage(suggestion),
+                onPressed: _isThinking ? null : () => _sendMessage(suggestion),
                 backgroundColor: Colors.white,
                 side: const BorderSide(color: AppColors.border),
                 labelStyle: const TextStyle(
@@ -531,9 +495,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: AppColors.border),
-        ),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Column(
         children: [
@@ -588,10 +550,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.send_rounded,
-                    size: 20,
-                  ),
+                  child: const Icon(Icons.send_rounded, size: 20),
                 ),
               ),
             ],
@@ -599,13 +558,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
           const SizedBox(height: 9),
           const Text(
             'AI can make mistakes. This assistant provides general '
-                'information, not a medical diagnosis or treatment plan.',
+            'information, not a medical diagnosis or treatment plan.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 9,
-              height: 1.4,
-            ),
+            style: TextStyle(color: AppColors.muted, fontSize: 9, height: 1.4),
           ),
         ],
       ),

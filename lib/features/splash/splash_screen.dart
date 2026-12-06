@@ -1,5 +1,5 @@
-
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -32,41 +32,25 @@ class _SplashScreenState extends State<SplashScreen>
     _scaleAnimation = Tween<double>(
       begin: 0.75,
       end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutBack,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeIn,
-    );
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
 
     _controller.forward();
 
-    _navigationTimer = Timer(
-      const Duration(milliseconds: 2300),
-          () {
-        if (!mounted) return;
+    _navigationTimer = Timer(const Duration(milliseconds: 2300), () {
+      if (!mounted) return;
 
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (_, __, ___) =>
-            const MedVaultAuthGate(),
-            transitionsBuilder: (_, animation, __, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
-            },
-            transitionDuration:
-            const Duration(milliseconds: 500),
-          ),
-        );
-      },
-    );
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const MedVaultAuthGate(),
+          transitionsBuilder: (_, animation, __, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          transitionDuration: const Duration(milliseconds: 500),
+        ),
+      );
+    });
   }
 
   @override
@@ -86,25 +70,14 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF17A99A),
-              Color(0xFF08796F),
-            ],
+            colors: [Color(0xFF17A99A), Color(0xFF08796F)],
           ),
         ),
         child: SafeArea(
           child: Stack(
             children: [
-              Positioned(
-                top: -90,
-                right: -80,
-                child: _circle(230),
-              ),
-              Positioned(
-                bottom: -100,
-                left: -90,
-                child: _circle(260),
-              ),
+              Positioned(top: -90, right: -80, child: _circle(230)),
+              Positioned(bottom: -100, left: -90, child: _circle(260)),
               Center(
                 child: AnimatedBuilder(
                   animation: _controller,
@@ -123,15 +96,10 @@ class _SplashScreenState extends State<SplashScreen>
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(
-                            alpha: 0.13,
-                          ),
-                          borderRadius:
-                          BorderRadius.circular(36),
+                          color: Colors.white.withValues(alpha: 0.13),
+                          borderRadius: BorderRadius.circular(36),
                           border: Border.all(
-                            color: Colors.white.withValues(
-                              alpha: 0.25,
-                            ),
+                            color: Colors.white.withValues(alpha: 0.25),
                           ),
                         ),
                         child: const MedVaultLogo(
@@ -154,9 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
                       Text(
                         'Your Personal Health Vault',
                         style: TextStyle(
-                          color: Colors.white.withValues(
-                            alpha: 0.90,
-                          ),
+                          color: Colors.white.withValues(alpha: 0.90),
                           fontSize: 15,
                           letterSpacing: 0.8,
                         ),
@@ -165,9 +131,7 @@ class _SplashScreenState extends State<SplashScreen>
                       Text(
                         'Your health records, organized.',
                         style: TextStyle(
-                          color: Colors.white.withValues(
-                            alpha: 0.75,
-                          ),
+                          color: Colors.white.withValues(alpha: 0.75),
                           fontSize: 13,
                         ),
                       ),
@@ -192,9 +156,7 @@ class _SplashScreenState extends State<SplashScreen>
                   'MADE WITH CARE FOR YOUR HEALTH',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white.withValues(
-                      alpha: 0.65,
-                    ),
+                    color: Colors.white.withValues(alpha: 0.65),
                     fontSize: 10,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w600,

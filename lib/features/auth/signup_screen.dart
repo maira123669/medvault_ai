@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -46,8 +45,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor:
-          error ? AppColors.red : AppColors.darkTeal,
+          backgroundColor: error ? AppColors.red : AppColors.darkTeal,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -85,10 +83,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (!_acceptedTerms) {
-      _showMessage(
-        'Please accept the Terms and Privacy Policy.',
-        error: true,
-      );
+      _showMessage('Please accept the Terms and Privacy Policy.', error: true);
       return;
     }
 
@@ -106,7 +101,6 @@ class _SignupScreenState extends State<SignupScreen> {
       // FirebaseAuthGate listens for the new authenticated user.
       // The root application automatically opens MainNavigation.
       _showMessage('Your MedVault account was created.');
-
     } catch (e) {
       _showMessage(_friendlyError(e), error: true);
     } finally {
@@ -123,18 +117,11 @@ class _SignupScreenState extends State<SignupScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(
-        icon,
-        color: AppColors.muted,
-        size: 21,
-      ),
+      prefixIcon: Icon(icon, color: AppColors.muted, size: 21),
       suffixIcon: suffix,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
         borderSide: const BorderSide(color: AppColors.border),
@@ -145,10 +132,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(
-          color: AppColors.teal,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
@@ -156,10 +140,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(
-          color: AppColors.red,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: AppColors.red, width: 1.5),
       ),
     );
   }
@@ -185,10 +166,7 @@ class _SignupScreenState extends State<SignupScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 22,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -278,9 +256,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           return 'Email address is required.';
                         }
 
-                        if (!RegExp(
-                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                        ).hasMatch(email)) {
+                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(email)) {
                           return 'Enter a valid email address.';
                         }
 
@@ -341,7 +318,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           onPressed: () {
                             setState(() {
                               _obscureConfirmPassword =
-                              !_obscureConfirmPassword;
+                                  !_obscureConfirmPassword;
                             });
                           },
                           icon: Icon(
@@ -375,16 +352,13 @@ class _SignupScreenState extends State<SignupScreen> {
                       onChanged: _loading
                           ? null
                           : (value) {
-                        setState(() {
-                          _acceptedTerms = value ?? false;
-                        });
-                      },
+                              setState(() {
+                                _acceptedTerms = value ?? false;
+                              });
+                            },
                       title: const Text(
                         'I agree to the Terms and Privacy Policy.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.dark,
-                        ),
+                        style: TextStyle(fontSize: 12, color: AppColors.dark),
                       ),
                     ),
 
@@ -398,8 +372,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.teal,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                          AppColors.teal.withValues(alpha: 0.6),
+                          disabledBackgroundColor: AppColors.teal.withValues(
+                            alpha: 0.6,
+                          ),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
@@ -407,20 +382,20 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                         child: _loading
                             ? const SizedBox(
-                          width: 23,
-                          height: 23,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: Colors.white,
-                          ),
-                        )
+                                width: 23,
+                                height: 23,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Text(
-                          'Create Account',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                                'Create Account',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                       ),
                     ),
 
@@ -442,14 +417,13 @@ class _SignupScreenState extends State<SignupScreen> {
                           onPressed: _loading
                               ? null
                               : () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                const LoginScreen(),
-                              ),
-                            );
-                          },
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const LoginScreen(),
+                                    ),
+                                  );
+                                },
                           child: const Text(
                             'Sign In',
                             style: TextStyle(

@@ -11,7 +11,10 @@ class AppointmentService {
     if (user == null) {
       throw Exception('Please log in first.');
     }
-    return _firestore.collection('users').doc(user.uid).collection('appointments');
+    return _firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('appointments');
   }
 
   // CREATE APPOINTMENT

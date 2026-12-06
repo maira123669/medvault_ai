@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -26,10 +25,8 @@ class MedVaultV55Engine {
   final Map<String, dynamic> _model;
 
   late final List<dynamic> _examples = _model['examples'];
-  late final Map<String, dynamic> _wordVectorizer =
-  _model['word_vectorizer'];
-  late final Map<String, dynamic> _charVectorizer =
-  _model['char_vectorizer'];
+  late final Map<String, dynamic> _wordVectorizer = _model['word_vectorizer'];
+  late final Map<String, dynamic> _charVectorizer = _model['char_vectorizer'];
   late final Map<String, dynamic> _wordMatrix = _model['word_matrix'];
   late final Map<String, dynamic> _charMatrix = _model['char_matrix'];
   late final Map<String, dynamic> _bm25 = _model['bm25'];
@@ -41,8 +38,7 @@ class MedVaultV55Engine {
       "for medical concerns.";
 
   static Future<MedVaultV55Engine> load() async {
-    final raw =
-    await rootBundle.loadString('assets/ai/medvault_v55.json');
+    final raw = await rootBundle.loadString('assets/ai/medvault_v55.json');
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final engine = MedVaultV55Engine._(decoded);
     engine._validate();
@@ -67,8 +63,7 @@ class MedVaultV55Engine {
     }
   }
 
-  void _validateMatrix(
-      Map<String, dynamic> matrix, int rows, int columns) {
+  void _validateMatrix(Map<String, dynamic> matrix, int rows, int columns) {
     final shape = List<int>.from(matrix['shape']);
     final indptr = List<int>.from(matrix['indptr']);
     final indices = List<int>.from(matrix['indices']);
@@ -93,18 +88,17 @@ class MedVaultV55Engine {
         .replaceAll('ؤ', 'و')
         .replaceAll('ئ', 'ی');
 
-    text = text.replaceAll(
-        RegExp(r'[^\w\s]', unicode: true), ' ');
+    text = text.replaceAll(RegExp(r'[^\w\s]', unicode: true), ' ');
     text = text.replaceAll(RegExp(r'\s+'), ' ');
 
     return text.trim();
   }
 
   List<String> _wordTokens(String text) {
-    return RegExp(r'[\p{L}\p{N}_]{2,}', unicode: true)
-        .allMatches(normalizeText(text))
-        .map((m) => m.group(0)!)
-        .toList();
+    return RegExp(
+      r'[\p{L}\p{N}_]{2,}',
+      unicode: true,
+    ).allMatches(normalizeText(text)).map((m) => m.group(0)!).toList();
   }
 
   List<String> _wordNgrams(String text) {
@@ -131,12 +125,11 @@ class MedVaultV55Engine {
     return output;
   }
 
-  Map<int, double> _tfidf(
-      List<String> terms, Map<String, dynamic> vectorizer) {
-    final vocabulary =
-    Map<String, dynamic>.from(vectorizer['vocabulary']);
+  Map<int, double> _tfidf(List<String> terms, Map<String, dynamic> vectorizer) {
+    final vocabulary = Map<String, dynamic>.from(vectorizer['vocabulary']);
     final idf = List<double>.from(
-        (vectorizer['idf'] as List).map((e) => (e as num).toDouble()));
+      (vectorizer['idf'] as List).map((e) => (e as num).toDouble()),
+    );
 
     final counts = <int, int>{};
 
@@ -167,11 +160,14 @@ class MedVaultV55Engine {
   }
 
   List<double> _matrixScores(
-      Map<int, double> query, Map<String, dynamic> matrix) {
+    Map<int, double> query,
+    Map<String, dynamic> matrix,
+  ) {
     final indptr = List<int>.from(matrix['indptr']);
     final indices = List<int>.from(matrix['indices']);
     final data = List<double>.from(
-        (matrix['data'] as List).map((e) => (e as num).toDouble()));
+      (matrix['data'] as List).map((e) => (e as num).toDouble()),
+    );
 
     final scores = List<double>.filled(_examples.length, 0);
 
@@ -212,17 +208,14 @@ class MedVaultV55Engine {
         final tf = frequencies[word] ?? 0;
         if (tf == 0) continue;
 
-        final documentFrequency =
-            (df[word] as num?)?.toDouble() ?? 0;
+        final documentFrequency = (df[word] as num?)?.toDouble() ?? 0;
 
         final idf = math.log(
-            1 + (n - documentFrequency + 0.5) /
-                (documentFrequency + 0.5));
+          1 + (n - documentFrequency + 0.5) / (documentFrequency + 0.5),
+        );
 
-        final denominator = tf +
-            k1 *
-                (1 - b +
-                    b * lengths[i] / math.max(average, 1));
+        final denominator =
+            tf + k1 * (1 - b + b * lengths[i] / math.max(average, 1));
 
         score += idf * (tf * (k1 + 1)) / denominator;
       }
@@ -230,8 +223,7 @@ class MedVaultV55Engine {
       scores[i] = score;
     }
 
-    final maximum =
-    scores.fold<double>(0, (a, b) => math.max(a, b));
+    final maximum = scores.fold<double>(0, (a, b) => math.max(a, b));
 
     if (maximum > 0) {
       for (var i = 0; i < scores.length; i++) {
@@ -258,14 +250,12 @@ class MedVaultV55Engine {
       return 'problem_cause';
     }
 
-    if (RegExp(
-        r'\b(what is .+ used for|why do we use|purpose of|uses of)\b')
+    if (RegExp(r'\b(what is .+ used for|why do we use|purpose of|uses of)\b')
         .hasMatch(text)) {
       return 'purpose';
     }
 
-    if (RegExp(
-        r'(کیوں.*غلطی|غلطی.*کیوں|کیوں ہو سکتی|کیوں ہوتا ہے)')
+    if (RegExp(r'(کیوں.*غلطی|غلطی.*کیوں|کیوں ہو سکتی|کیوں ہوتا ہے)')
         .hasMatch(text)) {
       return 'problem_cause';
     }
@@ -275,8 +265,7 @@ class MedVaultV55Engine {
       return 'language_preference';
     }
 
-    final patterns =
-    Map<String, dynamic>.from(_config['intent_patterns']);
+    final patterns = Map<String, dynamic>.from(_config['intent_patterns']);
 
     final found = <String>[];
 
@@ -298,22 +287,21 @@ class MedVaultV55Engine {
   }
 
   bool _containsAlias(String text, String alias) {
-  final normalizedText = normalizeText(text);
-  final normalizedAlias = normalizeText(alias);
+    final normalizedText = normalizeText(text);
+    final normalizedAlias = normalizeText(alias);
 
-  if (normalizedText.isEmpty || normalizedAlias.isEmpty) {
-    return false;
+    if (normalizedText.isEmpty || normalizedAlias.isEmpty) {
+      return false;
+    }
+
+    final paddedText = ' $normalizedText ';
+    final paddedAlias = ' $normalizedAlias ';
+
+    return paddedText.contains(paddedAlias);
   }
 
-  final paddedText = ' $normalizedText ';
-  final paddedAlias = ' $normalizedAlias ';
-
-  return paddedText.contains(paddedAlias);
-}
-
   Set<String> _concepts(String text) {
-    final aliases =
-    Map<String, dynamic>.from(_config['concept_aliases']);
+    final aliases = Map<String, dynamic>.from(_config['concept_aliases']);
     final result = <String>{};
 
     for (final entry in aliases.entries) {
@@ -328,23 +316,22 @@ class MedVaultV55Engine {
   }
 
   Set<String> _anchors(String text) {
-    final stopwords =
-    Set<String>.from(_config['anchor_stopwords']);
+    final stopwords = Set<String>.from(_config['anchor_stopwords']);
     return _wordTokens(text)
         .where((token) => token.length > 1 && !stopwords.contains(token))
         .toSet();
   }
 
   Map<String, dynamic> _conceptAdjustment(
-      String query, String question, String answer) {
+    String query,
+    String question,
+    String answer,
+  ) {
     final queryConcepts = _concepts(query);
     final questionConcepts = _concepts(question);
     final answerConcepts = _concepts(answer);
 
-    final allCandidateConcepts = {
-      ...questionConcepts,
-      ...answerConcepts,
-    };
+    final allCandidateConcepts = {...questionConcepts, ...answerConcepts};
 
     final queryAnchors = _anchors(query);
     final questionAnchors = _anchors(question);
@@ -353,10 +340,8 @@ class MedVaultV55Engine {
     var coverage = 0.0;
 
     if (queryConcepts.isNotEmpty) {
-      final sharedQuestion =
-      queryConcepts.intersection(questionConcepts);
-      final sharedAll =
-      queryConcepts.intersection(allCandidateConcepts);
+      final sharedQuestion = queryConcepts.intersection(questionConcepts);
+      final sharedAll = queryConcepts.intersection(allCandidateConcepts);
 
       coverage = sharedAll.length / queryConcepts.length;
 
@@ -364,8 +349,10 @@ class MedVaultV55Engine {
         if (!questionConcepts.contains('reading_error')) {
           mismatch = true;
         } else if (queryConcepts.contains('medical_report')) {
-          mismatch = !sharedQuestion
-              .intersection({'medical_report', 'ocr'}).isNotEmpty;
+          mismatch = !sharedQuestion.intersection({
+            'medical_report',
+            'ocr',
+          }).isNotEmpty;
         } else {
           mismatch = sharedQuestion.isEmpty;
         }
@@ -391,10 +378,13 @@ class MedVaultV55Engine {
   }
 
   Map<String, dynamic> _intentAdjustment(
-      String queryIntent, String candidateIntent) {
+    String queryIntent,
+    String candidateIntent,
+  ) {
     const ignored = {'unknown', 'mixed', 'conversation'};
 
-    final mismatch = !ignored.contains(queryIntent) &&
+    final mismatch =
+        !ignored.contains(queryIntent) &&
         !ignored.contains(candidateIntent) &&
         queryIntent != candidateIntent;
 
@@ -402,10 +392,7 @@ class MedVaultV55Engine {
         ? -(_config['intent_mismatch_penalty'] as num).toDouble()
         : 0.0;
 
-    return {
-      'adjustment': penalty,
-      'mismatch': mismatch,
-    };
+    return {'adjustment': penalty, 'mismatch': mismatch};
   }
 
   MedVaultV55Result ask(String input) {
@@ -446,21 +433,19 @@ class MedVaultV55Engine {
       final question = example['question'].toString();
       final answer = example['answer'].toString();
 
-      final base = word[i] * wordWeight +
-          char[i] * charWeight +
-          bm25[i] * bm25Weight;
+      final base =
+          word[i] * wordWeight + char[i] * charWeight + bm25[i] * bm25Weight;
 
-      final intent = _intentAdjustment(
-          queryIntent, detectIntent(question));
+      final intent = _intentAdjustment(queryIntent, detectIntent(question));
 
-      final concept =
-      _conceptAdjustment(query, question, answer);
+      final concept = _conceptAdjustment(query, question, answer);
 
       ranked.add({
         'index': i,
         'question': question,
         'answer': answer,
-        'score': base +
+        'score':
+            base +
             (intent['adjustment'] as double) +
             (concept['adjustment'] as double),
         'word_score': word[i],
@@ -474,59 +459,51 @@ class MedVaultV55Engine {
       });
     }
 
-    ranked.sort((a, b) =>
-        (b['score'] as double).compareTo(a['score'] as double));
+    ranked.sort(
+      (a, b) => (b['score'] as double).compareTo(a['score'] as double),
+    );
 
     final top = ranked.take(3).toList();
     final best = top.first;
-    final second = top.length > 1
-        ? top[1]['score'] as double
-        : 0.0;
+    final second = top.length > 1 ? top[1]['score'] as double : 0.0;
 
     final bestScore = best['score'] as double;
     final margin = bestScore - second;
 
-    final minimumScore =
-    (_config['minimum_score'] as num).toDouble();
-    final minimumMargin =
-    (_config['minimum_margin'] as num).toDouble();
-    final highScore =
-    (_config['high_score_override'] as num).toDouble();
+    final minimumScore = (_config['minimum_score'] as num).toDouble();
+    final minimumMargin = (_config['minimum_margin'] as num).toDouble();
+    final highScore = (_config['high_score_override'] as num).toDouble();
 
     final queryConcepts = _concepts(query);
-   final querySubjects = queryConcepts.intersection({
-     'medical_report',
-     'ocr',
-   });
+    final querySubjects = queryConcepts.intersection({'medical_report', 'ocr'});
 
-   bool equivalentReadingErrorTie = false;
+    bool equivalentReadingErrorTie = false;
 
-   if (top.length >= 2 &&
-       queryConcepts.contains('reading_error') &&
-       querySubjects.isNotEmpty) {
-     final firstTwo = top.take(2).toList();
+    if (top.length >= 2 &&
+        queryConcepts.contains('reading_error') &&
+        querySubjects.isNotEmpty) {
+      final firstTwo = top.take(2).toList();
 
-     equivalentReadingErrorTie = firstTwo.every((candidate) {
-       final candidateQuestion =
-           candidate['question'] as String;
+      equivalentReadingErrorTie = firstTwo.every((candidate) {
+        final candidateQuestion = candidate['question'] as String;
 
-       final candidateQuestionConcepts =
-           _concepts(candidateQuestion);
+        final candidateQuestionConcepts = _concepts(candidateQuestion);
 
-       return candidateQuestionConcepts.contains('reading_error') &&
-           candidateQuestionConcepts.intersection(querySubjects).isNotEmpty &&
-           (candidate['score'] as double) >= minimumScore &&
-           candidate['intent_mismatch'] == false &&
-           candidate['concept_mismatch'] == false;
-     });
-   }
+        return candidateQuestionConcepts.contains('reading_error') &&
+            candidateQuestionConcepts.intersection(querySubjects).isNotEmpty &&
+            (candidate['score'] as double) >= minimumScore &&
+            candidate['intent_mismatch'] == false &&
+            candidate['concept_mismatch'] == false;
+      });
+    }
 
-   final accepted = bestScore >= minimumScore &&
-       (margin >= minimumMargin ||
-           bestScore >= highScore ||
-           equivalentReadingErrorTie) &&
-       best['intent_mismatch'] == false &&
-       best['concept_mismatch'] == false;
+    final accepted =
+        bestScore >= minimumScore &&
+        (margin >= minimumMargin ||
+            bestScore >= highScore ||
+            equivalentReadingErrorTie) &&
+        best['intent_mismatch'] == false &&
+        best['concept_mismatch'] == false;
 
     return MedVaultV55Result(
       accepted: accepted,

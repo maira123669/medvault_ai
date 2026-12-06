@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -40,11 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _editField(
-      String key,
-      String label,
-      String currentValue,
-      ) async {
+  Future<void> _editField(String key, String label, String currentValue) async {
     if (_isSaving || _isLoggingOut) return;
 
     final controller = TextEditingController(text: currentValue);
@@ -60,9 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
             hintText: 'Enter $label',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         actions: [
@@ -71,9 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.teal,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
             onPressed: () {
               Navigator.pop(dialogContext, controller.text.trim());
             },
@@ -140,18 +131,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Log out?'),
-        content: const Text(
-          'Are you sure you want to log out of MedVault AI?',
-        ),
+        content: const Text('Are you sure you want to log out of MedVault AI?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Stay logged in'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Log out'),
           ),
@@ -174,10 +161,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  int _completion(
-      Map<String, dynamic> profile,
-      String fallbackName,
-      ) {
+  int _completion(Map<String, dynamic> profile, String fallbackName) {
     final values = [
       profile['name'] ?? fallbackName,
       profile['phone'],
@@ -188,10 +172,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       profile['emergencyContact'],
     ];
 
-    final completed = values.where(
-          (value) =>
-      value != null && value.toString().trim().isNotEmpty,
-    ).length;
+    final completed = values
+        .where((value) => value != null && value.toString().trim().isNotEmpty)
+        .length;
 
     return ((completed / values.length) * 100).round();
   }
@@ -203,9 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (user == null || profileRef == null) {
       return const Scaffold(
-        body: Center(
-          child: Text('Please sign in to view your profile.'),
-        ),
+        body: Center(child: Text('Please sign in to view your profile.')),
       );
     }
 
@@ -222,9 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (snapshot.connectionState == ConnectionState.waiting &&
                 !snapshot.hasData) {
               return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.teal,
-                ),
+                child: CircularProgressIndicator(color: AppColors.teal),
               );
             }
 
@@ -235,26 +214,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? Map<String, dynamic>.from(nested)
                 : root;
 
-            final name = (
-                profile['name'] ??
-                    user.displayName ??
-                    'MedVault User'
-            ).toString();
+            final name =
+                (profile['name'] ?? user.displayName ?? 'MedVault User')
+                    .toString();
 
             final email = user.email ?? 'Email unavailable';
-            final progress = _completion(
-              profile,
-              user.displayName ?? '',
-            );
+            final progress = _completion(profile, user.displayName ?? '');
 
             return Column(
               children: [
                 _buildHeader(),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      20, 5, 20, 30,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(20, 5, 20, 30),
                     children: [
                       _buildIdentity(name, email),
                       const SizedBox(height: 17),
@@ -331,9 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 15),
             FilledButton(
               onPressed: () => setState(() {}),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.teal,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
               child: const Text('Retry'),
             ),
           ],
@@ -372,9 +342,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildIdentity(String name, String email) {
-    final initial = name.trim().isNotEmpty
-        ? name.trim()[0].toUpperCase()
-        : 'M';
+    final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'M';
 
     return Container(
       padding: const EdgeInsets.all(19),
@@ -420,10 +388,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   email,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
                 ),
                 const SizedBox(height: 9),
                 Container(
@@ -503,10 +468,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 8),
           const Text(
             'Complete your details to keep your health information organized.',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: AppColors.muted, fontSize: 10),
           ),
         ],
       ),
@@ -525,9 +487,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPersonalCard(Map<String, dynamic> profile) {
-    final name = (
-        profile['name'] ?? _user?.displayName ?? ''
-    ).toString();
+    final name = (profile['name'] ?? _user?.displayName ?? '').toString();
 
     final phone = (profile['phone'] ?? '').toString();
     final city = (profile['city'] ?? '').toString();
@@ -537,19 +497,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Icons.person_outline_rounded,
         'Full name',
         name,
-            () => _editField('name', 'Full name', name),
+        () => _editField('name', 'Full name', name),
       ),
       _infoRow(
         Icons.phone_outlined,
         'Phone number',
         phone,
-            () => _editField('phone', 'Phone number', phone),
+        () => _editField('phone', 'Phone number', phone),
       ),
       _infoRow(
         Icons.location_city_outlined,
         'City',
         city,
-            () => _editField('city', 'City', city),
+        () => _editField('city', 'City', city),
       ),
     ]);
   }
@@ -564,30 +524,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Icons.bloodtype_outlined,
         'Blood group',
         bloodGroup,
-            () => _editField('bloodGroup', 'Blood group', bloodGroup),
+        () => _editField('bloodGroup', 'Blood group', bloodGroup),
       ),
       _infoRow(
         Icons.warning_amber_rounded,
         'Allergies',
         allergies,
-            () => _editField('allergies', 'Allergies', allergies),
+        () => _editField('allergies', 'Allergies', allergies),
       ),
       _infoRow(
         Icons.medical_information_outlined,
         'Medical conditions',
         conditions,
-            () => _editField(
-          'conditions',
-          'Medical conditions',
-          conditions,
-        ),
+        () => _editField('conditions', 'Medical conditions', conditions),
       ),
     ]);
   }
 
   Widget _buildEmergencyCard(Map<String, dynamic> profile) {
-    final emergencyContact =
-    (profile['emergencyContact'] ?? '').toString();
+    final emergencyContact = (profile['emergencyContact'] ?? '').toString();
 
     return Container(
       padding: const EdgeInsets.all(15),
@@ -600,7 +555,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Icons.contact_emergency_outlined,
         'Emergency contact',
         emergencyContact,
-            () => _editField(
+        () => _editField(
           'emergencyContact',
           'Emergency contact',
           emergencyContact,
@@ -623,12 +578,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _infoRow(
-      IconData icon,
-      String label,
-      String value,
-      VoidCallback onEdit, {
-        Color iconColor = AppColors.teal,
-      }) {
+    IconData icon,
+    String label,
+    String value,
+    VoidCallback onEdit, {
+    Color iconColor = AppColors.teal,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 13),
       child: Row(
@@ -649,18 +604,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 10),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value.isEmpty ? 'Not added yet' : value,
                   style: TextStyle(
-                    color: value.isEmpty
-                        ? AppColors.muted
-                        : AppColors.dark,
+                    color: value.isEmpty ? AppColors.muted : AppColors.dark,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -692,11 +642,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.email_outlined,
-            color: AppColors.teal,
-            size: 22,
-          ),
+          const Icon(Icons.email_outlined, color: AppColors.teal, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -704,10 +650,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 const Text(
                   'Account email',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                  ),
+                  style: TextStyle(color: AppColors.muted, fontSize: 10),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -733,28 +676,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onPressed: (_isLoggingOut || _isSaving) ? null : _logout,
         icon: _isLoggingOut
             ? const SizedBox(
-          height: 17,
-          width: 17,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppColors.red,
-          ),
-        )
+                height: 17,
+                width: 17,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.red,
+                ),
+              )
             : const Icon(Icons.logout_rounded),
-        label: Text(
-          _isLoggingOut ? 'Logging out...' : 'Log out',
-        ),
+        label: Text(_isLoggingOut ? 'Logging out...' : 'Log out'),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.red,
-          side: const BorderSide(
-            color: AppColors.emergencyBorder,
-          ),
+          side: const BorderSide(color: AppColors.emergencyBorder),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
     );

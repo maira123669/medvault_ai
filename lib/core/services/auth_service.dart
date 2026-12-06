@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -9,8 +8,8 @@ class AuthService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // Initialize Google Sign-In once.
-  static final Future<void> _googleInitialization =
-  GoogleSignIn.instance.initialize();
+  static final Future<void> _googleInitialization = GoogleSignIn.instance
+      .initialize();
 
   User? get currentUser => _auth.currentUser;
 
@@ -19,10 +18,7 @@ class AuthService {
   // Save profile without replacing existing medical or personal fields.
   // A Firestore error must NOT turn a successful Firebase login into a
   // failed login.
-  Future<void> _saveUserProfile(
-      User user, {
-        String? preferredName,
-      }) async {
+  Future<void> _saveUserProfile(User user, {String? preferredName}) async {
     final userDoc = _firestore.collection('users').doc(user.uid);
     final snapshot = await userDoc.get();
 
@@ -30,13 +26,13 @@ class AuthService {
     final existingName = existingData?['name'];
 
     final String savedName =
-    existingName is String && existingName.trim().isNotEmpty
+        existingName is String && existingName.trim().isNotEmpty
         ? existingName.trim()
         : (preferredName?.trim().isNotEmpty == true
-        ? preferredName!.trim()
-        : (user.displayName?.trim().isNotEmpty == true
-        ? user.displayName!.trim()
-        : (user.email?.split('@').first ?? 'User')));
+              ? preferredName!.trim()
+              : (user.displayName?.trim().isNotEmpty == true
+                    ? user.displayName!.trim()
+                    : (user.email?.split('@').first ?? 'User')));
 
     final profileData = <String, dynamic>{
       'uid': user.uid,
@@ -49,23 +45,14 @@ class AuthService {
       profileData['createdAt'] = FieldValue.serverTimestamp();
     }
 
-    await userDoc.set(
-      profileData,
-      SetOptions(merge: true),
-    );
+    await userDoc.set(profileData, SetOptions(merge: true));
   }
 
   // Best-effort profile sync. Authentication remains successful
   // even if Firestore is temporarily unavailable.
-  Future<void> _trySaveUserProfile(
-      User user, {
-        String? preferredName,
-      }) async {
+  Future<void> _trySaveUserProfile(User user, {String? preferredName}) async {
     try {
-      await _saveUserProfile(
-        user,
-        preferredName: preferredName,
-      );
+      await _saveUserProfile(user, preferredName: preferredName);
     } catch (e) {
       debugPrint('MedVault profile sync failed: $e');
     }
@@ -94,10 +81,7 @@ class AuthService {
         debugPrint('Could not update Firebase display name: $e');
       }
 
-      await _trySaveUserProfile(
-        user,
-        preferredName: cleanName,
-      );
+      await _trySaveUserProfile(user, preferredName: cleanName);
     }
 
     return credential;
@@ -138,20 +122,14 @@ class AuthService {
       );
     }
 
-    final oauthCredential = GoogleAuthProvider.credential(
-      idToken: idToken,
-    );
+    final oauthCredential = GoogleAuthProvider.credential(idToken: idToken);
 
-    final userCredential =
-    await _auth.signInWithCredential(oauthCredential);
+    final userCredential = await _auth.signInWithCredential(oauthCredential);
 
     final user = userCredential.user;
 
     if (user != null) {
-      await _trySaveUserProfile(
-        user,
-        preferredName: user.displayName,
-      );
+      await _trySaveUserProfile(user, preferredName: user.displayName);
     }
 
     return userCredential;
@@ -159,9 +137,7 @@ class AuthService {
 
   // FORGOT PASSWORD
   Future<void> resetPassword(String email) async {
-    await _auth.sendPasswordResetEmail(
-      email: email.trim().toLowerCase(),
-    );
+    await _auth.sendPasswordResetEmail(email: email.trim().toLowerCase());
   }
 
   // LOGOUT

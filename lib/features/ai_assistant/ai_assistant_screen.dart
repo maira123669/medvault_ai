@@ -186,9 +186,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
-      titleSpacing: 8,
+      scrolledUnderElevation: 0,
+      toolbarHeight: 68,
+      titleSpacing: 16,
       title: Row(
         children: [
           Container(
@@ -196,7 +199,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             width: 42,
             decoration: BoxDecoration(
               color: AppColors.pale,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: const Center(
               child: MedVaultLogo(
@@ -492,10 +495,17 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-      decoration: const BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
+        border: const Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.dark.withValues(alpha: 0.035),
+            blurRadius: 14,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: Column(
         children: [

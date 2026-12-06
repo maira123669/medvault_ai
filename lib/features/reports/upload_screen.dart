@@ -405,14 +405,10 @@ class _UploadScreenState extends State<UploadScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text(
-          'Add Health Report',
-          style: TextStyle(
-            color: AppColors.dark,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-          ),
-        ),
+        backgroundColor: AppColors.pale,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: const SizedBox.shrink(),
         leading: IconButton(
           onPressed: _isSaving ? null : () => Navigator.maybePop(context),
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
@@ -424,7 +420,7 @@ class _UploadScreenState extends State<UploadScreen> {
           children: [
             _buildIntroCard(),
             const SizedBox(height: 24),
-            _sectionTitle('Report category'),
+            _sectionTitle('REPORT TYPE'),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _selectedCategory,
@@ -450,7 +446,7 @@ class _UploadScreenState extends State<UploadScreen> {
                     },
             ),
             const SizedBox(height: 22),
-            _sectionTitle('Description'),
+            _sectionTitle('REPORT DETAILS'),
             const SizedBox(height: 10),
             TextFormField(
               controller: _descriptionController,
@@ -468,10 +464,10 @@ class _UploadScreenState extends State<UploadScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            _sectionTitle('Choose your file'),
+            _sectionTitle('CHOOSE YOUR FILE'),
             const SizedBox(height: 5),
             const Text(
-              'Select a PDF document or an image of your report.',
+              'Take a photo, choose an image, or select a PDF report.',
               style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
             const SizedBox(height: 14),
@@ -530,51 +526,28 @@ class _UploadScreenState extends State<UploadScreen> {
 
   Widget _buildIntroCard() {
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.pale,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: AppColors.border),
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.fromLTRB(2, 8, 2, 18),
+      decoration: const BoxDecoration(
+        color: Color(0xFFEFFFFB),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
-      child: Row(
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 52,
-            width: 52,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Icon(
-              Icons.cloud_upload_rounded,
-              color: AppColors.teal,
-              size: 29,
+          Text(
+            'Upload Report',
+            style: TextStyle(
+              color: AppColors.dark,
+              fontSize: 27,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Keep your records organized',
-                  style: TextStyle(
-                    color: AppColors.dark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Add medical documents to your personal health vault.',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
+          SizedBox(height: 7),
+          Text(
+            'Scan or pick a medical report',
+            style: TextStyle(color: AppColors.muted, fontSize: 15),
           ),
         ],
       ),

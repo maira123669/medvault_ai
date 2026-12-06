@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
+import 'report_viewer_screen.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -77,26 +77,42 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }).toList();
   }
 
-  Future<void> _openReport(String documentId, Map<String, dynamic> data) async {
-    if (_openingReportId != null || _deletingReportId != null) return;
+
+  Future<void> _openReport(
+      String documentId,
+      Map<String, dynamic> data,
+      ) async {
+    if (_openingReportId != null || _deletingReportId != null) {
+      return;
+    }
 
     setState(() => _openingReportId = documentId);
 
     try {
-      final fileName = (data['fileName'] ?? 'Medical report').toString();
-      final localPath = (data['localPath'] ?? '').toString();
+      final fileName =
+      (data['fileName'] ?? 'Medical report').toString();
+
+      final fileType =
+      (data['fileType'] ?? '').toString();
+
+      final localPath =
+      (data['localPath'] ?? '').toString();
 
       File? file;
 
+      // First check the locally saved report.
       if (localPath.isNotEmpty) {
         final localFile = File(localPath);
+
         if (await localFile.exists()) {
           file = localFile;
         }
       }
 
+      // If local file is missing, download from Firebase.
       if (file == null) {
-        final downloadUrl = (data['downloadUrl'] ?? '').toString();
+        final downloadUrl =
+        (data['downloadUrl'] ?? '').toString();
 
         if (downloadUrl.isEmpty) {
           _showMessage(
@@ -106,11 +122,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
           return;
         }
 
-        final temporaryDirectory = await getTemporaryDirectory();
+        final temporaryDirectory =
+        await getTemporaryDirectory();
 
-        final safeName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
+        final safeName = fileName.replaceAll(
+          RegExp(r'[<>:"/\\|?*]'),
+          '_',
+        );
 
-        final downloadedFile = File('${temporaryDirectory.path}/$safeName');
+        final downloadedFile = File(
+          '${temporaryDirectory.path}/${documentId}_$safeName',
+        );
 
         await FirebaseStorage.instance
             .refFromURL(downloadUrl)
@@ -121,16 +143,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
       if (!mounted) return;
 
-      final result = await OpenFilex.open(file.path);
+      final resolvedFile = file;
 
-      if (result.type != ResultType.done) {
-        _showMessage(
-          result.message.isNotEmpty
-              ? result.message
-              : 'Unable to open this file.',
-          error: true,
-        );
-      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReportViewerScreen(
+            filePath: resolvedFile.path,
+            fileName: fileName,
+            fileType: fileType,
+          ),
+        ),
+      );
     } catch (e) {
       _showMessage(
         'Could not open this report. Please check the file and connection.',
@@ -485,7 +509,12 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   final documents = snapshot.data?.docs ?? [];
 
                   if (documents.isEmpty) {
-                    return _buildEmptyState();
+                    return Column(
+                      children: [
+                        _buildFilters(),
+                        Expanded(child: _buildEmptyState()),
+                      ],
+                    );
                   }
 
                   final reports = _filterReports(documents);
@@ -544,45 +573,41 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+      decoration: const BoxDecoration(
+        color: Color(0xFFEFFFFB),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.pale,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.folder_copy_rounded,
-                  color: AppColors.teal,
-                  size: 24,
+              const Expanded(
+                child: Text(
+                  'My Reports',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'My Health Records',
-                      style: TextStyle(
-                        color: AppColors.dark,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'Your medical documents in one place',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12),
-                    ),
-                  ],
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Icon(
+                  Icons.inventory_2_outlined,
+                  color: AppColors.dark,
+                  size: 23,
                 ),
               ),
             ],
@@ -594,10 +619,11 @@ REPORT ASSISTANCE INSTRUCTIONS:
               setState(() => _searchQuery = value.trim().toLowerCase());
             },
             decoration: InputDecoration(
-              hintText: 'Search reports...',
+              hintText: 'Search by lab or test name...',
+              hintStyle: const TextStyle(color: Color(0xFF98A6B8)),
               prefixIcon: const Icon(
                 Icons.search_rounded,
-                color: AppColors.muted,
+                color: Color(0xFF98A6B8),
               ),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -610,18 +636,18 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   : null,
               filled: true,
               fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(vertical: 17),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(17),
                 borderSide: const BorderSide(color: AppColors.border),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(17),
                 borderSide: const BorderSide(color: AppColors.border),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(15),
-                borderSide: const BorderSide(color: AppColors.teal, width: 1.4),
+                borderRadius: BorderRadius.circular(17),
+                borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
               ),
             ),
           ),
@@ -632,58 +658,44 @@ REPORT ASSISTANCE INSTRUCTIONS:
 
   Widget _buildSummary(int count) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(17),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.teal, AppColors.darkTeal],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0C173E3B),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
-            Container(
-              height: 45,
-              width: 45,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: const Icon(
-                Icons.folder_special_rounded,
-                color: Colors.white,
-                size: 24,
-              ),
+            const Icon(
+              Icons.description_outlined,
+              color: AppColors.teal,
+              size: 22,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 11),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$count ${count == 1 ? 'Report' : 'Reports'}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  const Text(
-                    'Saved in your health vault',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ],
+              child: Text(
+                '$count ${count == 1 ? 'saved report' : 'saved reports'}',
+                style: const TextStyle(
+                  color: AppColors.dark,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const Icon(
-              Icons.verified_user_outlined,
-              color: Colors.white70,
-              size: 25,
+              Icons.lock_outline_rounded,
+              color: AppColors.muted,
+              size: 18,
             ),
           ],
         ),
@@ -692,36 +704,45 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildFilters() {
-    return SizedBox(
-      height: 47,
+    return Container(
+      height: 66,
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0C173E3B),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
         itemCount: _filters.length,
-        separatorBuilder: (_, index) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final filter = _filters[index];
           final selected = _selectedFilter == filter;
-
           return ChoiceChip(
             label: Text(filter),
             selected: selected,
-            onSelected: (_) {
-              setState(() => _selectedFilter = filter);
-            },
-            selectedColor: AppColors.teal,
+            onSelected: (_) => setState(() => _selectedFilter = filter),
+            selectedColor: const Color(0xFFE6F7F3),
             backgroundColor: Colors.white,
             labelStyle: TextStyle(
-              color: selected ? Colors.white : AppColors.dark,
+              color: selected ? AppColors.darkTeal : AppColors.muted,
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
             side: BorderSide(
-              color: selected ? AppColors.teal : AppColors.border,
+              color: selected ? AppColors.teal : Colors.transparent,
+              width: 1.2,
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: const StadiumBorder(),
             showCheckmark: false,
           );
         },
@@ -903,44 +924,47 @@ REPORT ASSISTANCE INSTRUCTIONS:
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.fromLTRB(28, 24, 28, 80),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              height: 100,
-              width: 100,
+              height: 128,
+              width: 128,
               decoration: const BoxDecoration(
-                color: AppColors.pale,
+                gradient: LinearGradient(
+                  colors: [AppColors.teal, AppColors.darkTeal],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.folder_open_rounded,
-                size: 48,
-                color: AppColors.teal,
+                Icons.description_outlined,
+                color: Colors.white,
+                size: 58,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const Text(
-              'Your health vault is empty',
+              'No reports yet',
               style: TextStyle(
                 color: AppColors.dark,
-                fontSize: 19,
+                fontSize: 21,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Upload your first medical report to keep your health '
-              'documents organized in one place.',
+              'Upload your first lab report to see it here.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.muted,
-                fontSize: 13,
+                fontSize: 14,
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             FilledButton.icon(
               onPressed: () {
                 Navigator.push(
@@ -948,14 +972,17 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   MaterialPageRoute(builder: (_) => const UploadScreen()),
                 );
               },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Upload first report'),
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Upload your first report'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 13,
+                  horizontal: 22,
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
                 ),
               ),
             ),

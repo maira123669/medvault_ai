@@ -8,10 +8,10 @@ import '../../core/services/report_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
 import '../appointments/add_appointment_screen.dart';
 import '../appointments/appointments_screen.dart';
+import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
-import '../profile/profile_screen.dart';
-
+import '../share/share_screen.dart';
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
 
@@ -29,29 +29,87 @@ class HomeScreen extends StatelessWidget {
     return null;
   }
 
-  String _firstName(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return 'there';
-    return trimmed.split(RegExp(r'\s+')).first;
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'Date not available';
+
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
-  String _initials(String value) {
-    final parts = value.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'M';
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+
+    if (parts.isEmpty || parts.first.isEmpty) return 'U';
     if (parts.length == 1) return parts.first[0].toUpperCase();
+
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+  String _firstName(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return 'User';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  // These helpers only count reports when the relevant information
+  // is explicitly present in the saved Firestore document.
+  bool _isParsed(Map<String, dynamic> data) {
+    final status = (data['status'] ?? '').toString().toLowerCase();
+
+    return data['isParsed'] == true ||
+        data['parsedAt'] != null ||
+        data['parsedData'] != null ||
+        data['extractedData'] != null ||
+        status == 'parsed';
+  }
+
+  bool _isNormal(Map<String, dynamic> data) {
+    final status =
+        (data['resultStatus'] ??
+                data['classificationStatus'] ??
+                data['healthStatus'] ??
+                '')
+            .toString()
+            .toLowerCase();
+
+    return data['isAbnormal'] == false ||
+        data['hasAbnormalValues'] == false ||
+        status == 'normal';
+  }
+
+  bool _needsAttention(Map<String, dynamic> data) {
+    final status =
+        (data['resultStatus'] ??
+                data['classificationStatus'] ??
+                data['healthStatus'] ??
+                '')
+            .toString()
+            .toLowerCase();
+
+    return data['isAbnormal'] == true ||
+        data['hasAbnormalValues'] == true ||
+        status == 'abnormal' ||
+        status == 'attention';
   }
 
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+
     if (user == null) {
       return const Scaffold(
         body: Center(child: Text('Please sign in to continue.')),
@@ -66,73 +124,102 @@ class HomeScreen extends StatelessWidget {
               .collection('users')
               .doc(user.uid)
               .snapshots(),
-          builder: (context, snapshot) {
-            final profile = snapshot.data?.data() ?? <String, dynamic>{};
+          builder: (context, profileSnapshot) {
+            final profile = profileSnapshot.data?.data() ?? {};
+
             final name =
                 (profile['name'] ??
                         user.displayName ??
                         user.email?.split('@').first ??
-                        'Maira')
+                        'User')
                     .toString();
 
-            return ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+            return Column(
               children: [
+                // Fixed header: remains visible when the page scrolls.
                 _buildHeader(context, name),
-                const SizedBox(height: 22),
-                _buildStats(),
-                const SizedBox(height: 18),
-                _buildUploadButton(context),
-                const SizedBox(height: 12),
-                _buildMedicationNote(),
-                const SizedBox(height: 24),
-                _sectionTitle(
-                  'Your health space',
-                  'Everything important, in one place',
-                ),
-                const SizedBox(height: 12),
-                _buildShortcuts(context),
-                const SizedBox(height: 24),
-                _sectionTitle(
-                  'Upcoming appointment',
-                  'Your next scheduled visit',
-                  trailing: TextButton(
-                    onPressed: () => _open(context, const AppointmentsScreen()),
-                    child: const Text(
-                      'View all',
-                      style: TextStyle(
-                        color: AppColors.teal,
-                        fontWeight: FontWeight.w800,
+
+                Expanded(
+                  child: CustomScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(18, 15, 18, 25),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
+                            _buildProfileStrip(context, name),
+
+                            const SizedBox(height: 17),
+
+                            _buildStatistics(),
+
+                            const SizedBox(height: 19),
+
+                            _buildUploadButton(context),
+
+                            const SizedBox(height: 12),
+
+                            _buildVaultButton(context),
+
+                            const SizedBox(height: 21),
+
+                            _buildSectionHeading(
+                              'Quick Access',
+                              'Your health tools',
+                            ),
+
+                            const SizedBox(height: 11),
+
+                            _buildQuickActions(context),
+
+                            const SizedBox(height: 22),
+
+                            _buildSectionHeading(
+                              'Upcoming Appointment',
+                              'Your next scheduled visit',
+                              trailing: _viewAllButton(
+                                context,
+                                const AppointmentsScreen(),
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+
+                            _buildUpcomingAppointment(context),
+
+                            const SizedBox(height: 22),
+
+                            _buildSectionHeading(
+                              'Recent Reports',
+                              'Your latest saved records',
+                              trailing: _viewAllButton(
+                                context,
+                                const ReportsScreen(),
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+
+                            _buildRecentReports(context),
+
+                            const SizedBox(height: 22),
+
+                            _buildEmergencyCard(
+                              name: name,
+                              bloodGroup: (profile['bloodGroup'] ?? 'Not added')
+                                  .toString(),
+                              emergencyContact:
+                                  (profile['emergencyContact'] ?? '')
+                                      .toString(),
+                              city: (profile['city'] ?? '').toString(),
+                              allergies: (profile['allergies'] ?? '')
+                                  .toString(),
+                            ),
+                          ]),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                _buildUpcomingAppointment(),
-                const SizedBox(height: 22),
-                _sectionTitle(
-                  'Recent reports',
-                  'Your latest saved health records',
-                  trailing: TextButton(
-                    onPressed: () => _open(context, const ReportsScreen()),
-                    child: const Text(
-                      'See all',
-                      style: TextStyle(
-                        color: AppColors.teal,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _buildRecentReports(),
-                const SizedBox(height: 20),
-                _buildEmergencyCard(
-                  bloodGroup: (profile['bloodGroup'] ?? 'Not set').toString(),
-                  emergencyContact: (profile['emergencyContact'] ?? '')
-                      .toString(),
-                  allergies: (profile['allergies'] ?? '').toString(),
                 ),
               ],
             );
@@ -142,70 +229,195 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // HEADER
+
   Widget _buildHeader(BuildContext context, String name) {
+    final now = DateTime.now();
+
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    final dateLabel =
+        '${weekdays[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 12, 15, 13),
+      decoration: BoxDecoration(
+        color: AppColors.pale,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Assalamu Alaikum,',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  _firstName(name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  dateLabel,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _headerButton(Icons.notifications_none_rounded, () {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(content: Text('You are all caught up.')),
+              );
+          }),
+          const SizedBox(width: 7),
+          _headerButton(
+            Icons.settings_outlined,
+            () => _open(context, const ProfileScreen()),
+          ),
+          const SizedBox(width: 7),
+          InkWell(
+            onTap: () => _open(context, const ProfileScreen()),
+            borderRadius: BorderRadius.circular(30),
+            child: Container(
+              height: 39,
+              width: 39,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(
+                  color: AppColors.teal.withValues(alpha: 0.25),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                _initials(name),
+                style: const TextStyle(
+                  color: AppColors.teal,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _headerButton(IconData icon, VoidCallback onTap) {
+    return Material(
+      color: Colors.white,
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          height: 38,
+          width: 38,
+          child: Icon(icon, color: AppColors.dark, size: 19),
+        ),
+      ),
+    );
+  }
+
+  // PROFILE SHORTCUTS
+
+  Widget _buildProfileStrip(BuildContext context, String name) {
     return Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${_greeting()},',
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                _firstName(name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Your personal health vault',
-                style: TextStyle(color: AppColors.muted, fontSize: 11),
-              ),
-            ],
+        Container(
+          height: 67,
+          width: 67,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.border),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            _initials(name),
+            style: const TextStyle(
+              color: AppColors.teal,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ),
-        _headerIcon(Icons.notifications_none_rounded, () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('You are all caught up.')),
-          );
-        }),
-        const SizedBox(width: 8),
-        _headerIcon(
-          Icons.settings_outlined,
-          () => _open(context, const ProfileScreen()),
-        ),
-        const SizedBox(width: 9),
-        InkWell(
-          onTap: () => _open(context, const ProfileScreen()),
-          borderRadius: BorderRadius.circular(30),
-          child: Container(
-            height: 42,
-            width: 42,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.teal,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              _initials(name),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'My Profile',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              _firstName(name),
+              style: const TextStyle(color: AppColors.muted, fontSize: 11),
+            ),
+          ],
+        ),
+        const Spacer(),
+        OutlinedButton.icon(
+          onPressed: () => _open(context, const ProfileScreen()),
+          icon: const Icon(Icons.edit_outlined, size: 14),
+          label: const Text('Edit'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.teal,
+            side: BorderSide(color: AppColors.teal.withValues(alpha: 0.35)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            textStyle: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -213,140 +425,125 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _headerIcon(IconData icon, VoidCallback onTap) {
-    return Material(
-      color: Colors.white,
-      shape: CircleBorder(side: BorderSide(color: AppColors.border)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          height: 39,
-          width: 39,
-          child: Icon(icon, color: AppColors.dark, size: 19),
-        ),
-      ),
-    );
-  }
+  // STATISTICS
 
-  Widget _buildStats() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+  Widget _buildStatistics() {
+    return StreamBuilder(
       stream: _reportService.getReports(),
       builder: (context, reportSnapshot) {
         final reports = reportSnapshot.data?.docs ?? [];
-        final now = DateTime.now();
-        final monthCount = reports.where((doc) {
-          final date = _date(doc.data()['createdAt']);
-          return date != null &&
-              date.year == now.year &&
-              date.month == now.month;
-        }).length;
-        final categories = reports
-            .map((doc) => (doc.data()['category'] ?? 'General').toString())
-            .toSet()
+
+        final total = reports.length;
+        final parsed = reports.where((doc) => _isParsed(doc.data())).length;
+        final normal = reports.where((doc) => _isNormal(doc.data())).length;
+        final attention = reports
+            .where((doc) => _needsAttention(doc.data()))
             .length;
 
-        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: _appointmentService.getAppointments(),
-          builder: (context, appointmentSnapshot) {
-            final appointments = appointmentSnapshot.data?.docs ?? [];
-            final upcoming = appointments.where((doc) {
-              final data = doc.data();
-              final date = _date(data['dateTime']);
-              return (data['status'] ?? 'Upcoming').toString().toLowerCase() ==
-                      'upcoming' &&
-                  date != null &&
-                  date.isAfter(now);
-            }).length;
-
-            return GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 11,
-              mainAxisSpacing: 11,
-              childAspectRatio: 2.25,
-              children: [
-                _statTile(
-                  Icons.folder_copy_outlined,
-                  '${reports.length}',
-                  'My reports',
-                ),
-                _statTile(
-                  Icons.calendar_month_outlined,
-                  '$upcoming',
-                  'Upcoming visits',
-                ),
-                _statTile(
-                  Icons.insert_chart_outlined_rounded,
-                  '$monthCount',
-                  'Added this month',
-                ),
-                _statTile(
-                  Icons.category_outlined,
-                  '$categories',
-                  'Record categories',
-                ),
-              ],
-            );
-          },
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.dark.withValues(alpha: 0.025),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _statCell(
+                      '$total',
+                      'REPORTS',
+                      AppColors.teal,
+                      Icons.folder_copy_outlined,
+                    ),
+                  ),
+                  _statDivider(),
+                  Expanded(
+                    child: _statCell(
+                      '$parsed',
+                      'PARSED',
+                      AppColors.darkTeal,
+                      Icons.document_scanner_outlined,
+                    ),
+                  ),
+                ],
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 11),
+                child: Divider(height: 1, color: AppColors.border),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _statCell(
+                      '$normal',
+                      'NORMAL',
+                      const Color(0xFF16A77A),
+                      Icons.check_circle_outline_rounded,
+                    ),
+                  ),
+                  _statDivider(),
+                  Expanded(
+                    child: _statCell(
+                      '$attention',
+                      'NEED ATTENTION',
+                      const Color(0xFFB97932),
+                      Icons.info_outline_rounded,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _statTile(IconData icon, String value, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 36,
-            width: 36,
-            decoration: BoxDecoration(
-              color: AppColors.pale,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, color: AppColors.teal, size: 19),
+  Widget _statDivider() {
+    return Container(width: 1, height: 54, color: AppColors.border);
+  }
+
+  Widget _statCell(String value, String label, Color color, IconData icon) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontSize: 23,
+            fontWeight: FontWeight.w900,
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: AppColors.dark,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                    height: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.muted,
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+
+  // MAIN ACTION BUTTONS
 
   Widget _buildUploadButton(BuildContext context) {
     return Material(
@@ -356,15 +553,23 @@ class HomeScreen extends StatelessWidget {
         onTap: () => _open(context, const UploadScreen()),
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
           child: Row(
             children: [
-              const Icon(
-                Icons.cloud_upload_outlined,
-                color: Colors.white,
-                size: 23,
+              Container(
+                height: 43,
+                width: 43,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.cloud_upload_outlined,
+                  color: Colors.white,
+                  size: 25,
+                ),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,22 +578,22 @@ class HomeScreen extends StatelessWidget {
                       'Upload a report',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    SizedBox(height: 3),
                     Text(
-                      'Add a medical document to your vault',
-                      style: TextStyle(color: Colors.white70, fontSize: 10),
+                      'Add a medical record to your vault',
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                     ),
                   ],
                 ),
               ),
               const Icon(
-                Icons.arrow_forward_rounded,
+                Icons.arrow_forward_ios_rounded,
                 color: Colors.white,
-                size: 19,
+                size: 16,
               ),
             ],
           ),
@@ -397,34 +602,170 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMedicationNote() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.medication_outlined, color: AppColors.teal, size: 19),
-          SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              'Keep your health information organized and up to date.',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                height: 1.35,
-              ),
-            ),
+  Widget _buildVaultButton(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: () => _open(context, const ReportsScreen()),
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: AppColors.border),
           ),
-        ],
+          child: Row(
+            children: [
+              const Icon(
+                Icons.folder_open_outlined,
+                color: AppColors.teal,
+                size: 21,
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Text(
+                  'My Vault',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const Text(
+                'View records',
+                style: TextStyle(
+                  color: AppColors.teal,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 5),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.muted,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _sectionTitle(String title, String subtitle, {Widget? trailing}) {
+  // QUICK ACTIONS
+
+  Widget _buildQuickActions(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 1.42,
+      children: [
+        _actionCard(
+          icon: Icons.medical_information_outlined,
+          title: 'Upload Report',
+          subtitle: 'Save a medical record',
+          onTap: () => _open(context, const UploadScreen()),
+        ),
+        _actionCard(
+          icon: Icons.auto_awesome_outlined,
+          title: 'Ask AI',
+          subtitle: 'Understand health information',
+          onTap: () => _open(context, const AIAssistantScreen()),
+        ),
+        _actionCard(
+          icon: Icons.folder_open_outlined,
+          title: 'My Reports',
+          subtitle: 'Browse saved records',
+          onTap: () => _open(context, const ReportsScreen()),
+        ),
+        _actionCard(
+          icon: Icons.calendar_month_outlined,
+          title: 'Appointments',
+          subtitle: 'Manage doctor visits',
+          onTap: () => _open(context, const AppointmentsScreen()),
+        ),
+      ],
+    );
+  }
+
+  Widget _actionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 39,
+                width: 39,
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, color: AppColors.teal, size: 21),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 9,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // SECTION HEADINGS
+
+  Widget _buildSectionHeading(
+    String title,
+    String subtitle, {
+    Widget? trailing,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -436,14 +777,18 @@ class HomeScreen extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   color: AppColors.dark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -453,97 +798,135 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildShortcuts(BuildContext context) {
-    final actions = <_HomeAction>[
-      _HomeAction(
-        Icons.folder_open_outlined,
-        'My reports',
-        'View saved records',
-        () => _open(context, const ReportsScreen()),
+  Widget _viewAllButton(BuildContext context, Widget screen) {
+    return TextButton(
+      onPressed: () => _open(context, screen),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.teal,
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      _HomeAction(
-        Icons.calendar_month_outlined,
-        'Appointments',
-        'Manage visits',
-        () => _open(context, const AppointmentsScreen()),
+      child: const Text(
+        'View all',
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
       ),
-      _HomeAction(
-        Icons.auto_awesome_outlined,
-        'Health insights',
-        'Ask your AI assistant',
-        () => _open(context, const AIAssistantScreen()),
-      ),
-      _HomeAction(
-        Icons.person_outline_rounded,
-        'My profile',
-        'Personal health details',
-        () => _open(context, const ProfileScreen()),
-      ),
-    ];
+    );
+  }
 
-    return GridView.builder(
-      itemCount: actions.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        mainAxisExtent: 76,
-      ),
-      itemBuilder: (context, index) {
-        final action = actions[index];
+  // UPCOMING APPOINTMENT
+
+  Widget _buildUpcomingAppointment(BuildContext context) {
+    return StreamBuilder(
+      stream: _appointmentService.getAppointments(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _emptyCard(
+            Icons.cloud_off_outlined,
+            'Appointments could not be loaded.',
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const _LoadingCard();
+        }
+
+        final docs = snapshot.data?.docs ?? [];
+
+        final upcoming =
+            docs.where((doc) {
+              final data = doc.data();
+              final status = (data['status'] ?? 'Upcoming')
+                  .toString()
+                  .toLowerCase();
+              final date = _date(data['dateTime']);
+
+              return status == 'upcoming' &&
+                  date != null &&
+                  date.isAfter(DateTime.now());
+            }).toList()..sort((a, b) {
+              return _date(a.data()['dateTime'])!
+                  .compareTo(_date(b.data()['dateTime'])!);
+            });
+
+        if (upcoming.isEmpty) {
+          return _emptyCard(
+            Icons.calendar_today_outlined,
+            'No upcoming appointments. Schedule your next visit here.',
+            action: 'Add',
+            onTap: () => _open(context, const AddAppointmentScreen()),
+          );
+        }
+
+        final data = upcoming.first.data();
+        final date = _date(data['dateTime']);
+
         return Material(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(15),
           child: InkWell(
-            onTap: action.onTap,
-            borderRadius: BorderRadius.circular(14),
+            onTap: () => _open(context, const AppointmentsScreen()),
+            borderRadius: BorderRadius.circular(15),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+              padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 children: [
                   Container(
-                    height: 39,
-                    width: 39,
+                    height: 49,
+                    width: 49,
                     decoration: BoxDecoration(
                       color: AppColors.pale,
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(action.icon, color: AppColors.teal, size: 20),
+                    child: const Icon(
+                      Icons.medical_services_outlined,
+                      color: AppColors.teal,
+                      size: 24,
+                    ),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          action.title,
+                          (data['doctorName'] ?? 'Doctor').toString(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.dark,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
-                          action.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          (data['specialty'] ?? 'Appointment').toString(),
                           style: const TextStyle(
                             color: AppColors.muted,
-                            fontSize: 9,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                          style: const TextStyle(
+                            color: AppColors.teal,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
                     ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.muted,
+                    size: 22,
                   ),
                 ],
               ),
@@ -554,130 +937,52 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildUpcomingAppointment() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: _appointmentService.getAppointments(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return _loadingCard();
-        }
-        if (snapshot.hasError) {
-          return _messageCard(
-            Icons.cloud_off_outlined,
-            'Appointments could not be loaded.',
-          );
-        }
-        final now = DateTime.now();
-        final docs =
-            (snapshot.data?.docs ?? []).where((doc) {
-              final data = doc.data();
-              final date = _date(data['dateTime']);
-              return (data['status'] ?? 'Upcoming').toString().toLowerCase() ==
-                      'upcoming' &&
-                  date != null &&
-                  date.isAfter(now);
-            }).toList()..sort(
-              (a, b) =>
-                  _date(a.data()['dateTime'])!
-                      .compareTo(_date(b.data()['dateTime'])!),
-            );
+  // RECENT REPORTS
 
-        if (docs.isEmpty) {
-          return _messageCard(
-            Icons.event_available_outlined,
-            'No upcoming visits. Add an appointment when you need one.',
-          );
-        }
-
-        final data = docs.first.data();
-        final date = _date(data['dateTime'])!;
-        final time = TimeOfDay.fromDateTime(date).format(context);
-        return Container(
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Container(
-                height: 43,
-                width: 43,
-                decoration: BoxDecoration(
-                  color: AppColors.pale,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.medical_services_outlined,
-                  color: AppColors.teal,
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (data['doctorName'] ?? 'Doctor').toString(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.dark,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${(data['specialty'] ?? 'Appointment').toString()}  •  ${date.day}/${date.month}/${date.year} at $time',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRecentReports() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+  Widget _buildRecentReports(BuildContext context) {
+    return StreamBuilder(
       stream: _reportService.getReports(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting)
-          return _loadingCard();
         if (snapshot.hasError) {
-          return _messageCard(
+          return _emptyCard(
             Icons.cloud_off_outlined,
             'Reports could not be loaded.',
           );
         }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const _LoadingCard();
+        }
+
         final docs = snapshot.data?.docs ?? [];
+
         if (docs.isEmpty) {
-          return _messageCard(
+          return _emptyCard(
             Icons.description_outlined,
-            'No reports yet. Upload your first medical record.',
+            'No reports saved yet. Upload your first medical report.',
+            action: 'Upload',
+            onTap: () => _open(context, const UploadScreen()),
           );
         }
+
+        final recent = docs.take(3).toList();
+
         return Column(
-          children: docs.take(2).map((doc) {
+          children: recent.map((doc) {
             final data = doc.data();
+
             final fileName = (data['fileName'] ?? 'Medical report').toString();
+
             final category = (data['category'] ?? 'General').toString();
+
+            final fileType = (data['fileType'] ?? '').toString().toLowerCase();
+
+            final date = _date(data['createdAt']);
+
             final isPdf =
-                (data['fileType'] ?? '').toString().toLowerCase().contains(
-                  'pdf',
-                ) ||
+                fileType.contains('pdf') ||
                 fileName.toLowerCase().endsWith('.pdf');
+
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(11),
@@ -689,8 +994,8 @@ class HomeScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    height: 37,
-                    width: 37,
+                    height: 40,
+                    width: 40,
                     decoration: BoxDecoration(
                       color: AppColors.pale,
                       borderRadius: BorderRadius.circular(10),
@@ -700,7 +1005,7 @@ class HomeScreen extends StatelessWidget {
                           ? Icons.picture_as_pdf_outlined
                           : Icons.image_outlined,
                       color: AppColors.teal,
-                      size: 19,
+                      size: 21,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -715,15 +1020,17 @@ class HomeScreen extends StatelessWidget {
                           style: const TextStyle(
                             color: AppColors.dark,
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
-                          category,
+                          '$category • ${_formatDate(date)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.muted,
-                            fontSize: 10,
+                            fontSize: 9,
                           ),
                         ),
                       ],
@@ -732,7 +1039,7 @@ class HomeScreen extends StatelessWidget {
                   const Icon(
                     Icons.chevron_right_rounded,
                     color: AppColors.muted,
-                    size: 19,
+                    size: 20,
                   ),
                 ],
               ),
@@ -743,17 +1050,21 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // EMERGENCY CARD
+
   Widget _buildEmergencyCard({
+    required String name,
     required String bloodGroup,
     required String emergencyContact,
+    required String city,
     required String allergies,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8F7),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF2D8D5)),
+        color: AppColors.emergencyBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.emergencyBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -763,57 +1074,86 @@ class HomeScreen extends StatelessWidget {
               Icon(
                 Icons.health_and_safety_outlined,
                 color: AppColors.red,
-                size: 19,
+                size: 20,
               ),
               SizedBox(width: 8),
               Text(
-                'Emergency information',
+                'Emergency Card',
                 style: TextStyle(
                   color: AppColors.dark,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 11),
-          _emergencyRow('Blood group', bloodGroup),
-          _emergencyRow(
-            'Emergency contact',
-            emergencyContact.isEmpty ? 'Not added' : emergencyContact,
-          ),
-          _emergencyRow(
-            'Allergies',
-            allergies.isEmpty ? 'Not added' : allergies,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _emergencyRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(color: AppColors.muted, fontSize: 10),
+          const SizedBox(height: 13),
+          Text(
+            name,
+            style: const TextStyle(
+              color: AppColors.dark,
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.dark,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(child: _emergencyInfo('Blood Group', bloodGroup)),
+              Expanded(
+                child: _emergencyInfo(
+                  'Allergies',
+                  allergies.isEmpty ? 'Not recorded' : allergies,
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          Row(
+            children: [
+              Expanded(
+                child: _emergencyInfo(
+                  'Emergency Contact',
+                  emergencyContact.isEmpty ? 'Not recorded' : emergencyContact,
+                ),
+              ),
+              Expanded(
+                child: _emergencyInfo(
+                  'City',
+                  city.isEmpty ? 'Not recorded' : city,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          const Text(
+            'Keep your emergency information updated in your profile.',
+            style: TextStyle(color: AppColors.muted, fontSize: 9),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emergencyInfo(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.muted, fontSize: 9),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.dark,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
@@ -821,8 +1161,16 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _messageCard(IconData icon, String message) {
+  // EMPTY STATE
+
+  Widget _emptyCard(
+    IconData icon,
+    String message, {
+    String? action,
+    VoidCallback? onTap,
+  }) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -831,26 +1179,48 @@ class HomeScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.teal, size: 21),
+          Icon(icon, color: AppColors.teal, size: 23),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
               style: const TextStyle(
                 color: AppColors.muted,
-                fontSize: 11,
+                fontSize: 10,
                 height: 1.4,
               ),
             ),
           ),
+          if (action != null && onTap != null)
+            TextButton(
+              onPressed: onTap,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.teal,
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                action,
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _loadingCard() {
+class _LoadingCard extends StatelessWidget {
+  const _LoadingCard();
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      height: 66,
+      height: 65,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -858,8 +1228,8 @@ class HomeScreen extends StatelessWidget {
       ),
       child: const Center(
         child: SizedBox(
-          height: 19,
-          width: 19,
+          height: 20,
+          width: 20,
           child: CircularProgressIndicator(
             color: AppColors.teal,
             strokeWidth: 2,
@@ -868,13 +1238,4 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _HomeAction {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _HomeAction(this.icon, this.title, this.subtitle, this.onTap);
 }

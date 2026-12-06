@@ -32,7 +32,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: error ? AppColors.red : AppColors.dark,
         behavior: SnackBarBehavior.floating,
       ),
@@ -47,28 +50,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Edit $label'),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Edit $label',
+          style: const TextStyle(
+            color: AppColors.dark,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLines: key == 'allergies' || key == 'conditions' ? 3 : 1,
           textCapitalization: TextCapitalization.sentences,
+          style: const TextStyle(fontSize: 15, color: AppColors.dark),
           decoration: InputDecoration(
             hintText: 'Enter $label',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            filled: true,
+            fillColor: AppColors.background,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
+            ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600),
+            ),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.teal,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             onPressed: () {
               Navigator.pop(dialogContext, controller.text.trim());
             },
-            child: const Text('Save'),
+            child: const Text(
+              'Save Changes',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -105,10 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (key == 'name') {
         try {
           await user.updateDisplayName(value);
-        } catch (_) {
-          // Firestore profile remains saved even if Auth display name
-          // could not be updated.
-        }
+        } catch (_) {}
       }
 
       _message('Profile updated successfully.');
@@ -130,17 +166,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('Are you sure you want to log out of MedVault AI?'),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Log out?',
+          style: TextStyle(color: AppColors.dark, fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'Are you sure you want to log out of your MedVault AI account?',
+          style: TextStyle(color: AppColors.muted, fontSize: 14),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Stay logged in'),
+            child: const Text('Stay logged in', style: TextStyle(color: AppColors.muted, fontSize: 14)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Log out'),
+            child: const Text('Log out', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -186,7 +236,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (user == null || profileRef == null) {
       return const Scaffold(
-        body: Center(child: Text('Please sign in to view your profile.')),
+        body: Center(
+          child: Text(
+            'Please sign in to view your profile.',
+            style: TextStyle(fontSize: 16, color: AppColors.dark),
+          ),
+        ),
       );
     }
 
@@ -226,40 +281,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildHeader(),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 5, 20, 30),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
                     children: [
                       _buildIdentity(name, email),
-                      const SizedBox(height: 17),
+                      const SizedBox(height: 20),
                       _buildCompletion(progress),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
 
-                      _sectionHeading('Personal information'),
-                      const SizedBox(height: 10),
+                      _sectionHeading('Personal Information'),
+                      const SizedBox(height: 12),
                       _buildPersonalCard(profile),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
 
-                      _sectionHeading('Medical information'),
-                      const SizedBox(height: 10),
+                      _sectionHeading('Medical Passport & Health Data'),
+                      const SizedBox(height: 12),
                       _buildMedicalCard(profile),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
 
-                      _sectionHeading('Emergency information'),
-                      const SizedBox(height: 10),
+                      _sectionHeading('Emergency Contacts'),
+                      const SizedBox(height: 12),
                       _buildEmergencyCard(profile),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
 
+                      _sectionHeading('Account & Security'),
+                      const SizedBox(height: 12),
                       _buildAccountCard(email),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 30),
 
                       _buildLogoutButton(),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 22),
 
                       const Center(
                         child: Text(
-                          'MedVault AI • Your Personal Health Vault',
+                          'MedVault AI • Encrypted Personal Health Vault System',
                           style: TextStyle(
                             color: AppColors.muted,
-                            fontSize: 10,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
@@ -283,14 +342,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Icon(
               Icons.cloud_off_outlined,
-              size: 45,
+              size: 52,
               color: AppColors.muted,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             const Text(
               'Unable to load your profile.',
               style: TextStyle(
                 color: AppColors.dark,
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -298,13 +358,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Text(
               'Please check your internet connection and try again.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted, fontSize: 14),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 20),
             FilledButton(
               onPressed: () => setState(() {}),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
-              child: const Text('Retry'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text('Retry Connection', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -315,7 +381,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 13),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -324,21 +390,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           const Expanded(
             child: Text(
-              'My Profile',
+              'Health Passport & Profile',
               style: TextStyle(
                 color: AppColors.dark,
-                fontSize: 23,
-                fontWeight: FontWeight.w800,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
               ),
             ),
           ),
           if (_isSaving)
-            const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.teal,
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: AppColors.pale,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.teal,
+                ),
               ),
             ),
         ],
@@ -350,37 +424,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'M';
 
     return Container(
-      padding: const EdgeInsets.all(19),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.teal, AppColors.darkTeal],
+          colors: [AppColors.darkTeal, AppColors.teal],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.teal.withValues(alpha: 0.13),
+            color: AppColors.teal.withValues(alpha: 0.22),
             blurRadius: 18,
-            offset: const Offset(0, 7),
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 32,
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.22),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.7),
+                width: 2.2,
+              ),
+            ),
+            alignment: Alignment.center,
             child: Text(
               initial,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 25,
-                fontWeight: FontWeight.w800,
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,8 +474,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -400,34 +483,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   email,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
+                    horizontal: 12,
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'MedVault account',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
                     ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_user_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'Verified Health Account',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const Icon(
-            Icons.verified_user_outlined,
-            color: Colors.white70,
-            size: 25,
           ),
         ],
       ),
@@ -436,11 +532,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildCompletion(int progress) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.dark.withValues(alpha: 0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,38 +552,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               const Expanded(
                 child: Text(
-                  'Profile completion',
+                  'Profile Completion Gauge',
                   style: TextStyle(
                     color: AppColors.dark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              Text(
-                '$progress%',
-                style: const TextStyle(
-                  color: AppColors.teal,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '$progress%',
+                  style: const TextStyle(
+                    color: AppColors.teal,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 11),
+          const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
               value: progress / 100,
-              minHeight: 8,
+              minHeight: 9,
               backgroundColor: AppColors.pale,
               color: AppColors.teal,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           const Text(
-            'Complete your details to keep your health information organized.',
-            style: TextStyle(color: AppColors.muted, fontSize: 10),
+            'Keep your medical information up to date for emergency situations.',
+            style: TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -492,36 +605,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
       title,
       style: const TextStyle(
         color: AppColors.dark,
-        fontSize: 15,
-        fontWeight: FontWeight.w800,
+        fontSize: 17,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.3,
       ),
     );
   }
 
   Widget _buildPersonalCard(Map<String, dynamic> profile) {
     final name = (profile['name'] ?? _user?.displayName ?? '').toString();
-
     final phone = (profile['phone'] ?? '').toString();
     final city = (profile['city'] ?? '').toString();
 
     return _buildInfoCard([
       _infoRow(
         Icons.person_outline_rounded,
-        'Full name',
+        'Full Name',
         name,
         () => _editField('name', 'Full name', name),
       ),
       _infoRow(
         Icons.phone_outlined,
-        'Phone number',
+        'Phone Number',
         phone,
         () => _editField('phone', 'Phone number', phone),
       ),
       _infoRow(
         Icons.location_city_outlined,
-        'City',
+        'Current City',
         city,
         () => _editField('city', 'City', city),
+        isLast: true,
       ),
     ]);
   }
@@ -534,21 +648,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return _buildInfoCard([
       _infoRow(
         Icons.bloodtype_outlined,
-        'Blood group',
+        'Blood Group',
         bloodGroup,
         () => _editField('bloodGroup', 'Blood group', bloodGroup),
+        iconColor: const Color(0xFFD9534F),
       ),
       _infoRow(
         Icons.warning_amber_rounded,
-        'Allergies',
+        'Known Allergies',
         allergies,
         () => _editField('allergies', 'Allergies', allergies),
+        iconColor: const Color(0xFFB97932),
       ),
       _infoRow(
         Icons.medical_information_outlined,
-        'Medical conditions',
+        'Chronic Conditions',
         conditions,
         () => _editField('conditions', 'Medical conditions', conditions),
+        isLast: true,
       ),
     ]);
   }
@@ -557,15 +674,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final emergencyContact = (profile['emergencyContact'] ?? '').toString();
 
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.emergencyBg,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.emergencyBorder),
       ),
       child: _infoRow(
         Icons.contact_emergency_outlined,
-        'Emergency contact',
+        'Emergency Contact Name & Phone',
         emergencyContact,
         () => _editField(
           'emergencyContact',
@@ -573,16 +690,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           emergencyContact,
         ),
         iconColor: AppColors.red,
+        isLast: true,
       ),
     );
   }
 
   Widget _buildInfoCard(List<Widget> children) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
@@ -602,82 +720,118 @@ class _ProfileScreenState extends State<ProfileScreen> {
     String value,
     VoidCallback onEdit, {
     Color iconColor = AppColors.teal,
+    bool isLast = false,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      child: Row(
-        children: [
-          Container(
-            height: 36,
-            width: 36,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, color: iconColor, size: 19),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 10),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Row(
+            children: [
+              Container(
+                height: 44,
+                width: 44,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  value.isEmpty ? 'Not added yet' : value,
-                  style: TextStyle(
-                    color: value.isEmpty ? AppColors.muted : AppColors.dark,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                child: Icon(icon, color: iconColor, size: 23),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      value.isEmpty ? 'Tap edit to add' : value,
+                      style: TextStyle(
+                        color: value.isEmpty ? AppColors.muted : AppColors.dark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit $label',
+                onPressed: (_isSaving || _isLoggingOut) ? null : onEdit,
+                icon: Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: AppColors.pale,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.teal,
+                    size: 18,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: 'Edit $label',
-            onPressed: (_isSaving || _isLoggingOut) ? null : onEdit,
-            icon: const Icon(
-              Icons.edit_outlined,
-              color: AppColors.teal,
-              size: 18,
-            ),
-          ),
-        ],
-      ),
+        ),
+        if (!isLast) const Divider(height: 1, color: AppColors.border),
+      ],
     );
   }
 
   Widget _buildAccountCard(String email) {
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.dark.withValues(alpha: 0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.email_outlined, color: AppColors.teal, size: 22),
-          const SizedBox(width: 12),
+          Container(
+            height: 44,
+            width: 44,
+            decoration: BoxDecoration(
+              color: AppColors.pale,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(Icons.email_outlined, color: AppColors.teal, size: 23),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Account email',
-                  style: TextStyle(color: AppColors.muted, fontSize: 10),
+                  'Account Email',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   email,
                   style: const TextStyle(
                     color: AppColors.dark,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -690,27 +844,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildLogoutButton() {
     return SizedBox(
-      height: 51,
+      height: 54,
       child: OutlinedButton.icon(
         onPressed: (_isLoggingOut || _isSaving) ? null : _logout,
         icon: _isLoggingOut
             ? const SizedBox(
-                height: 17,
-                width: 17,
+                height: 20,
+                width: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColors.red,
                 ),
               )
-            : const Icon(Icons.logout_rounded),
-        label: Text(_isLoggingOut ? 'Logging out...' : 'Log out'),
+            : const Icon(Icons.logout_rounded, size: 20),
+        label: Text(_isLoggingOut ? 'Logging out...' : 'Log Out of Account'),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.red,
-          side: const BorderSide(color: AppColors.emergencyBorder),
+          side: const BorderSide(color: AppColors.emergencyBorder, width: 1.3),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
         ),
       ),
     );

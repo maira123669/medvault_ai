@@ -11,7 +11,7 @@ import '../appointments/appointments_screen.dart';
 import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
-import '../share/share_screen.dart';
+
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
 
@@ -65,8 +65,6 @@ class HomeScreen extends StatelessWidget {
     return trimmed.split(RegExp(r'\s+')).first;
   }
 
-  // These helpers only count reports when the relevant information
-  // is explicitly present in the saved Firestore document.
   bool _isParsed(Map<String, dynamic> data) {
     final status = (data['status'] ?? '').toString().toLowerCase();
 
@@ -112,7 +110,12 @@ class HomeScreen extends StatelessWidget {
 
     if (user == null) {
       return const Scaffold(
-        body: Center(child: Text('Please sign in to continue.')),
+        body: Center(
+          child: Text(
+            'Please sign in to continue.',
+            style: TextStyle(fontSize: 16, color: AppColors.dark),
+          ),
+        ),
       );
     }
 
@@ -136,73 +139,61 @@ class HomeScreen extends StatelessWidget {
 
             return Column(
               children: [
-                // Fixed header: remains visible when the page scrolls.
                 _buildHeader(context, name),
-
                 Expanded(
                   child: CustomScrollView(
                     physics: const BouncingScrollPhysics(),
                     slivers: [
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(18, 15, 18, 25),
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
                             _buildProfileStrip(context, name),
-
-                            const SizedBox(height: 17),
+                            const SizedBox(height: 18),
 
                             _buildStatistics(),
-
-                            const SizedBox(height: 19),
+                            const SizedBox(height: 20),
 
                             _buildUploadButton(context),
-
                             const SizedBox(height: 12),
 
                             _buildVaultButton(context),
-
-                            const SizedBox(height: 21),
+                            const SizedBox(height: 24),
 
                             _buildSectionHeading(
-                              'Quick Access',
-                              'Your health tools',
+                              'Quick Health Access',
+                              'Your health tools and AI assistance',
                             ),
-
-                            const SizedBox(height: 11),
+                            const SizedBox(height: 12),
 
                             _buildQuickActions(context),
-
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 24),
 
                             _buildSectionHeading(
                               'Upcoming Appointment',
-                              'Your next scheduled visit',
+                              'Your next scheduled doctor visit',
                               trailing: _viewAllButton(
                                 context,
                                 const AppointmentsScreen(),
                               ),
                             ),
-
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
 
                             _buildUpcomingAppointment(context),
-
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 24),
 
                             _buildSectionHeading(
-                              'Recent Reports',
-                              'Your latest saved records',
+                              'Recent Medical Reports',
+                              'Your latest saved health records',
                               trailing: _viewAllButton(
                                 context,
                                 const ReportsScreen(),
                               ),
                             ),
-
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
 
                             _buildRecentReports(context),
-
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 24),
 
                             _buildEmergencyCard(
                               name: name,
@@ -264,8 +255,8 @@ class HomeScreen extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 12, 15, 13),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 16, 18, 16),
+      decoration: const BoxDecoration(
         color: AppColors.pale,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
@@ -279,28 +270,29 @@ class HomeScreen extends StatelessWidget {
                   'Assalamu Alaikum,',
                   style: TextStyle(
                     color: AppColors.muted,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   _firstName(name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.dark,
-                    fontSize: 19,
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
+                    letterSpacing: -0.4,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   dateLabel,
                   style: const TextStyle(
                     color: AppColors.muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -310,34 +302,49 @@ class HomeScreen extends StatelessWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                const SnackBar(content: Text('You are all caught up.')),
+                const SnackBar(
+                  content: Text('You are all caught up.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
               );
           }),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           _headerButton(
             Icons.settings_outlined,
             () => _open(context, const ProfileScreen()),
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           InkWell(
             onTap: () => _open(context, const ProfileScreen()),
             borderRadius: BorderRadius.circular(30),
             child: Container(
-              height: 39,
-              width: 39,
+              height: 44,
+              width: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(
-                  color: AppColors.teal.withValues(alpha: 0.25),
+                gradient: const LinearGradient(
+                  colors: [AppColors.darkTeal, AppColors.teal],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                border: Border.all(
+                  color: Colors.white,
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.teal.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               alignment: Alignment.center,
               child: Text(
                 _initials(name),
                 style: const TextStyle(
-                  color: AppColors.teal,
-                  fontSize: 13,
+                  color: Colors.white,
+                  fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -352,13 +359,18 @@ class HomeScreen extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: const CircleBorder(),
+      elevation: 0,
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
-        child: SizedBox(
-          height: 38,
-          width: 38,
-          child: Icon(icon, color: AppColors.dark, size: 19),
+        child: Container(
+          height: 42,
+          width: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Icon(icon, color: AppColors.dark, size: 21),
         ),
       ),
     );
@@ -367,61 +379,86 @@ class HomeScreen extends StatelessWidget {
   // PROFILE SHORTCUTS
 
   Widget _buildProfileStrip(BuildContext context, String name) {
-    return Row(
-      children: [
-        Container(
-          height: 67,
-          width: 67,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.border),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.dark.withValues(alpha: 0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
-          alignment: Alignment.center,
-          child: Text(
-            _initials(name),
-            style: const TextStyle(
-              color: AppColors.teal,
-              fontSize: 23,
-              fontWeight: FontWeight.w900,
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 52,
+            width: 52,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.pale,
+              border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
             ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'My Profile',
-              style: TextStyle(
-                color: AppColors.dark,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
+            alignment: Alignment.center,
+            child: Text(
+              _initials(name),
+              style: const TextStyle(
+                color: AppColors.teal,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
               ),
             ),
-            const SizedBox(height: 3),
-            Text(
-              _firstName(name),
-              style: const TextStyle(color: AppColors.muted, fontSize: 11),
-            ),
-          ],
-        ),
-        const Spacer(),
-        OutlinedButton.icon(
-          onPressed: () => _open(context, const ProfileScreen()),
-          icon: const Icon(Icons.edit_outlined, size: 14),
-          label: const Text('Edit'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.teal,
-            side: BorderSide(color: AppColors.teal.withValues(alpha: 0.35)),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            textStyle: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Personal Health Vault',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+          OutlinedButton.icon(
+            onPressed: () => _open(context, const ProfileScreen()),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: const Text('Edit'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.teal,
+              side: BorderSide(color: AppColors.teal.withValues(alpha: 0.4)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -441,16 +478,16 @@ class HomeScreen extends StatelessWidget {
             .length;
 
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.025),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+                color: AppColors.dark.withValues(alpha: 0.03),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -461,7 +498,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _statCell(
                       '$total',
-                      'REPORTS',
+                      'TOTAL REPORTS',
                       AppColors.teal,
                       Icons.folder_copy_outlined,
                     ),
@@ -470,7 +507,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _statCell(
                       '$parsed',
-                      'PARSED',
+                      'PARSED OCR',
                       AppColors.darkTeal,
                       Icons.document_scanner_outlined,
                     ),
@@ -478,7 +515,7 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 11),
+                padding: EdgeInsets.symmetric(vertical: 13),
                 child: Divider(height: 1, color: AppColors.border),
               ),
               Row(
@@ -486,8 +523,8 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _statCell(
                       '$normal',
-                      'NORMAL',
-                      const Color(0xFF16A77A),
+                      'NORMAL LABS',
+                      const Color(0xFF10B981),
                       Icons.check_circle_outline_rounded,
                     ),
                   ),
@@ -496,7 +533,7 @@ class HomeScreen extends StatelessWidget {
                     child: _statCell(
                       '$attention',
                       'NEED ATTENTION',
-                      const Color(0xFFB97932),
+                      const Color(0xFFF59E0B),
                       Icons.info_outline_rounded,
                     ),
                   ),
@@ -510,24 +547,24 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _statDivider() {
-    return Container(width: 1, height: 54, color: AppColors.border);
+    return Container(width: 1, height: 56, color: AppColors.border);
   }
 
   Widget _statCell(String value, String label, Color color, IconData icon) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(height: 5),
+        Icon(icon, color: color, size: 22),
+        const SizedBox(height: 6),
         Text(
           value,
           style: TextStyle(
             color: color,
-            fontSize: 23,
+            fontSize: 25,
             fontWeight: FontWeight.w900,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 3),
         Text(
           label,
           textAlign: TextAlign.center,
@@ -535,8 +572,9 @@ class HomeScreen extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: AppColors.muted,
-            fontSize: 9,
+            fontSize: 11,
             fontWeight: FontWeight.w800,
+            letterSpacing: 0.2,
           ),
         ),
       ],
@@ -546,56 +584,72 @@ class HomeScreen extends StatelessWidget {
   // MAIN ACTION BUTTONS
 
   Widget _buildUploadButton(BuildContext context) {
-    return Material(
-      color: AppColors.teal,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: () => _open(context, const UploadScreen()),
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-          child: Row(
-            children: [
-              Container(
-                height: 43,
-                width: 43,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.teal.withValues(alpha: 0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: AppColors.teal,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          onTap: () => _open(context, const UploadScreen()),
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            child: Row(
+              children: [
+                Container(
+                  height: 48,
+                  width: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.cloud_upload_outlined,
+                    color: Colors.white,
+                    size: 27,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.cloud_upload_outlined,
-                  color: Colors.white,
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Upload a report',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Upload Medical Report',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'Add a medical record to your vault',
-                      style: TextStyle(color: Colors.white, fontSize: 10),
-                    ),
-                  ],
+                      SizedBox(height: 4),
+                      Text(
+                        'Scan document or select PDF/Image',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Colors.white,
-                size: 16,
-              ),
-            ],
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -605,47 +659,61 @@ class HomeScreen extends StatelessWidget {
   Widget _buildVaultButton(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => _open(context, const ReportsScreen()),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.dark.withValues(alpha: 0.02),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.folder_open_outlined,
-                color: AppColors.teal,
-                size: 21,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.folder_open_outlined,
+                  color: AppColors.teal,
+                  size: 22,
+                ),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 13),
               const Expanded(
                 child: Text(
-                  'My Vault',
+                  'My Vault Library',
                   style: TextStyle(
                     color: AppColors.dark,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
               const Text(
-                'View records',
+                'View all records',
                 style: TextStyle(
                   color: AppColors.teal,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               const Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.muted,
-                size: 20,
+                size: 22,
               ),
             ],
           ),
@@ -661,9 +729,9 @@ class HomeScreen extends StatelessWidget {
       crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.42,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.35,
       children: [
         _actionCard(
           icon: Icons.medical_information_outlined,
@@ -673,8 +741,8 @@ class HomeScreen extends StatelessWidget {
         ),
         _actionCard(
           icon: Icons.auto_awesome_outlined,
-          title: 'Ask AI',
-          subtitle: 'Understand health information',
+          title: 'Ask MedVault AI',
+          subtitle: 'Analyze health data',
           onTap: () => _open(context, const AIAssistantScreen()),
         ),
         _actionCard(
@@ -701,55 +769,56 @@ class HomeScreen extends StatelessWidget {
   }) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.dark.withValues(alpha: 0.025),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-          child: Row(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: 39,
-                width: 39,
+                height: 40,
+                width: 40,
                 decoration: BoxDecoration(
                   color: AppColors.pale,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.teal, size: 21),
+                child: Icon(icon, color: AppColors.teal, size: 22),
               ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.dark,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 9,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.dark,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -777,8 +846,9 @@ class HomeScreen extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   color: AppColors.dark,
-                  fontSize: 16,
+                  fontSize: 17,
                   fontWeight: FontWeight.w900,
+                  letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 3),
@@ -786,7 +856,7 @@ class HomeScreen extends StatelessWidget {
                 subtitle,
                 style: const TextStyle(
                   color: AppColors.muted,
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -803,13 +873,13 @@ class HomeScreen extends StatelessWidget {
       onPressed: () => _open(context, screen),
       style: TextButton.styleFrom(
         foregroundColor: AppColors.teal,
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       child: const Text(
-        'View all',
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+        'View All ›',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -853,7 +923,7 @@ class HomeScreen extends StatelessWidget {
           return _emptyCard(
             Icons.calendar_today_outlined,
             'No upcoming appointments. Schedule your next visit here.',
-            action: 'Add',
+            action: 'Book Visit',
             onTap: () => _open(context, const AddAppointmentScreen()),
           );
         }
@@ -863,32 +933,39 @@ class HomeScreen extends StatelessWidget {
 
         return Material(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(18),
           child: InkWell(
             onTap: () => _open(context, const AppointmentsScreen()),
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(18),
             child: Container(
-              padding: const EdgeInsets.all(13),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.dark.withValues(alpha: 0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
-                    height: 49,
-                    width: 49,
+                    height: 52,
+                    width: 52,
                     decoration: BoxDecoration(
                       color: AppColors.pale,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.medical_services_outlined,
                       color: AppColors.teal,
-                      size: 24,
+                      size: 26,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -899,25 +976,36 @@ class HomeScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.dark,
-                            fontSize: 13,
+                            fontSize: 15,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          (data['specialty'] ?? 'Appointment').toString(),
+                          (data['specialty'] ?? 'Consultation').toString(),
                           style: const TextStyle(
                             color: AppColors.muted,
-                            fontSize: 10,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
-                          style: const TextStyle(
-                            color: AppColors.teal,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.pale,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                            style: const TextStyle(
+                              color: AppColors.teal,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ],
@@ -926,7 +1014,7 @@ class HomeScreen extends StatelessWidget {
                   const Icon(
                     Icons.chevron_right_rounded,
                     color: AppColors.muted,
-                    size: 22,
+                    size: 24,
                   ),
                 ],
               ),
@@ -984,31 +1072,42 @@ class HomeScreen extends StatelessWidget {
                 fileName.toLowerCase().endsWith('.pdf');
 
             return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(11),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.dark.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
-                    height: 40,
-                    width: 40,
+                    height: 44,
+                    width: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.pale,
-                      borderRadius: BorderRadius.circular(10),
+                      color: isPdf
+                          ? const Color(0xFFFDEDEC)
+                          : AppColors.pale,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       isPdf
                           ? Icons.picture_as_pdf_outlined
                           : Icons.image_outlined,
-                      color: AppColors.teal,
-                      size: 21,
+                      color: isPdf
+                          ? const Color(0xFFD9534F)
+                          : AppColors.teal,
+                      size: 23,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1019,7 +1118,7 @@ class HomeScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.dark,
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -1030,7 +1129,8 @@ class HomeScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.muted,
-                            fontSize: 9,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -1039,7 +1139,7 @@ class HomeScreen extends StatelessWidget {
                   const Icon(
                     Icons.chevron_right_rounded,
                     color: AppColors.muted,
-                    size: 20,
+                    size: 22,
                   ),
                 ],
               ),
@@ -1060,11 +1160,18 @@ class HomeScreen extends StatelessWidget {
     required String allergies,
   }) {
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.emergencyBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.emergencyBorder),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.red.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1074,25 +1181,25 @@ class HomeScreen extends StatelessWidget {
               Icon(
                 Icons.health_and_safety_outlined,
                 color: AppColors.red,
-                size: 20,
+                size: 22,
               ),
               SizedBox(width: 8),
               Text(
-                'Emergency Card',
+                'Medical Emergency Health Card',
                 style: TextStyle(
                   color: AppColors.dark,
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 14),
           Text(
             name,
             style: const TextStyle(
               color: AppColors.dark,
-              fontSize: 17,
+              fontSize: 18,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -1102,33 +1209,37 @@ class HomeScreen extends StatelessWidget {
               Expanded(child: _emergencyInfo('Blood Group', bloodGroup)),
               Expanded(
                 child: _emergencyInfo(
-                  'Allergies',
-                  allergies.isEmpty ? 'Not recorded' : allergies,
+                  'Known Allergies',
+                  allergies.isEmpty ? 'None recorded' : allergies,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: _emergencyInfo(
                   'Emergency Contact',
-                  emergencyContact.isEmpty ? 'Not recorded' : emergencyContact,
+                  emergencyContact.isEmpty ? 'None recorded' : emergencyContact,
                 ),
               ),
               Expanded(
                 child: _emergencyInfo(
-                  'City',
-                  city.isEmpty ? 'Not recorded' : city,
+                  'City Location',
+                  city.isEmpty ? 'None recorded' : city,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 14),
           const Text(
-            'Keep your emergency information updated in your profile.',
-            style: TextStyle(color: AppColors.muted, fontSize: 9),
+            'Keep your emergency parameters updated in your profile settings.',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -1137,13 +1248,13 @@ class HomeScreen extends StatelessWidget {
 
   Widget _emergencyInfo(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(right: 7),
+      padding: const EdgeInsets.only(right: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(color: AppColors.muted, fontSize: 9),
+            style: const TextStyle(color: AppColors.muted, fontSize: 11),
           ),
           const SizedBox(height: 4),
           Text(
@@ -1152,7 +1263,7 @@ class HomeScreen extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.dark,
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1171,22 +1282,22 @@ class HomeScreen extends StatelessWidget {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.teal, size: 23),
-          const SizedBox(width: 10),
+          Icon(icon, color: AppColors.teal, size: 24),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               message,
               style: const TextStyle(
                 color: AppColors.muted,
-                fontSize: 10,
+                fontSize: 12,
                 height: 1.4,
               ),
             ),
@@ -1196,14 +1307,14 @@ class HomeScreen extends StatelessWidget {
               onPressed: onTap,
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.teal,
-                padding: const EdgeInsets.symmetric(horizontal: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 action,
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1220,16 +1331,16 @@ class _LoadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 65,
+      height: 70,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: const Center(
         child: SizedBox(
-          height: 20,
-          width: 20,
+          height: 22,
+          width: 22,
           child: CircularProgressIndicator(
             color: AppColors.teal,
             strokeWidth: 2,

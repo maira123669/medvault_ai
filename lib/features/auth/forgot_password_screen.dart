@@ -31,7 +31,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(
+            message,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
           backgroundColor: error ? AppColors.red : AppColors.darkTeal,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -170,8 +173,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         'Email Address',
                         style: TextStyle(
                           color: AppColors.dark,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
                         ),
                       ),
 
@@ -182,9 +185,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.email],
+                        style: const TextStyle(fontSize: 15, color: AppColors.dark),
                         onFieldSubmitted: (_) => _sendResetEmail(),
                         decoration: InputDecoration(
                           hintText: 'Enter your registered email',
+                          hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
                           prefixIcon: const Icon(
                             Icons.email_outlined,
                             color: AppColors.muted,
@@ -258,7 +263,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               : const Text(
                                   'Send Reset Link',
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -299,7 +304,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                           child: const Text(
                             'Back to Sign In',
-                            style: TextStyle(fontWeight: FontWeight.w800),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
@@ -319,6 +324,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             'Try another email address',
                             style: TextStyle(
                               color: AppColors.teal,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -333,7 +339,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         'MedVault AI • Your Personal Health Vault',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
                           color: AppColors.muted.withValues(alpha: 0.9),
                         ),
                       ),

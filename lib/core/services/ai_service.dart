@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -13,18 +12,36 @@ class ChatMessage {
   final String text;
   final bool isUser;
   final DateTime timestamp;
+  final String? imagePath;
 
   ChatMessage({
     required this.id,
     required this.text,
     required this.isUser,
     required this.timestamp,
+    this.imagePath,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'text': text,
+        'isUser': isUser,
+        'timestamp': timestamp.toIso8601String(),
+        'imagePath': imagePath,
+      };
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
+        id: json['id'] ?? '',
+        text: json['text'] ?? '',
+        isUser: json['isUser'] ?? false,
+        timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
+        imagePath: json['imagePath'],
+      );
 }
 
 class AIService {
   static final Future<MedVaultV55Engine> _engine =
-  MedVaultV55Engine.load();
+      MedVaultV55Engine.load();
 
   // Optional Qwen backend running on your laptop.
   static const String _backendUrl =
@@ -32,7 +49,7 @@ class AIService {
 
   // Prevent the app from waiting indefinitely for Qwen.
   static const Duration _onlineTimeout =
-  Duration(seconds: 25);
+      Duration(seconds: 25);
 
   static const Map<String, List<String>> _labAliases = {
     'Hemoglobin': ['hemoglobin', 'haemoglobin', 'hb'],
@@ -59,9 +76,9 @@ class AIService {
   };
 
   Future<String> askAI(
-      String userPrompt, {
-        String? reportContext,
-      }) async {
+    String userPrompt, {
+    String? reportContext,
+  }) async {
     final cleanPrompt = userPrompt.trim();
 
     if (cleanPrompt.isEmpty) {
@@ -99,9 +116,9 @@ class AIService {
 
       debugPrint(
         'MedVault V5.5 LOCAL | '
-            'accepted: ${result.accepted} | '
-            'score: ${result.score} | '
-            'margin: ${result.margin}',
+        'accepted: ${result.accepted} | '
+        'score: ${result.score} | '
+        'margin: ${result.margin}',
       );
 
       return result.answer;
@@ -119,9 +136,9 @@ class AIService {
   /// Returns null if the backend is unavailable, times out,
   /// returns an invalid response, or produces an empty answer.
   Future<String?> _tryOnlineAI(
-      String prompt, {
-        String? reportContext,
-      }) async {
+    String prompt, {
+    String? reportContext,
+  }) async {
     try {
       final body = <String, dynamic>{
         'message': prompt,
@@ -135,13 +152,13 @@ class AIService {
 
       final response = await http
           .post(
-        Uri.parse(_backendUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode(body),
-      )
+            Uri.parse(_backendUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode(body),
+          )
           .timeout(_onlineTimeout);
 
       if (response.statusCode != 200) {
@@ -183,9 +200,9 @@ class AIService {
   }
 
   String _answerFromReport(
-      String question,
-      String reportContext,
-      ) {
+    String question,
+    String reportContext,
+  ) {
     const startMarker = '<REPORT_OCR_TEXT>';
     const endMarker = '</REPORT_OCR_TEXT>';
 
@@ -214,15 +231,15 @@ class AIService {
         normalizedQuestion.contains(
           'explain this medical report',
         ) ||
-            normalizedQuestion.contains(
-              'understand this medical report',
-            ) ||
-            normalizedQuestion.contains(
-              'summarize this report',
-            ) ||
-            normalizedQuestion.contains(
-              'summary of this report',
-            );
+        normalizedQuestion.contains(
+          'understand this medical report',
+        ) ||
+        normalizedQuestion.contains(
+          'summarize this report',
+        ) ||
+        normalizedQuestion.contains(
+          'summary of this report',
+        );
 
     if (isOverviewRequest) {
       final preview = reportText.length > 5000
@@ -244,7 +261,7 @@ class AIService {
 
     // First try to identify an exact laboratory test.
     final requestedTest =
-    _findRequestedTest(normalizedQuestion);
+        _findRequestedTest(normalizedQuestion);
 
     if (requestedTest != null) {
       return _answerSpecificLabTest(
@@ -291,9 +308,9 @@ class AIService {
   }
 
   String _answerSpecificLabTest(
-      String testName,
-      List<String> lines,
-      ) {
+    String testName,
+    List<String> lines,
+  ) {
     final aliases = _labAliases[testName]!;
 
     final matchingRows = <String>[];
@@ -305,8 +322,8 @@ class AIService {
           .toList();
 
       final testColumn = columns.indexWhere(
-            (column) => aliases.any(
-              (alias) => _lineContainsAlias(column, alias),
+        (column) => aliases.any(
+          (alias) => _lineContainsAlias(column, alias),
         ),
       );
 
@@ -315,8 +332,8 @@ class AIService {
       String? possibleResult;
 
       for (var i = testColumn + 1;
-      i < columns.length;
-      i++) {
+          i < columns.length;
+          i++) {
         final candidate = columns[i];
 
         final numbers = RegExp(
@@ -338,12 +355,12 @@ class AIService {
       if (possibleResult != null) {
         matchingRows.add(
           'Possible result: $possibleResult\n'
-              'Complete OCR row: $line',
+          'Complete OCR row: $line',
         );
       } else {
         matchingRows.add(
           'Test found, but no numerical result was confidently '
-              'identified in the same visual row:\n$line',
+          'identified in the same visual row:\n$line',
         );
       }
     }
@@ -362,9 +379,9 @@ class AIService {
   }
 
   String _answerGenericReportQuestion(
-      String question,
-      List<String> lines,
-      ) {
+    String question,
+    List<String> lines,
+  ) {
     const stopWords = {
       'the',
       'and',
@@ -417,9 +434,9 @@ class AIService {
         .map((match) => match.group(0)!)
         .where(
           (word) =>
-      word.length >= 2 &&
-          !stopWords.contains(word),
-    )
+              word.length >= 2 &&
+              !stopWords.contains(word),
+        )
         .toSet();
 
     if (questionTerms.isEmpty) {
@@ -433,7 +450,7 @@ class AIService {
       final line = lines[i].toLowerCase();
 
       if (questionTerms.any(
-            (term) => line.contains(term),
+        (term) => line.contains(term),
       )) {
         matchedIndexes.add(i);
       }

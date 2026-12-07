@@ -1,8 +1,14 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/ai_service.dart';
+import '../../core/services/ocr_service.dart';
 import '../../core/widgets/app_logo.dart';
 
 class AIAssistantScreen extends StatefulWidget {
@@ -17,6 +23,7 @@ class AIAssistantScreen extends StatefulWidget {
 class _AIAssistantScreenState extends State<AIAssistantScreen>
     with SingleTickerProviderStateMixin {
   final AIService _aiService = AIService();
+  final ImagePicker _imagePicker = ImagePicker();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
@@ -24,8 +31,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
   final Uuid _uuid = const Uuid();
 
   bool _isThinking = false;
-
+  File? _attachedImage;
   late AnimationController _sparkleController;
+
+  static const String _historyStorageKey = 'medvault_ai_chat_history';
 
   final List<Map<String, dynamic>> _suggestions = [
     {
@@ -55,13 +64,13 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
 
+    _loadChatHistory();
+
     if (widget.initialReportContext != null &&
         widget.initialReportContext!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _sendMessage('Please explain this medical report in simple language.');
       });
-    } else {
-      _addWelcomeMessage();
     }
   }
 
@@ -73,6 +82,45 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     super.dispose();
   }
 
+  // CHAT HISTORY PERSISTENCE (Gemini & ChatGPT style history retention)
+  Future<void> _loadChatHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final historyJson = prefs.getString(_historyStorageKey);
+
+      if (historyJson != null && historyJson.isNotEmpty) {
+        final List<dynamic> list = jsonDecode(historyJson);
+        final loadedMessages = list.map((item) => ChatMessage.fromJson(item)).toList();
+
+        if (loadedMessages.isNotEmpty) {
+          setState(() {
+            _messages.clear();
+            _messages.addAll(loadedMessages);
+          });
+          _scrollToBottom();
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error loading chat history: $e');
+    }
+
+    // Default welcome if no history saved
+    if (_messages.isEmpty) {
+      _addWelcomeMessage();
+    }
+  }
+
+  Future<void> _saveChatHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final historyList = _messages.map((m) => m.toJson()).toList();
+      await prefs.setString(_historyStorageKey, jsonEncode(historyList));
+    } catch (e) {
+      debugPrint('Error saving chat history: $e');
+    }
+  }
+
   void _addWelcomeMessage() {
     _messages.add(
       ChatMessage(
@@ -81,6 +129,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
             'Assalamu Alaikum! I am MedVault AI, your personal medical intelligence assistant.\n\n'
             'I can help you understand medical report terms, lab values (like CBC, HbA1c, Cholesterol), '
             'and prepare questions for your next doctor visit.\n\n'
+            'You can also attach a photo of your medical report using the camera/image button below!\n\n'
             'How can I help you today?',
         isUser: false,
         timestamp: DateTime.now(),
@@ -88,31 +137,162 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
+  // ATTACH PICS / IMAGE PICKER
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+
+      if (picked != null) {
+        setState(() {
+          _attachedImage = File(picked.path);
+        });
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not attach image.')),
+        );
+      }
+    }
+  }
+
+  void _showImageSourcePicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Attach Report Image',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(sheetContext);
+                          _pickImage(ImageSource.camera);
+                        },
+                        icon: const Icon(Icons.camera_alt_rounded, color: AppColors.teal),
+                        label: const Text('Camera', style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(sheetContext);
+                          _pickImage(ImageSource.gallery);
+                        },
+                        icon: const Icon(Icons.photo_library_rounded, color: AppColors.teal),
+                        label: const Text('Gallery', style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _sendMessage([String? suggestedMessage]) async {
     final cleanMessage = (suggestedMessage ?? _messageController.text).trim();
+    final attachedFile = _attachedImage;
 
-    if (cleanMessage.isEmpty || _isThinking) return;
+    if ((cleanMessage.isEmpty && attachedFile == null) || _isThinking) return;
 
     _messageController.clear();
+    setState(() {
+      _attachedImage = null;
+    });
+
+    String? imageOcrContext;
+
+    // Perform OCR if image attached
+    if (attachedFile != null) {
+      try {
+        final extractedText = await OcrService.extractTextFromImage(attachedFile.path);
+        if (extractedText.isNotEmpty) {
+          imageOcrContext = '''
+<REPORT_OCR_TEXT>
+$extractedText
+</REPORT_OCR_TEXT>
+''';
+        }
+      } catch (e) {
+        debugPrint('OCR extraction error: $e');
+      }
+    }
+
+    final effectivePrompt = cleanMessage.isNotEmpty
+        ? cleanMessage
+        : 'Please analyze this report image for me.';
+
+    final userMsg = ChatMessage(
+      id: _uuid.v4(),
+      text: effectivePrompt,
+      isUser: true,
+      timestamp: DateTime.now(),
+      imagePath: attachedFile?.path,
+    );
 
     setState(() {
-      _messages.add(
-        ChatMessage(
-          id: _uuid.v4(),
-          text: cleanMessage,
-          isUser: true,
-          timestamp: DateTime.now(),
-        ),
-      );
+      _messages.add(userMsg);
       _isThinking = true;
     });
 
+    _saveChatHistory();
     _scrollToBottom();
 
     try {
+      final combinedContext = [
+        if (widget.initialReportContext != null) widget.initialReportContext,
+        if (imageOcrContext != null) imageOcrContext,
+      ].join('\n\n');
+
       final response = await _aiService.askAI(
-        cleanMessage,
-        reportContext: widget.initialReportContext,
+        effectivePrompt,
+        reportContext: combinedContext.isEmpty ? null : combinedContext,
       );
 
       if (!mounted) return;
@@ -129,6 +309,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
           ),
         );
       });
+
+      _saveChatHistory();
     } catch (error) {
       if (!mounted) return;
 
@@ -144,6 +326,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
           ),
         );
       });
+      _saveChatHistory();
     } finally {
       if (mounted) {
         setState(() => _isThinking = false);
@@ -172,13 +355,39 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     return '$hour:$minute $period';
   }
 
-  void _clearChat() {
+  Future<void> _clearChat() async {
     if (_isThinking) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Clear Chat History?', style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to clear your saved AI conversation history?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Clear History'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
 
     setState(() {
       _messages.clear();
       _addWelcomeMessage();
     });
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_historyStorageKey);
 
     _scrollToBottom();
   }
@@ -197,6 +406,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
             Expanded(
               child: _messages.isEmpty ? _buildEmptyChat() : _buildChatList(),
             ),
+            if (_attachedImage != null) _buildAttachedImagePreview(),
             if (_messages.length <= 1 && !_isThinking) _buildSuggestions(),
             _buildInputArea(),
           ],
@@ -287,7 +497,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       ),
       actions: [
         IconButton(
-          tooltip: 'Clear conversation',
+          tooltip: 'Clear history',
           onPressed: _clearChat,
           icon: Container(
             padding: const EdgeInsets.all(7),
@@ -357,6 +567,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
   Widget _buildMessageBubble(ChatMessage message) {
     final isUser = message.isUser;
+    final imagePath = message.imagePath;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -399,6 +610,22 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
               crossAxisAlignment:
                   isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
+                if (imagePath != null && File(imagePath).existsSync()) ...[
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.65,
+                      maxHeight: 200,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.file(
+                        File(imagePath),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                ],
                 Container(
                   constraints: BoxConstraints(
                     maxWidth: MediaQuery.of(context).size.width * 0.78,
@@ -550,7 +777,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
             const SizedBox(height: 8),
             const Text(
               'Ask anything about your lab reports, medical terminology, '
-              'or prepare questions for your healthcare specialist.',
+              'or attach a report photo to analyze with OCR.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.muted,
@@ -560,6 +787,56 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAttachedImagePreview() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.teal),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.file(
+              _attachedImage!,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Report Photo Attached',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'OCR will extract text from this image',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => setState(() => _attachedImage = null),
+            icon: const Icon(Icons.close_rounded, color: AppColors.red, size: 20),
+          ),
+        ],
       ),
     );
   }
@@ -649,7 +926,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(top: BorderSide(color: AppColors.border)),
@@ -670,14 +947,15 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
               border: Border.all(color: AppColors.border),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(left: 14, bottom: 13),
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
+                IconButton(
+                  onPressed: _isThinking ? null : _showImageSourcePicker,
+                  tooltip: 'Attach report image',
+                  icon: const Icon(
+                    Icons.add_photo_alternate_rounded,
                     color: AppColors.teal,
-                    size: 20,
+                    size: 22,
                   ),
                 ),
                 Expanded(
@@ -693,7 +971,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                       hintStyle: TextStyle(color: AppColors.muted, fontSize: 13),
                       filled: false,
                       contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: 8,
                         vertical: 13,
                       ),
                       border: InputBorder.none,
@@ -703,7 +981,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 6, bottom: 6),
+                  padding: const EdgeInsets.only(right: 6),
                   child: Material(
                     color: AppColors.teal,
                     shape: const CircleBorder(),

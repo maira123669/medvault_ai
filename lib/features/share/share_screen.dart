@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -48,7 +47,10 @@ class _ShareScreenState extends State<ShareScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
         behavior: SnackBarBehavior.floating,
         backgroundColor:
         error ? AppColors.red : AppColors.dark,
@@ -89,7 +91,6 @@ class _ShareScreenState extends State<ShareScreen> {
       String reportId,
       Map<String, dynamic> data,
       ) async {
-    // First check whether the original file exists locally.
     final localPath = (data['localPath'] ?? '').toString();
 
     if (localPath.isNotEmpty) {
@@ -100,8 +101,6 @@ class _ShareScreenState extends State<ShareScreen> {
       }
     }
 
-    // If the local file is unavailable, try Firebase Storage
-    // using the download URL saved in Firestore.
     final downloadUrl =
     (data['downloadUrl'] ?? '').toString();
 
@@ -168,13 +167,15 @@ class _ShareScreenState extends State<ShareScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
           title: const Text(
-            'Confirm sharing',
+            'Confirm Sharing',
             style: TextStyle(
               color: AppColors.dark,
+              fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -186,6 +187,7 @@ class _ShareScreenState extends State<ShareScreen> {
                 'The recipient may save or forward a copy.',
             style: const TextStyle(
               color: AppColors.muted,
+              fontSize: 14,
               height: 1.5,
             ),
           ),
@@ -193,7 +195,7 @@ class _ShareScreenState extends State<ShareScreen> {
             TextButton(
               onPressed: () =>
                   Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: const Text('Cancel', style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -202,7 +204,7 @@ class _ShareScreenState extends State<ShareScreen> {
               ),
               onPressed: () =>
                   Navigator.pop(dialogContext, true),
-              child: const Text('Continue'),
+              child: const Text('Continue', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -341,8 +343,9 @@ class _ShareScreenState extends State<ShareScreen> {
           'Share Health Records',
           style: TextStyle(
             color: AppColors.dark,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.5,
           ),
         ),
       ),
@@ -391,19 +394,20 @@ class _ShareScreenState extends State<ShareScreen> {
               ),
               children: [
                 _heroCard(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 _privacyCard(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 26),
 
                 Row(
                   children: [
                     const Expanded(
                       child: Text(
-                        'Choose records',
+                        'Choose Medical Records',
                         style: TextStyle(
                           color: AppColors.dark,
                           fontSize: 20,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.3,
                         ),
                       ),
                     ),
@@ -411,7 +415,7 @@ class _ShareScreenState extends State<ShareScreen> {
                       '$selectedCount selected',
                       style: const TextStyle(
                         color: AppColors.teal,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -425,14 +429,15 @@ class _ShareScreenState extends State<ShareScreen> {
                   style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 14,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 16),
 
                 _searchAndFilter(),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
 
                 if (reports.isEmpty)
                   _messageState(
@@ -449,11 +454,11 @@ class _ShareScreenState extends State<ShareScreen> {
                   )
                 else ...[
                     _selectAllRow(visible),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     ...visible.map(_reportTile),
                   ],
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
 
                 SizedBox(
                   height: 55,
@@ -466,7 +471,7 @@ class _ShareScreenState extends State<ShareScreen> {
                       disabledBackgroundColor: AppColors.border,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     icon: _sharing
@@ -478,7 +483,7 @@ class _ShareScreenState extends State<ShareScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                        : const Icon(Icons.ios_share_rounded),
+                        : const Icon(Icons.ios_share_rounded, size: 20),
                     label: Text(
                       _sharing
                           ? 'Preparing records...'
@@ -487,14 +492,14 @@ class _ShareScreenState extends State<ShareScreen> {
                           : 'Share $selectedCount '
                           '${selectedCount == 1 ? 'record' : 'records'}',
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
 
                 _sharingNote(),
               ],
@@ -507,7 +512,7 @@ class _ShareScreenState extends State<ShareScreen> {
 
   Widget _heroCard() {
     return Container(
-      padding: const EdgeInsets.all(21),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
@@ -517,7 +522,14 @@ class _ShareScreenState extends State<ShareScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.teal.withValues(alpha: 0.2),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,15 +537,15 @@ class _ShareScreenState extends State<ShareScreen> {
           Icon(
             Icons.ios_share_rounded,
             color: Colors.white,
-            size: 34,
+            size: 36,
           ),
           SizedBox(height: 14),
           Text(
             'Share only what matters.',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 23,
-              fontWeight: FontWeight.w800,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
             ),
           ),
           SizedBox(height: 8),
@@ -544,6 +556,7 @@ class _ShareScreenState extends State<ShareScreen> {
               color: Colors.white,
               fontSize: 14,
               height: 1.5,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -553,10 +566,10 @@ class _ShareScreenState extends State<ShareScreen> {
 
   Widget _privacyCard() {
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.pale,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),
       child: const Row(
@@ -567,7 +580,7 @@ class _ShareScreenState extends State<ShareScreen> {
             color: AppColors.teal,
             size: 25,
           ),
-          SizedBox(width: 12),
+          SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,7 +589,7 @@ class _ShareScreenState extends State<ShareScreen> {
                   'Your records, your choice',
                   style: TextStyle(
                     color: AppColors.dark,
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -589,6 +602,7 @@ class _ShareScreenState extends State<ShareScreen> {
                     color: AppColors.dark,
                     fontSize: 13,
                     height: 1.5,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -604,13 +618,15 @@ class _ShareScreenState extends State<ShareScreen> {
       children: [
         TextField(
           controller: _searchController,
+          style: const TextStyle(fontSize: 14, color: AppColors.dark),
           onChanged: (value) {
             setState(() {
               _search = value.trim().toLowerCase();
             });
           },
           decoration: InputDecoration(
-            hintText: 'Search reports...',
+            hintText: 'Search reports by name...',
+            hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
             prefixIcon: const Icon(
               Icons.search_rounded,
               color: AppColors.muted,
@@ -627,52 +643,54 @@ class _ShareScreenState extends State<ShareScreen> {
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
-              vertical: 14,
-              horizontal: 14,
+              vertical: 15,
+              horizontal: 16,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
                 color: AppColors.border,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
                 color: AppColors.border,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
                 color: AppColors.teal,
-                width: 1.4,
+                width: 1.5,
               ),
             ),
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         DropdownButtonFormField<String>(
           initialValue: _category,
           isExpanded: true,
+          style: const TextStyle(fontSize: 14, color: AppColors.dark, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
             labelText: 'Filter by category',
+            labelStyle: const TextStyle(fontSize: 13, color: AppColors.muted),
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
+              horizontal: 16,
+              vertical: 14,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
                 color: AppColors.border,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
                 color: AppColors.border,
               ),
@@ -703,7 +721,7 @@ class _ShareScreenState extends State<ShareScreen> {
     return Row(
       children: [
         Text(
-          '${reports.length} records',
+          '${reports.length} records found',
           style: const TextStyle(
             color: AppColors.muted,
             fontSize: 13,
@@ -729,6 +747,7 @@ class _ShareScreenState extends State<ShareScreen> {
             allSelected ? 'Clear selection' : 'Select all',
             style: const TextStyle(
               color: AppColors.teal,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -753,12 +772,12 @@ class _ShareScreenState extends State<ShareScreen> {
     final selected = _selectedIds.contains(report.id);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           onTap: () {
             setState(() {
               if (selected) {
@@ -770,35 +789,42 @@ class _ShareScreenState extends State<ShareScreen> {
           },
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 14,
+              horizontal: 15,
+              vertical: 15,
             ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: selected
                     ? AppColors.teal
                     : AppColors.border,
                 width: selected ? 1.5 : 1,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.dark.withValues(alpha: 0.025),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Row(
               children: [
                 Container(
-                  height: 46,
-                  width: 46,
+                  height: 48,
+                  width: 48,
                   decoration: BoxDecoration(
                     color: AppColors.pale,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     _fileIcon(type),
                     color: AppColors.teal,
-                    size: 24,
+                    size: 25,
                   ),
                 ),
 
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
 
                 Expanded(
                   child: Column(
@@ -810,7 +836,7 @@ class _ShareScreenState extends State<ShareScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.dark,
-                          fontSize: 14,
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -829,7 +855,8 @@ class _ShareScreenState extends State<ShareScreen> {
                             '${_formatSize(data['fileSize'])}',
                         style: const TextStyle(
                           color: AppColors.muted,
-                          fontSize: 11,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -859,10 +886,10 @@ class _ShareScreenState extends State<ShareScreen> {
 
   Widget _sharingNote() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: const Row(
@@ -871,9 +898,9 @@ class _ShareScreenState extends State<ShareScreen> {
           Icon(
             Icons.info_outline_rounded,
             color: AppColors.muted,
-            size: 21,
+            size: 22,
           ),
-          SizedBox(width: 10),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
               'This sends a copy of the selected files through '
@@ -899,28 +926,28 @@ class _ShareScreenState extends State<ShareScreen> {
       }) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 28,
+        horizontal: 22,
+        vertical: 30,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
-          Icon(icon, color: AppColors.teal, size: 38),
-          const SizedBox(height: 12),
+          Icon(icon, color: AppColors.teal, size: 42),
+          const SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.dark,
-              fontSize: 17,
+              fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 7),
+          const SizedBox(height: 8),
           Text(
             message,
             textAlign: TextAlign.center,
@@ -931,10 +958,10 @@ class _ShareScreenState extends State<ShareScreen> {
             ),
           ),
           if (action != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             TextButton(
               onPressed: action,
-              child: const Text('Retry'),
+              child: const Text('Retry', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
             ),
           ],
         ],

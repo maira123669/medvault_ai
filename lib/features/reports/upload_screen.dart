@@ -40,7 +40,10 @@ class _UploadScreenState extends State<UploadScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: isError ? AppColors.red : AppColors.dark,
         behavior: SnackBarBehavior.floating,
       ),
@@ -149,7 +152,7 @@ class _UploadScreenState extends State<UploadScreen> {
             borderRadius: BorderRadius.circular(22),
           ),
           title: const Text(
-            'Review extracted text',
+            'Review Extracted OCR Text',
             style: TextStyle(
               color: AppColors.dark,
               fontWeight: FontWeight.w800,
@@ -186,7 +189,7 @@ class _UploadScreenState extends State<UploadScreen> {
                                 : 'Text extraction was unsuccessful. You can still save the original document and add text manually.',
                             style: const TextStyle(
                               color: AppColors.dark,
-                              fontSize: 12,
+                              fontSize: 13,
                               height: 1.45,
                             ),
                           ),
@@ -200,17 +203,18 @@ class _UploadScreenState extends State<UploadScreen> {
                       '$pagesProcessed page(s) processed.',
                       style: const TextStyle(
                         color: AppColors.muted,
-                        fontSize: 11,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                   const SizedBox(height: 16),
                   const Text(
-                    'Extracted report content',
+                    'Extracted Report Content',
                     style: TextStyle(
                       color: AppColors.dark,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -220,6 +224,7 @@ class _UploadScreenState extends State<UploadScreen> {
                     maxLines: 14,
                     maxLength: 40000,
                     textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(fontSize: 13, color: AppColors.dark, height: 1.5),
                     decoration: InputDecoration(
                       hintText: 'Extracted text will appear here...',
                       filled: true,
@@ -247,7 +252,7 @@ class _UploadScreenState extends State<UploadScreen> {
                     'OCR can misread medical names, numbers, units and dates. Compare this text with the original report before relying on it.',
                     style: TextStyle(
                       color: AppColors.muted,
-                      fontSize: 11,
+                      fontSize: 12,
                       height: 1.45,
                     ),
                   ),
@@ -260,7 +265,7 @@ class _UploadScreenState extends State<UploadScreen> {
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text(
                 'Cancel',
-                style: TextStyle(color: AppColors.muted),
+                style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
             FilledButton(
@@ -271,7 +276,7 @@ class _UploadScreenState extends State<UploadScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, controller.text.trim());
               },
-              child: const Text('Save report'),
+              child: const Text('Save Report', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -308,7 +313,7 @@ class _UploadScreenState extends State<UploadScreen> {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Choose image source',
+                  'Choose Image Source',
                   style: TextStyle(
                     color: AppColors.dark,
                     fontSize: 18,
@@ -385,14 +390,15 @@ class _UploadScreenState extends State<UploadScreen> {
               title,
               style: const TextStyle(
                 color: AppColors.dark,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted, fontSize: 11),
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
             ),
           ],
         ),
@@ -424,6 +430,7 @@ class _UploadScreenState extends State<UploadScreen> {
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _selectedCategory,
+              style: const TextStyle(fontSize: 15, color: AppColors.dark, fontWeight: FontWeight.w600),
               decoration: const InputDecoration(
                 prefixIcon: Icon(
                   Icons.category_outlined,
@@ -454,6 +461,7 @@ class _UploadScreenState extends State<UploadScreen> {
               maxLines: 3,
               maxLength: 250,
               textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(fontSize: 14, color: AppColors.dark),
               decoration: const InputDecoration(
                 hintText: 'Example: Blood test report from December 2026',
                 alignLabelWithHint: true,
@@ -465,10 +473,10 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
             const SizedBox(height: 18),
             _sectionTitle('CHOOSE YOUR FILE'),
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
             const Text(
               'Take a photo, choose an image, or select a PDF report.',
-              style: TextStyle(color: AppColors.muted, fontSize: 12),
+              style: TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 14),
             _buildUploadOption(
@@ -476,7 +484,7 @@ class _UploadScreenState extends State<UploadScreen> {
               iconColor: const Color(0xFFD9534F),
               title: 'Upload PDF',
               subtitle: 'Choose a PDF from your device',
-              buttonText: 'Browse files',
+              buttonText: 'Browse Files',
               isLoading: _selectedSource == 'PDF / File',
               onTap: () {
                 _handleUpload(_reportService.pickReportFile, 'PDF / File');
@@ -486,14 +494,14 @@ class _UploadScreenState extends State<UploadScreen> {
             _buildUploadOption(
               icon: Icons.image_rounded,
               iconColor: AppColors.teal,
-              title: 'Upload image',
+              title: 'Upload Image',
               subtitle: 'Choose a photo or scan a report',
-              buttonText: 'Choose image',
+              buttonText: 'Choose Image',
               isLoading:
                   _selectedSource == 'Camera' || _selectedSource == 'Gallery',
               onTap: _showImageOptions,
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             _buildPrivacyNote(),
             const SizedBox(height: 20),
             if (_isSaving)
@@ -503,7 +511,7 @@ class _UploadScreenState extends State<UploadScreen> {
                   SizedBox(height: 10),
                   Text(
                     'Processing your report...',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -518,8 +526,9 @@ class _UploadScreenState extends State<UploadScreen> {
       title,
       style: const TextStyle(
         color: AppColors.dark,
-        fontSize: 15,
-        fontWeight: FontWeight.w800,
+        fontSize: 16,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.3,
       ),
     );
   }
@@ -539,15 +548,15 @@ class _UploadScreenState extends State<UploadScreen> {
             'Upload Report',
             style: TextStyle(
               color: AppColors.dark,
-              fontSize: 27,
-              fontWeight: FontWeight.w800,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
             ),
           ),
-          SizedBox(height: 7),
+          SizedBox(height: 6),
           Text(
-            'Scan or pick a medical report',
-            style: TextStyle(color: AppColors.muted, fontSize: 15),
+            'Scan or pick a medical report for your vault',
+            style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -581,7 +590,7 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
             child: Icon(icon, color: iconColor, size: 26),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -590,14 +599,14 @@ class _UploadScreenState extends State<UploadScreen> {
                   title,
                   style: const TextStyle(
                     color: AppColors.dark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),
@@ -608,7 +617,7 @@ class _UploadScreenState extends State<UploadScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.teal,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               visualDensity: VisualDensity.compact,
             ),
             child: isLoading
@@ -623,8 +632,8 @@ class _UploadScreenState extends State<UploadScreen> {
                 : Text(
                     buttonText,
                     style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
           ),
@@ -635,16 +644,16 @@ class _UploadScreenState extends State<UploadScreen> {
 
   Widget _buildPrivacyNote() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFBF0),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFF0E5C7)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: Color(0xFF9B792D), size: 20),
+          Icon(Icons.info_outline_rounded, color: Color(0xFF9B792D), size: 21),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -653,7 +662,7 @@ class _UploadScreenState extends State<UploadScreen> {
               'health information with people you do not trust.',
               style: TextStyle(
                 color: Color(0xFF806B3B),
-                fontSize: 11,
+                fontSize: 12,
                 height: 1.5,
               ),
             ),

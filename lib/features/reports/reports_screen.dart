@@ -47,7 +47,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: error ? AppColors.red : AppColors.dark,
         behavior: SnackBarBehavior.floating,
       ),
@@ -77,11 +80,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }).toList();
   }
 
-
   Future<void> _openReport(
-      String documentId,
-      Map<String, dynamic> data,
-      ) async {
+    String documentId,
+    Map<String, dynamic> data,
+  ) async {
     if (_openingReportId != null || _deletingReportId != null) {
       return;
     }
@@ -89,30 +91,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
     setState(() => _openingReportId = documentId);
 
     try {
-      final fileName =
-      (data['fileName'] ?? 'Medical report').toString();
-
-      final fileType =
-      (data['fileType'] ?? '').toString();
-
-      final localPath =
-      (data['localPath'] ?? '').toString();
+      final fileName = (data['fileName'] ?? 'Medical report').toString();
+      final fileType = (data['fileType'] ?? '').toString();
+      final localPath = (data['localPath'] ?? '').toString();
 
       File? file;
 
-      // First check the locally saved report.
       if (localPath.isNotEmpty) {
         final localFile = File(localPath);
-
         if (await localFile.exists()) {
           file = localFile;
         }
       }
 
-      // If local file is missing, download from Firebase.
       if (file == null) {
-        final downloadUrl =
-        (data['downloadUrl'] ?? '').toString();
+        final downloadUrl = (data['downloadUrl'] ?? '').toString();
 
         if (downloadUrl.isEmpty) {
           _showMessage(
@@ -122,9 +115,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           return;
         }
 
-        final temporaryDirectory =
-        await getTemporaryDirectory();
-
+        final temporaryDirectory = await getTemporaryDirectory();
         final safeName = fileName.replaceAll(
           RegExp(r'[<>:"/\\|?*]'),
           '_',
@@ -176,21 +167,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete report?'),
+        backgroundColor: Colors.white,
+        title: const Text('Delete report?', style: TextStyle(color: AppColors.dark, fontSize: 18, fontWeight: FontWeight.bold)),
         content: const Text(
           'This report will be removed from your MedVault library. '
           'This action cannot be undone.',
+          style: TextStyle(color: AppColors.muted, fontSize: 14),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.muted, fontSize: 14)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: const Text('Delete', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -242,7 +235,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           'Report Details',
-          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.w800),
+          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.w800, fontSize: 18),
         ),
         content: SizedBox(
           width: double.maxFinite,
@@ -255,34 +248,35 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   name,
                   style: const TextStyle(
                     color: AppColors.dark,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 _detailRow('Category', category),
                 _detailRow('File type', fileType.toUpperCase()),
                 _detailRow('Date saved', _formatDate(data['createdAt'])),
                 _detailRow('File size', _formatSize(data['fileSize'])),
                 _detailRow('OCR status', ocrStatus),
                 if (description.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   const Text(
                     'Description',
                     style: TextStyle(
                       color: AppColors.dark,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 5),
                   Text(
                     description,
-                    style: const TextStyle(color: AppColors.muted, height: 1.4),
+                    style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
                   ),
                 ],
                 const SizedBox(height: 18),
                 const Divider(color: AppColors.border),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 const Text(
                   'Extracted Text (OCR)',
                   style: TextStyle(
@@ -295,10 +289,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 Container(
                   width: double.infinity,
                   constraints: const BoxConstraints(maxHeight: 260),
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.background,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: SingleChildScrollView(
@@ -308,7 +302,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           : extractedText,
                       style: const TextStyle(
                         color: AppColors.dark,
-                        fontSize: 12,
+                        fontSize: 13,
                         height: 1.5,
                       ),
                     ),
@@ -320,7 +314,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   'Always compare this text with the original report.',
                   style: TextStyle(
                     color: AppColors.muted,
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.4,
                   ),
                 ),
@@ -333,7 +327,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text(
               'Close',
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
           FilledButton.icon(
@@ -345,8 +339,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
               Navigator.pop(dialogContext);
               _openReport(documentId, data);
             },
-            icon: const Icon(Icons.open_in_new_rounded, size: 17),
-            label: const Text('Open Original'),
+            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+            label: const Text('Open Original', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -355,15 +349,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Widget _detailRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 95,
+            width: 105,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              style: const TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
             ),
           ),
           Expanded(
@@ -371,8 +365,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
               value,
               style: const TextStyle(
                 color: AppColors.dark,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -387,8 +381,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final description = (data['description'] ?? '').toString();
     final extractedText = (data['extractedText'] ?? '').toString().trim();
 
-    final reportContext =
-        '''
+    final reportContext = '''
 REPORT NAME: $name
 CATEGORY: $category
 DESCRIPTION: $description
@@ -566,7 +559,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'Add Report',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -575,7 +568,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       decoration: const BoxDecoration(
         color: Color(0xFFEFFFFB),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
@@ -587,12 +580,12 @@ REPORT ASSISTANCE INSTRUCTIONS:
             children: [
               const Expanded(
                 child: Text(
-                  'My Reports',
+                  'My Medical Vault',
                   style: TextStyle(
                     color: AppColors.dark,
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ),
@@ -612,15 +605,16 @@ REPORT ASSISTANCE INSTRUCTIONS:
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           TextField(
             controller: _searchController,
+            style: const TextStyle(fontSize: 14, color: AppColors.dark),
             onChanged: (value) {
               setState(() => _searchQuery = value.trim().toLowerCase());
             },
             decoration: InputDecoration(
               hintText: 'Search by lab or test name...',
-              hintStyle: const TextStyle(color: Color(0xFF98A6B8)),
+              hintStyle: const TextStyle(color: Color(0xFF98A6B8), fontSize: 14),
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 color: Color(0xFF98A6B8),
@@ -636,7 +630,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   : null,
               filled: true,
               fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 17),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(17),
                 borderSide: const BorderSide(color: AppColors.border),
@@ -658,10 +652,10 @@ REPORT ASSISTANCE INSTRUCTIONS:
 
   Widget _buildSummary(int count) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
@@ -681,13 +675,13 @@ REPORT ASSISTANCE INSTRUCTIONS:
               color: AppColors.teal,
               size: 22,
             ),
-            const SizedBox(width: 11),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '$count ${count == 1 ? 'saved report' : 'saved reports'}',
+                '$count ${count == 1 ? 'saved report' : 'saved reports'} in vault',
                 style: const TextStyle(
                   color: AppColors.dark,
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -735,7 +729,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
             backgroundColor: Colors.white,
             labelStyle: TextStyle(
               color: selected ? AppColors.darkTeal : AppColors.muted,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
             side: BorderSide(
@@ -761,26 +755,33 @@ REPORT ASSISTANCE INSTRUCTIONS:
     final isBusy = isOpening || isDeleting;
 
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.dark.withValues(alpha: 0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Row(
             children: [
               Container(
-                height: 48,
-                width: 48,
+                height: 50,
+                width: 50,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(_fileIcon(data), color: color, size: 25),
+                child: Icon(_fileIcon(data), color: color, size: 26),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -791,8 +792,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.dark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -800,8 +801,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       category,
                       style: const TextStyle(
                         color: AppColors.teal,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -829,7 +830,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     value: 'details',
                     child: ListTile(
                       leading: Icon(Icons.article_outlined),
-                      title: Text('View details'),
+                      title: Text('View details', style: TextStyle(fontSize: 14)),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -837,7 +838,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     value: 'open',
                     child: ListTile(
                       leading: Icon(Icons.open_in_new_rounded),
-                      title: Text('Open report'),
+                      title: Text('Open report', style: TextStyle(fontSize: 14)),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -845,7 +846,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     value: 'ai',
                     child: ListTile(
                       leading: Icon(Icons.auto_awesome_rounded),
-                      title: Text('Ask AI'),
+                      title: Text('Ask AI', style: TextStyle(fontSize: 14)),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -858,7 +859,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       ),
                       title: Text(
                         'Delete',
-                        style: TextStyle(color: AppColors.red),
+                        style: TextStyle(color: AppColors.red, fontSize: 14),
                       ),
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -867,31 +868,31 @@ REPORT ASSISTANCE INSTRUCTIONS:
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 14),
           const Divider(height: 1, color: AppColors.border),
-          const SizedBox(height: 11),
+          const SizedBox(height: 12),
           Row(
             children: [
               const Icon(
                 Icons.calendar_today_rounded,
-                size: 13,
+                size: 14,
                 color: AppColors.muted,
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Text(
                 date,
-                style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               const Icon(
                 Icons.storage_rounded,
-                size: 13,
+                size: 14,
                 color: AppColors.muted,
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Text(
                 size,
-                style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
               ),
               const Spacer(),
               if (isBusy)
@@ -907,7 +908,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 TextButton.icon(
                   onPressed: () => _showReportDetails(documentId, data),
                   icon: const Icon(Icons.visibility_outlined, size: 16),
-                  label: const Text('View'),
+                  label: const Text('View', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.teal,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -950,7 +951,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
               'No reports yet',
               style: TextStyle(
                 color: AppColors.dark,
-                fontSize: 21,
+                fontSize: 22,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -973,7 +974,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 );
               },
               icon: const Icon(Icons.cloud_upload_outlined),
-              label: const Text('Upload your first report'),
+              label: const Text('Upload your first report', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
@@ -1009,14 +1010,14 @@ REPORT ASSISTANCE INSTRUCTIONS:
               'No matching reports',
               style: TextStyle(
                 color: AppColors.dark,
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
             const Text(
               'Try another search term or category.',
-              style: TextStyle(color: AppColors.muted, fontSize: 12),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             TextButton(
               onPressed: () {
@@ -1028,7 +1029,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
               },
               child: const Text(
                 'Clear filters',
-                style: TextStyle(color: AppColors.teal),
+                style: TextStyle(color: AppColors.teal, fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -1054,7 +1055,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
               'Unable to load reports',
               style: TextStyle(
                 color: AppColors.dark,
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1062,13 +1063,13 @@ REPORT ASSISTANCE INSTRUCTIONS:
             const Text(
               'Please check your connection and try again.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted, fontSize: 12),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             FilledButton(
               onPressed: () => setState(() {}),
               style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
-              child: const Text('Retry'),
+              child: const Text('Retry Connection', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
             ),
           ],
         ),

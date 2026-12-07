@@ -99,7 +99,10 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: error ? AppColors.red : AppColors.dark,
         behavior: SnackBarBehavior.floating,
       ),
@@ -251,8 +254,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           _isEditing ? 'Edit Appointment' : 'New Appointment',
           style: const TextStyle(
             color: AppColors.dark,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.5,
           ),
         ),
       ),
@@ -260,28 +264,28 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               _buildIntro(),
-              const SizedBox(height: 22),
-              _sectionTitle('Doctor information'),
+              const SizedBox(height: 24),
+              _sectionTitle('DOCTOR INFORMATION'),
               const SizedBox(height: 12),
               _buildDoctorFields(),
-              const SizedBox(height: 22),
-              _sectionTitle('Appointment schedule'),
+              const SizedBox(height: 24),
+              _sectionTitle('APPOINTMENT SCHEDULE'),
               const SizedBox(height: 12),
               _buildScheduleCard(),
-              const SizedBox(height: 22),
-              _sectionTitle('Additional information'),
+              const SizedBox(height: 24),
+              _sectionTitle('ADDITIONAL NOTES'),
               const SizedBox(height: 12),
               _buildNotesField(),
-              const SizedBox(height: 28),
+              const SizedBox(height: 30),
               _buildSaveButton(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               const Center(
                 child: Text(
                   'Keep your healthcare visits organized.',
-                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
                 ),
               ),
             ],
@@ -301,7 +305,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       ),
       child: const Row(
         children: [
-          Icon(Icons.calendar_month_rounded, color: AppColors.teal, size: 35),
+          Icon(Icons.calendar_month_rounded, color: AppColors.teal, size: 36),
           SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -311,7 +315,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
                   'Plan your healthcare visit',
                   style: TextStyle(
                     color: AppColors.dark,
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -320,8 +324,8 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
                   'Add doctor details and choose your preferred date and time.',
                   style: TextStyle(
                     color: AppColors.muted,
-                    fontSize: 11,
-                    height: 1.4,
+                    fontSize: 12,
+                    height: 1.45,
                   ),
                 ),
               ],
@@ -337,8 +341,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       title,
       style: const TextStyle(
         color: AppColors.dark,
-        fontSize: 15,
-        fontWeight: FontWeight.w800,
+        fontSize: 16,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.3,
       ),
     );
   }
@@ -363,6 +368,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           DropdownButtonFormField<String>(
             initialValue: _specialty,
             isExpanded: true,
+            style: const TextStyle(fontSize: 14, color: AppColors.dark, fontWeight: FontWeight.w600),
             decoration: _decoration(
               'Specialty',
               Icons.medical_services_outlined,
@@ -431,29 +437,29 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       child: Row(
         children: [
           Container(
-            height: 42,
-            width: 42,
+            height: 44,
+            width: 44,
             decoration: BoxDecoration(
               color: AppColors.pale,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: AppColors.teal),
+            child: Icon(icon, color: AppColors.teal, size: 22),
           ),
-          const SizedBox(width: 13),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   value,
                   style: const TextStyle(
                     color: AppColors.dark,
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -463,7 +469,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           const Icon(
             Icons.edit_calendar_outlined,
             color: AppColors.teal,
-            size: 20,
+            size: 21,
           ),
         ],
       ),
@@ -477,6 +483,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         maxLines: 4,
         maxLength: 500,
         textCapitalization: TextCapitalization.sentences,
+        style: const TextStyle(fontSize: 14, color: AppColors.dark),
         decoration: _decoration('Notes (optional)', Icons.notes_rounded)
             .copyWith(
               hintText: 'Add symptoms, questions or visit reminders...',
@@ -497,6 +504,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       controller: controller,
       validator: validator,
       textCapitalization: TextCapitalization.words,
+      style: const TextStyle(fontSize: 14, color: AppColors.dark, fontWeight: FontWeight.w600),
       decoration: _decoration(label, icon).copyWith(hintText: hint),
     );
   }
@@ -504,24 +512,25 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   InputDecoration _decoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon, color: AppColors.teal, size: 20),
+      labelStyle: const TextStyle(fontSize: 13, color: AppColors.muted),
+      prefixIcon: Icon(icon, color: AppColors.teal, size: 21),
       filled: true,
       fillColor: AppColors.background,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: AppColors.red),
       ),
     );
@@ -529,10 +538,10 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
   Widget _card(Widget child) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
@@ -548,7 +557,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
   Widget _buildSaveButton() {
     return SizedBox(
-      height: 53,
+      height: 54,
       child: FilledButton.icon(
         onPressed: _isSaving ? null : _saveAppointment,
         icon: _isSaving
@@ -562,6 +571,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
               )
             : Icon(
                 _isEditing ? Icons.save_outlined : Icons.calendar_month_rounded,
+                size: 20,
               ),
         label: Text(
           _isSaving
@@ -569,14 +579,14 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
               : _isEditing
               ? 'Save Changes'
               : 'Add Appointment',
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
         ),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.teal,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
     );

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../ai_assistant/ai_assistant_screen.dart';
 import '../home/home_screen.dart';
+import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
 import '../share/share_screen.dart';
-import '../profile/profile_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -21,6 +22,7 @@ class _MainNavigationState extends State<MainNavigation> {
   final List<Widget> _screens = [
     HomeScreen(),
     const ReportsScreen(),
+    const AIAssistantScreen(),
     const ShareScreen(),
     const ProfileScreen(),
   ];
@@ -33,7 +35,6 @@ class _MainNavigationState extends State<MainNavigation> {
     if (mounted) {
       setState(() {
         _uploadOpening = false;
-        _selectedIndex = 0;
       });
     }
   }
@@ -43,24 +44,24 @@ class _MainNavigationState extends State<MainNavigation> {
       _openUpload();
       return;
     }
-    if (index < 0 || index > 4) return;
+    if (index < 0 || index >= _screens.length) return;
     setState(() => _selectedIndex = index);
   }
-
-  int get _screenIndex =>
-      _selectedIndex < 2 ? _selectedIndex : _selectedIndex - 1;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: IndexedStack(index: _screenIndex, children: _screens),
+      body: IndexedStack(
+        index: _selectedIndex == 2 ? 0 : _selectedIndex,
+        children: _screens,
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.white,
-            border: Border(top: BorderSide(color: AppColors.border)),
+            border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
           ),
           child: BottomNavigationBar(
             currentIndex: _selectedIndex,
@@ -72,30 +73,30 @@ class _MainNavigationState extends State<MainNavigation> {
             unselectedItemColor: const Color(0xFF98A5B5),
             selectedFontSize: 11,
             unselectedFontSize: 10,
-            iconSize: 24,
+            iconSize: 22,
             showUnselectedLabels: true,
             selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
             unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
             items: const [
               BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined),
-                activeIcon: Icon(Icons.home_rounded),
-                label: 'Home',
+                icon: Icon(Icons.favorite_outline_rounded),
+                activeIcon: Icon(Icons.favorite_rounded),
+                label: 'Summary',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.description_outlined),
-                activeIcon: Icon(Icons.description_rounded),
-                label: 'Reports',
+                icon: Icon(Icons.folder_open_rounded),
+                activeIcon: Icon(Icons.folder_rounded),
+                label: 'Records',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.add_circle_outline_rounded, size: 27),
-                activeIcon: Icon(Icons.add_circle_rounded, size: 27),
+                icon: Icon(Icons.add_circle_outline_rounded, size: 28),
+                activeIcon: Icon(Icons.add_circle_rounded, size: 28),
                 label: 'Upload',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.qr_code_2_outlined),
-                activeIcon: Icon(Icons.qr_code_2_rounded),
-                label: 'Share',
+                icon: Icon(Icons.auto_awesome_outlined),
+                activeIcon: Icon(Icons.auto_awesome_rounded),
+                label: 'Ask AI',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline_rounded),

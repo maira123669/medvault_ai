@@ -66,12 +66,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
     _loadChatHistory();
 
-    if (widget.initialReportContext != null &&
-        widget.initialReportContext!.trim().isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _sendMessage('Please explain this medical report in simple language.');
-      });
-    }
   }
 
   @override
@@ -82,42 +76,192 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     super.dispose();
   }
 
-  // CHAT HISTORY PERSISTENCE (Gemini & ChatGPT style history retention)
+
+  // CHAT HISTORY PERSISTENCE
+
   Future<void> _loadChatHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getString(_historyStorageKey);
+      final savedHistory = prefs.getString(_historyStorageKey);
 
-      if (historyJson != null && historyJson.isNotEmpty) {
-        final List<dynamic> list = jsonDecode(historyJson);
-        final loadedMessages = list.map((item) => ChatMessage.fromJson(item)).toList();
-
-        if (loadedMessages.isNotEmpty) {
-          setState(() {
-            _messages.clear();
-            _messages.addAll(loadedMessages);
-          });
-          _scrollToBottom();
-          return;
+      if (savedHistory != null && savedHistory.trim().isNotEmpty) {
+        final decoded = jsonDecode(savedHistory);
+        if (decoded is List) {
+          _messages
+            ..clear()
+            ..addAll(
+              decoded
+                  .whereType<Map>()
+                  .map((item) => ChatMessage.fromJson(
+                Map<String, dynamic>.from(item),
+              )),
+            );
         }
       }
     } catch (e) {
       debugPrint('Error loading chat history: $e');
+      _messages.clear();
     }
 
-    // Default welcome if no history saved
+    if (!mounted) return;
+
     if (_messages.isEmpty) {
       _addWelcomeMessage();
+    }
+
+    setState(() {});
+    _scrollToBottom();
+
+    final reportContext = widget.initialReportContext;
+    if (reportContext != null && reportContext.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_isThinking) {
+          _sendMessage('Please explain this medical report in simple language.');
+        }
+      });
     }
   }
 
   Future<void> _saveChatHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final historyList = _messages.map((m) => m.toJson()).toList();
+      final historyList = _messages.map((message) => message.toJson()).toList();
       await prefs.setString(_historyStorageKey, jsonEncode(historyList));
     } catch (e) {
       debugPrint('Error saving chat history: $e');
+    }
+  }
+
+  Future<void> _sendMessage([String? suggestedMessage]) async {
+    final cleanMessage = (suggestedMessage ?? _messageController.text).trim();
+    final attachedFile = _attachedImage;
+
+    if ((cleanMessage.isEmpty && attachedFile == null) || _isThinking) {
+      return;
+    }
+
+    final effectivePrompt = cleanMessage.isNotEmpty
+        ? cleanMessage
+        : 'Please explain the medical information in this attached report.';
+
+    _messageController.clear();
+
+    final userMessage = ChatMessage(
+      id: _uuid.v4(),
+      text: effectivePrompt,
+      isUser: true,
+      timestamp: DateTime.now(),
+      imagePath: attachedFile?.path,
+    );
+
+    setState(() {
+      _isThinking = true;
+      _attachedImage = null;
+      _messages.add(userMessage);
+    });
+
+    await _saveChatHistory();
+    _scrollToBottom();
+
+    try {
+      String? imageOcrContext;
+
+      // OCR runs on the phone. The AI receives extracted text, not the raw image.
+      if (attachedFile != null) {
+        if (!await attachedFile.exists()) {
+          throw const _ImageOcrException(
+            'The selected image is no longer available. Please attach it again.',
+          );
+        }
+
+        try {
+          final extractedText =
+          await OcrService.extractTextFromImage(attachedFile.path);
+
+          if (extractedText.trim().isEmpty) {
+            throw const _ImageOcrException(
+              'No readable text was found in this image.',
+            );
+          }
+
+          imageOcrContext = '''
+<REPORT_OCR_TEXT>
+${extractedText.trim()}
+</REPORT_OCR_TEXT>
+''';
+        } on _ImageOcrException {
+          rethrow;
+        } catch (e) {
+          debugPrint('MedVault AI OCR error: $e');
+          throw const _ImageOcrException(
+            'I could not read this image. Please try a clearer, well-lit report photo.',
+          );
+        }
+      }
+
+      final existingContext = widget.initialReportContext?.trim() ?? '';
+      final combinedContext = [
+        if (existingContext.isNotEmpty) existingContext,
+        if (imageOcrContext != null) imageOcrContext,
+      ].join('\n\n');
+
+      // AIService uses online Qwen when available and the built-in offline engine as fallback.
+      final response = await _aiService.askAI(
+        effectivePrompt,
+        reportContext: combinedContext.isEmpty ? null : combinedContext,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _messages.add(
+          ChatMessage(
+            id: _uuid.v4(),
+            text: response.trim().isEmpty
+                ? 'I could not prepare a response. Please try asking in a different way.'
+                : response.trim(),
+            isUser: false,
+            timestamp: DateTime.now(),
+          ),
+        );
+      });
+      await _saveChatHistory();
+    } on _ImageOcrException catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _messages.add(
+          ChatMessage(
+            id: _uuid.v4(),
+            text: error.message,
+            isUser: false,
+            timestamp: DateTime.now(),
+          ),
+        );
+      });
+      await _saveChatHistory();
+    } catch (error) {
+      if (!mounted) return;
+
+      debugPrint('MedVault AI request error: $error');
+      setState(() {
+        _messages.add(
+          ChatMessage(
+            id: _uuid.v4(),
+            text: 'I could not get an AI response right now. Please try again. '
+                'If you are using the online assistant, check that the backend is running '
+                'and your phone is connected to the same Wi-Fi network.',
+            isUser: false,
+            timestamp: DateTime.now(),
+          ),
+        );
+      });
+      await _saveChatHistory();
+    } finally {
+      if (mounted) {
+        setState(() => _isThinking = false);
+        _scrollToBottom();
+      }
     }
   }
 
@@ -126,10 +270,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       ChatMessage(
         id: _uuid.v4(),
         text:
-            'Assalamu Alaikum! I am MedVault AI, your personal medical intelligence assistant.\n\n'
-            'I can help you understand medical report terms, lab values (like CBC, HbA1c, Cholesterol), '
-            'and prepare questions for your next doctor visit.\n\n'
-            'You can also attach a photo of your medical report using the camera/image button below!\n\n'
+        'Assalamu Alaikum! I am MedVault AI, your personal medical information assistant.\n\n'
+            'I can help explain medical report terms and lab values such as CBC, HbA1c, and cholesterol. '
+            'I can also help you prepare questions for your doctor.\n\n'
+            'Attach a clear report photo using the image button, or type your question below.\n\n'
             'How can I help you today?',
         isUser: false,
         timestamp: DateTime.now(),
@@ -137,30 +281,38 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
-  // ATTACH PICS / IMAGE PICKER
   Future<void> _pickImage(ImageSource source) async {
+    if (_isThinking) return;
+
     try {
       final picked = await _imagePicker.pickImage(
         source: source,
         imageQuality: 85,
       );
 
-      if (picked != null) {
-        setState(() {
-          _attachedImage = File(picked.path);
-        });
+      if (picked == null || !mounted) return;
+
+      final selectedFile = File(picked.path);
+      if (!await selectedFile.exists()) {
+        throw const FileSystemException('Selected image does not exist.');
       }
+
+      setState(() => _attachedImage = selectedFile);
     } catch (e) {
-      debugPrint('Error picking image: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not attach image.')),
-        );
-      }
+      debugPrint('MedVault AI image picker error: $e');
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not attach this image. Please try again.'),
+        ),
+      );
     }
   }
 
   void _showImageSourcePicker() {
+    if (_isThinking) return;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -201,7 +353,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                           _pickImage(ImageSource.camera);
                         },
                         icon: const Icon(Icons.camera_alt_rounded, color: AppColors.teal),
-                        label: const Text('Camera', style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Camera',
+                          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold),
+                        ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           side: const BorderSide(color: AppColors.border),
@@ -217,7 +372,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                           _pickImage(ImageSource.gallery);
                         },
                         icon: const Icon(Icons.photo_library_rounded, color: AppColors.teal),
-                        label: const Text('Gallery', style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Gallery',
+                          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold),
+                        ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           side: const BorderSide(color: AppColors.border),
@@ -233,106 +391,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
         );
       },
     );
-  }
-
-  Future<void> _sendMessage([String? suggestedMessage]) async {
-    final cleanMessage = (suggestedMessage ?? _messageController.text).trim();
-    final attachedFile = _attachedImage;
-
-    if ((cleanMessage.isEmpty && attachedFile == null) || _isThinking) return;
-
-    _messageController.clear();
-    setState(() {
-      _attachedImage = null;
-    });
-
-    String? imageOcrContext;
-
-    // Perform OCR if image attached
-    if (attachedFile != null) {
-      try {
-        final extractedText = await OcrService.extractTextFromImage(attachedFile.path);
-        if (extractedText.isNotEmpty) {
-          imageOcrContext = '''
-<REPORT_OCR_TEXT>
-$extractedText
-</REPORT_OCR_TEXT>
-''';
-        }
-      } catch (e) {
-        debugPrint('OCR extraction error: $e');
-      }
-    }
-
-    final effectivePrompt = cleanMessage.isNotEmpty
-        ? cleanMessage
-        : 'Please analyze this report image for me.';
-
-    final userMsg = ChatMessage(
-      id: _uuid.v4(),
-      text: effectivePrompt,
-      isUser: true,
-      timestamp: DateTime.now(),
-      imagePath: attachedFile?.path,
-    );
-
-    setState(() {
-      _messages.add(userMsg);
-      _isThinking = true;
-    });
-
-    _saveChatHistory();
-    _scrollToBottom();
-
-    try {
-      final combinedContext = [
-        if (widget.initialReportContext != null) widget.initialReportContext,
-        if (imageOcrContext != null) imageOcrContext,
-      ].join('\n\n');
-
-      final response = await _aiService.askAI(
-        effectivePrompt,
-        reportContext: combinedContext.isEmpty ? null : combinedContext,
-      );
-
-      if (!mounted) return;
-
-      setState(() {
-        _messages.add(
-          ChatMessage(
-            id: _uuid.v4(),
-            text: response.trim().isEmpty
-                ? 'I could not prepare a response. Please try asking in a different way.'
-                : response.trim(),
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
-      });
-
-      _saveChatHistory();
-    } catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _messages.add(
-          ChatMessage(
-            id: _uuid.v4(),
-            text:
-                'I could not connect to the AI service right now. '
-                'Please check your internet connection and try again.',
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
-      });
-      _saveChatHistory();
-    } finally {
-      if (mounted) {
-        setState(() => _isThinking = false);
-        _scrollToBottom();
-      }
-    }
   }
 
   void _scrollToBottom() {
@@ -573,7 +631,7 @@ $extractedText
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         mainAxisAlignment:
-            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
@@ -608,7 +666,7 @@ $extractedText
           Flexible(
             child: Column(
               crossAxisAlignment:
-                  isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
                 if (imagePath != null && File(imagePath).existsSync()) ...[
                   Container(
@@ -716,7 +774,7 @@ $extractedText
               ),
               const SizedBox(width: 10),
               const Text(
-                'Gemini AI is analyzing health data...',
+                'MedVault AI is analyzing your question...',
                 style: TextStyle(
                   color: AppColors.muted,
                   fontSize: 12,
@@ -777,7 +835,7 @@ $extractedText
             const SizedBox(height: 8),
             const Text(
               'Ask anything about your lab reports, medical terminology, '
-              'or attach a report photo to analyze with OCR.',
+                  'or attach a report photo to analyze with OCR.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.muted,
@@ -967,7 +1025,7 @@ $extractedText
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _sendMessage(),
                     decoration: const InputDecoration(
-                      hintText: 'Ask Gemini AI about your health or report...',
+                      hintText: 'Ask MedVault AI about your health or report...',
                       hintStyle: TextStyle(color: AppColors.muted, fontSize: 13),
                       filled: false,
                       contentPadding: EdgeInsets.symmetric(
@@ -1011,7 +1069,7 @@ $extractedText
               Icon(Icons.shield_outlined, size: 11, color: AppColors.muted),
               SizedBox(width: 4),
               Text(
-                'Gemini AI provides health info. Always consult a doctor for diagnosis.',
+                'MedVault AI provides educational health information. Consult a doctor for medical decisions.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.muted,
@@ -1023,6 +1081,51 @@ $extractedText
           ),
         ],
       ),
+    );
+  }
+}
+
+
+class _ImageOcrException implements Exception {
+  final String message;
+
+  const _ImageOcrException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+class ChatMessage {
+  final String id;
+  final String text;
+  final bool isUser;
+  final DateTime timestamp;
+  final String? imagePath;
+
+  const ChatMessage({
+    required this.id,
+    required this.text,
+    required this.isUser,
+    required this.timestamp,
+    this.imagePath,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'text': text,
+    'isUser': isUser,
+    'timestamp': timestamp.toIso8601String(),
+    'imagePath': imagePath,
+  };
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) {
+    return ChatMessage(
+      id: json['id']?.toString() ?? '',
+      text: json['text']?.toString() ?? '',
+      isUser: json['isUser'] == true,
+      timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+          DateTime.now(),
+      imagePath: json['imagePath']?.toString(),
     );
   }
 }

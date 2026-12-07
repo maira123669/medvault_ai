@@ -3,12 +3,13 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
-import 'report_viewer_screen.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/report_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
+import 'report_viewer_screen.dart';
 import 'upload_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -155,6 +156,42 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (mounted) {
         setState(() => _openingReportId = null);
       }
+    }
+  }
+
+  Future<void> _shareSingleReport(String documentId, Map<String, dynamic> data) async {
+    try {
+      _showMessage('Preparing report for sharing...');
+      final localPath = (data['localPath'] ?? '').toString();
+      File? file;
+
+      if (localPath.isNotEmpty && await File(localPath).exists()) {
+        file = File(localPath);
+      } else {
+        final downloadUrl = (data['downloadUrl'] ?? '').toString();
+        if (downloadUrl.isNotEmpty) {
+          final temp = await getTemporaryDirectory();
+          final fileName = (data['fileName'] ?? 'report').toString().replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
+          final tempFile = File('${temp.path}/${documentId}_$fileName');
+          await FirebaseStorage.instance.refFromURL(downloadUrl).writeToFile(tempFile);
+          file = tempFile;
+        }
+      }
+
+      if (file != null && await file.exists()) {
+        await SharePlus.instance.share(
+          ShareParams(
+            title: 'MedVault AI - Share Report',
+            subject: (data['fileName'] ?? 'Medical Report').toString(),
+            text: 'Medical report shared from MedVault AI.',
+            files: [XFile(file.path)],
+          ),
+        );
+      } else {
+        _showMessage('Original file is not available to share.', error: true);
+      }
+    } catch (e) {
+      _showMessage('Could not share report: $e', error: true);
     }
   }
 
@@ -819,10 +856,12 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     _showReportDetails(documentId, data);
                   } else if (value == 'open') {
                     _openReport(documentId, data);
-                  } else if (value == 'delete') {
-                    _deleteReport(documentId, data);
                   } else if (value == 'ai') {
                     _askAIAboutReport(data);
+                  } else if (value == 'share') {
+                    _shareSingleReport(documentId, data);
+                  } else if (value == 'delete') {
+                    _deleteReport(documentId, data);
                   }
                 },
                 itemBuilder: (_) => const [
@@ -845,8 +884,16 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   PopupMenuItem(
                     value: 'ai',
                     child: ListTile(
-                      leading: Icon(Icons.auto_awesome_rounded),
+                      leading: Icon(Icons.auto_awesome_rounded, color: AppColors.teal),
                       title: Text('Ask AI', style: TextStyle(fontSize: 14)),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'share',
+                    child: ListTile(
+                      leading: Icon(Icons.ios_share_rounded),
+                      title: Text('Share report', style: TextStyle(fontSize: 14)),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -905,15 +952,25 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   ),
                 )
               else
-                TextButton.icon(
-                  onPressed: () => _showReportDetails(documentId, data),
-                  icon: const Icon(Icons.visibility_outlined, size: 16),
-                  label: const Text('View', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.teal,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    visualDensity: VisualDensity.compact,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.auto_awesome_rounded, color: AppColors.teal, size: 20),
+                      tooltip: 'Ask AI',
+                      onPressed: () => _askAIAboutReport(data),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _showReportDetails(documentId, data),
+                      icon: const Icon(Icons.visibility_outlined, size: 16),
+                      label: const Text('View', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.teal,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
                 ),
             ],
           ),

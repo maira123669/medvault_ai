@@ -120,7 +120,7 @@ class HomeScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF2F4F7), // Apple Health clean background
       body: SafeArea(
         child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
@@ -139,75 +139,57 @@ class HomeScreen extends StatelessWidget {
 
             return Column(
               children: [
-                _buildHeader(context, name),
+                _buildAppleHeader(context, name),
                 Expanded(
-                  child: CustomScrollView(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
                     physics: const BouncingScrollPhysics(),
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
-                        sliver: SliverList(
-                          delegate: SliverChildListDelegate([
-                            _buildProfileStrip(context, name),
-                            const SizedBox(height: 18),
+                    children: [
+                      _buildAppleProfileCard(context, name),
+                      const SizedBox(height: 20),
 
-                            _buildStatistics(),
-                            const SizedBox(height: 20),
+                      _buildSectionTitle('HEALTH SUMMARY'),
+                      const SizedBox(height: 10),
+                      _buildAppleStatsGrid(),
+                      const SizedBox(height: 24),
 
-                            _buildUploadButton(context),
-                            const SizedBox(height: 12),
+                      _buildAppleUploadHero(context),
+                      const SizedBox(height: 14),
 
-                            _buildVaultButton(context),
-                            const SizedBox(height: 24),
+                      _buildAppleVaultTile(context),
+                      const SizedBox(height: 24),
 
-                            _buildSectionHeading(
-                              'Quick Health Access',
-                              'Your health tools and AI assistance',
-                            ),
-                            const SizedBox(height: 12),
+                      _buildSectionTitle('FAVORITE HEALTH TOOLS'),
+                      const SizedBox(height: 10),
+                      _buildAppleQuickActions(context),
+                      const SizedBox(height: 24),
 
-                            _buildQuickActions(context),
-                            const SizedBox(height: 24),
+                      _buildSectionHeaderWithLink(
+                        'UPCOMING CONSULTATION',
+                        'View All',
+                        () => _open(context, const AppointmentsScreen()),
+                      ),
+                      const SizedBox(height: 10),
+                      _buildAppleAppointmentCard(context),
+                      const SizedBox(height: 24),
 
-                            _buildSectionHeading(
-                              'Upcoming Appointment',
-                              'Your next scheduled doctor visit',
-                              trailing: _viewAllButton(
-                                context,
-                                const AppointmentsScreen(),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
+                      _sectionHeaderWithLink(
+                        'RECENT RECORDS',
+                        'See All',
+                        () => _open(context, const ReportsScreen()),
+                      ),
+                      const SizedBox(height: 10),
+                      _buildAppleRecentReports(context),
+                      const SizedBox(height: 24),
 
-                            _buildUpcomingAppointment(context),
-                            const SizedBox(height: 24),
-
-                            _buildSectionHeading(
-                              'Recent Medical Reports',
-                              'Your latest saved health records',
-                              trailing: _viewAllButton(
-                                context,
-                                const ReportsScreen(),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-
-                            _buildRecentReports(context),
-                            const SizedBox(height: 24),
-
-                            _buildEmergencyCard(
-                              name: name,
-                              bloodGroup: (profile['bloodGroup'] ?? 'Not added')
-                                  .toString(),
-                              emergencyContact:
-                                  (profile['emergencyContact'] ?? '')
-                                      .toString(),
-                              city: (profile['city'] ?? '').toString(),
-                              allergies: (profile['allergies'] ?? '')
-                                  .toString(),
-                            ),
-                          ]),
-                        ),
+                      _buildSectionTitle('MEDICAL ID & EMERGENCY'),
+                      const SizedBox(height: 10),
+                      _buildAppleEmergencyCard(
+                        name: name,
+                        bloodGroup: (profile['bloodGroup'] ?? 'Not added').toString(),
+                        emergencyContact: (profile['emergencyContact'] ?? '').toString(),
+                        city: (profile['city'] ?? '').toString(),
+                        allergies: (profile['allergies'] ?? '').toString(),
                       ),
                     ],
                   ),
@@ -220,122 +202,62 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // HEADER
-
-  Widget _buildHeader(BuildContext context, String name) {
+  // APPLE HEALTH LARGE HEADER
+  Widget _buildAppleHeader(BuildContext context, String name) {
     final now = DateTime.now();
-
-    const weekdays = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-
     const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
+      'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+      'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
     ];
-
-    final dateLabel =
-        '${weekdays[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+    final dateStr = '${months[now.month - 1]} ${now.day}';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 16, 18, 16),
-      decoration: const BoxDecoration(
-        color: AppColors.pale,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      color: const Color(0xFFF2F4F7),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Assalamu Alaikum,',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
-                  _firstName(name),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.dark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  dateLabel,
+                  dateStr,
                   style: const TextStyle(
                     color: AppColors.muted,
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Summary',
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.8,
                   ),
                 ),
               ],
             ),
           ),
-          _headerButton(Icons.notifications_none_rounded, () {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                const SnackBar(
-                  content: Text('You are all caught up.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-          }),
-          const SizedBox(width: 8),
-          _headerButton(
-            Icons.settings_outlined,
-            () => _open(context, const ProfileScreen()),
-          ),
-          const SizedBox(width: 8),
           InkWell(
             onTap: () => _open(context, const ProfileScreen()),
             borderRadius: BorderRadius.circular(30),
             child: Container(
-              height: 44,
-              width: 44,
+              height: 42,
+              width: 42,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [AppColors.darkTeal, AppColors.teal],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                border: Border.all(
-                  color: Colors.white,
-                  width: 2,
-                ),
+                color: AppColors.teal,
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.teal.withValues(alpha: 0.25),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -355,41 +277,17 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _headerButton(IconData icon, VoidCallback onTap) {
-    return Material(
-      color: Colors.white,
-      shape: const CircleBorder(),
-      elevation: 0,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Container(
-          height: 42,
-          width: 42,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Icon(icon, color: AppColors.dark, size: 21),
-        ),
-      ),
-    );
-  }
-
-  // PROFILE SHORTCUTS
-
-  Widget _buildProfileStrip(BuildContext context, String name) {
+  Widget _buildAppleProfileCard(BuildContext context, String name) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: AppColors.dark.withValues(alpha: 0.025),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: Color(0x0A000000),
+            blurRadius: 16,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -398,10 +296,9 @@ class HomeScreen extends StatelessWidget {
           Container(
             height: 52,
             width: 52,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.pale,
-              border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -418,302 +315,223 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Personal Health Vault',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 3),
                 Text(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.dark,
-                    fontSize: 15,
+                    fontSize: 17,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                const Text(
+                  'Personal Health Vault & ID',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
-          OutlinedButton.icon(
-            onPressed: () => _open(context, const ProfileScreen()),
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            label: const Text('Edit'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.teal,
-              side: BorderSide(color: AppColors.teal.withValues(alpha: 0.4)),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.muted,
+            size: 24,
           ),
         ],
       ),
     );
   }
 
-  // STATISTICS
-
-  Widget _buildStatistics() {
+  // APPLE HEALTH METRIC STATS
+  Widget _buildAppleStatsGrid() {
     return StreamBuilder(
       stream: _reportService.getReports(),
       builder: (context, reportSnapshot) {
         final reports = reportSnapshot.data?.docs ?? [];
-
         final total = reports.length;
         final parsed = reports.where((doc) => _isParsed(doc.data())).length;
         final normal = reports.where((doc) => _isNormal(doc.data())).length;
-        final attention = reports
-            .where((doc) => _needsAttention(doc.data()))
-            .length;
+        final attention = reports.where((doc) => _needsAttention(doc.data())).length;
 
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.03),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _statCell(
-                      '$total',
-                      'TOTAL REPORTS',
-                      AppColors.teal,
-                      Icons.folder_copy_outlined,
-                    ),
-                  ),
-                  _statDivider(),
-                  Expanded(
-                    child: _statCell(
-                      '$parsed',
-                      'PARSED OCR',
-                      AppColors.darkTeal,
-                      Icons.document_scanner_outlined,
-                    ),
-                  ),
-                ],
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 13),
-                child: Divider(height: 1, color: AppColors.border),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: _statCell(
-                      '$normal',
-                      'NORMAL LABS',
-                      const Color(0xFF10B981),
-                      Icons.check_circle_outline_rounded,
-                    ),
-                  ),
-                  _statDivider(),
-                  Expanded(
-                    child: _statCell(
-                      '$attention',
-                      'NEED ATTENTION',
-                      const Color(0xFFF59E0B),
-                      Icons.info_outline_rounded,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        return GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.4,
+          children: [
+            _appleMetricTile(
+              title: 'Total Records',
+              value: '$total',
+              unit: 'documents',
+              icon: Icons.folder_copy_rounded,
+              iconColor: AppColors.teal,
+            ),
+            _appleMetricTile(
+              title: 'OCR Processed',
+              value: '$parsed',
+              unit: 'analyzed',
+              icon: Icons.document_scanner_rounded,
+              iconColor: AppColors.darkTeal,
+            ),
+            _appleMetricTile(
+              title: 'Normal Results',
+              value: '$normal',
+              unit: 'verified',
+              icon: Icons.check_circle_rounded,
+              iconColor: const Color(0xFF10B981),
+            ),
+            _appleMetricTile(
+              title: 'Attention Needed',
+              value: '$attention',
+              unit: 'flagged',
+              icon: Icons.error_rounded,
+              iconColor: const Color(0xFFF59E0B),
+            ),
+          ],
         );
       },
     );
   }
 
-  Widget _statDivider() {
-    return Container(width: 1, height: 56, color: AppColors.border);
-  }
-
-  Widget _statCell(String value, String label, Color color, IconData icon) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: color, size: 22),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: TextStyle(
-            color: color,
-            fontSize: 25,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.2,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // MAIN ACTION BUTTONS
-
-  Widget _buildUploadButton(BuildContext context) {
+  Widget _appleMetricTile({
+    required String title,
+    required String value,
+    required String unit,
+    required IconData icon,
+    required Color iconColor,
+  }) {
     return Container(
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
           BoxShadow(
-            color: AppColors.teal.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: Color(0x0A000000),
+            blurRadius: 16,
+            offset: Offset(0, 4),
           ),
         ],
       ),
-      child: Material(
-        color: AppColors.teal,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: () => _open(context, const UploadScreen()),
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            child: Row(
-              children: [
-                Container(
-                  height: 48,
-                  width: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.cloud_upload_outlined,
-                    color: Colors.white,
-                    size: 27,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Upload Medical Report',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Scan document or select PDF/Image',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-              ],
-            ),
+              ),
+              Icon(icon, color: iconColor, size: 20),
+            ],
           ),
-        ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  color: AppColors.dark,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                unit,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildVaultButton(BuildContext context) {
+  Widget _buildAppleUploadHero(BuildContext context) {
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      color: AppColors.teal,
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        onTap: () => _open(context, const ReportsScreen()),
-        borderRadius: BorderRadius.circular(16),
+        onTap: () => _open(context, const UploadScreen()),
+        borderRadius: BorderRadius.circular(22),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: AppColors.teal.withValues(alpha: 0.25),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                height: 52,
+                width: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.pale,
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Icon(
-                  Icons.folder_open_outlined,
-                  color: AppColors.teal,
-                  size: 22,
+                  Icons.cloud_upload_rounded,
+                  color: Colors.white,
+                  size: 28,
                 ),
               ),
-              const SizedBox(width: 13),
+              const SizedBox(width: 16),
               const Expanded(
-                child: Text(
-                  'My Vault Library',
-                  style: TextStyle(
-                    color: AppColors.dark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Upload Medical Report',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Scan document or select PDF/Image',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Text(
-                'View all records',
-                style: TextStyle(
-                  color: AppColors.teal,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 6),
               const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.muted,
-                size: 22,
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.white,
+                size: 18,
               ),
             ],
           ),
@@ -722,9 +540,56 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // QUICK ACTIONS
+  Widget _buildAppleVaultTile(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 14,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ListTile(
+        onTap: () => _open(context, const ReportsScreen()),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.pale,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(
+            Icons.folder_rounded,
+            color: AppColors.teal,
+            size: 24,
+          ),
+        ),
+        title: const Text(
+          'My Vault Library',
+          style: TextStyle(
+            color: AppColors.dark,
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        subtitle: const Text(
+          'Browse all saved medical documents',
+          style: TextStyle(color: AppColors.muted, fontSize: 13),
+        ),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: AppColors.muted,
+          size: 24,
+        ),
+      ),
+    );
+  }
 
-  Widget _buildQuickActions(BuildContext context) {
+  Widget _buildAppleQuickActions(BuildContext context) {
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -733,196 +598,192 @@ class HomeScreen extends StatelessWidget {
       crossAxisSpacing: 12,
       childAspectRatio: 1.35,
       children: [
-        _actionCard(
-          icon: Icons.medical_information_outlined,
+        _appleActionCard(
+          icon: Icons.medical_services_rounded,
           title: 'Upload Report',
-          subtitle: 'Save a medical record',
+          subtitle: 'Save a medical document',
           onTap: () => _open(context, const UploadScreen()),
         ),
-        _actionCard(
-          icon: Icons.auto_awesome_outlined,
-          title: 'Ask MedVault AI',
-          subtitle: 'Analyze health data',
+        _appleActionCard(
+          icon: Icons.auto_awesome_rounded,
+          title: 'Ask Gemini AI',
+          subtitle: 'Analyze lab results',
           onTap: () => _open(context, const AIAssistantScreen()),
         ),
-        _actionCard(
-          icon: Icons.folder_open_outlined,
+        _appleActionCard(
+          icon: Icons.folder_copy_rounded,
           title: 'My Reports',
-          subtitle: 'Browse saved records',
+          subtitle: 'Search & filter records',
           onTap: () => _open(context, const ReportsScreen()),
         ),
-        _actionCard(
-          icon: Icons.calendar_month_outlined,
+        _appleActionCard(
+          icon: Icons.calendar_month_rounded,
           title: 'Appointments',
-          subtitle: 'Manage doctor visits',
+          subtitle: 'Doctor consultations',
           onTap: () => _open(context, const AppointmentsScreen()),
         ),
       ],
     );
   }
 
-  Widget _actionCard({
+  Widget _appleActionCard({
     required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.025),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 14,
+            offset: Offset(0, 3),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 40,
-                width: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.pale,
-                  borderRadius: BorderRadius.circular(12),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  height: 42,
+                  width: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.pale,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: AppColors.teal, size: 22),
                 ),
-                child: Icon(icon, color: AppColors.teal, size: 22),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  // SECTION HEADINGS
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: AppColors.muted,
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.8,
+      ),
+    );
+  }
 
-  Widget _buildSectionHeading(
+  Widget _buildSectionHeaderWithLink(
     String title,
-    String subtitle, {
-    Widget? trailing,
-  }) {
+    String linkText,
+    VoidCallback onTap,
+  ) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+        Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
           ),
         ),
-        if (trailing != null) trailing,
+        GestureDetector(
+          onTap: onTap,
+          child: Text(
+            linkText,
+            style: const TextStyle(
+              color: AppColors.teal,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _viewAllButton(BuildContext context, Widget screen) {
-    return TextButton(
-      onPressed: () => _open(context, screen),
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.teal,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: const Text(
-        'View All ›',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-      ),
-    );
+  Widget _sectionHeaderWithLink(
+    String title,
+    String linkText,
+    VoidCallback onTap,
+  ) {
+    return _buildSectionHeaderWithLink(title, linkText, onTap);
   }
 
-  // UPCOMING APPOINTMENT
-
-  Widget _buildUpcomingAppointment(BuildContext context) {
+  Widget _buildAppleAppointmentCard(BuildContext context) {
     return StreamBuilder(
       stream: _appointmentService.getAppointments(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _emptyCard(
-            Icons.cloud_off_outlined,
+          return _appleEmptyTile(
+            Icons.cloud_off_rounded,
             'Appointments could not be loaded.',
           );
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const _LoadingCard();
+          return _appleLoadingTile();
         }
 
         final docs = snapshot.data?.docs ?? [];
 
-        final upcoming =
-            docs.where((doc) {
-              final data = doc.data();
-              final status = (data['status'] ?? 'Upcoming')
-                  .toString()
-                  .toLowerCase();
-              final date = _date(data['dateTime']);
+        final upcoming = docs.where((doc) {
+          final data = doc.data();
+          final status = (data['status'] ?? 'Upcoming').toString().toLowerCase();
+          final date = _date(data['dateTime']);
 
-              return status == 'upcoming' &&
-                  date != null &&
-                  date.isAfter(DateTime.now());
-            }).toList()..sort((a, b) {
-              return _date(a.data()['dateTime'])!
-                  .compareTo(_date(b.data()['dateTime'])!);
-            });
+          return status == 'upcoming' && date != null && date.isAfter(DateTime.now());
+        }).toList()
+          ..sort((a, b) {
+            return _date(a.data()['dateTime'])!
+                .compareTo(_date(b.data()['dateTime'])!);
+          });
 
         if (upcoming.isEmpty) {
-          return _emptyCard(
-            Icons.calendar_today_outlined,
-            'No upcoming appointments. Schedule your next visit here.',
+          return _appleEmptyTile(
+            Icons.calendar_month_rounded,
+            'No upcoming doctor visits.',
             action: 'Book Visit',
             onTap: () => _open(context, const AddAppointmentScreen()),
           );
@@ -931,92 +792,94 @@ class HomeScreen extends StatelessWidget {
         final data = upcoming.first.data();
         final date = _date(data['dateTime']);
 
-        return Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            onTap: () => _open(context, const AppointmentsScreen()),
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.dark.withValues(alpha: 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0A000000),
+                blurRadius: 14,
+                offset: Offset(0, 3),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    height: 52,
-                    width: 52,
-                    decoration: BoxDecoration(
-                      color: AppColors.pale,
-                      borderRadius: BorderRadius.circular(14),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            child: InkWell(
+              onTap: () => _open(context, const AppointmentsScreen()),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      height: 52,
+                      width: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.pale,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.medical_services_rounded,
+                        color: AppColors.teal,
+                        size: 26,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.medical_services_outlined,
-                      color: AppColors.teal,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          (data['doctorName'] ?? 'Doctor').toString(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.dark,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          (data['specialty'] ?? 'Consultation').toString(),
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.pale,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            (data['doctorName'] ?? 'Doctor').toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: AppColors.teal,
-                              fontSize: 11,
+                              color: AppColors.dark,
+                              fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            (data['specialty'] ?? 'Consultation').toString(),
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.pale,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              style: const TextStyle(
+                                color: AppColors.teal,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.muted,
-                    size: 24,
-                  ),
-                ],
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.muted,
+                      size: 24,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1025,27 +888,25 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // RECENT REPORTS
-
-  Widget _buildRecentReports(BuildContext context) {
+  Widget _buildAppleRecentReports(BuildContext context) {
     return StreamBuilder(
       stream: _reportService.getReports(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _emptyCard(
-            Icons.cloud_off_outlined,
+          return _appleEmptyTile(
+            Icons.cloud_off_rounded,
             'Reports could not be loaded.',
           );
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const _LoadingCard();
+          return _appleLoadingTile();
         }
 
         final docs = snapshot.data?.docs ?? [];
 
         if (docs.isEmpty) {
-          return _emptyCard(
+          return _appleEmptyTile(
             Icons.description_outlined,
             'No reports saved yet. Upload your first medical report.',
             action: 'Upload',
@@ -1055,104 +916,81 @@ class HomeScreen extends StatelessWidget {
 
         final recent = docs.take(3).toList();
 
-        return Column(
-          children: recent.map((doc) {
-            final data = doc.data();
-
-            final fileName = (data['fileName'] ?? 'Medical report').toString();
-
-            final category = (data['category'] ?? 'General').toString();
-
-            final fileType = (data['fileType'] ?? '').toString().toLowerCase();
-
-            final date = _date(data['createdAt']);
-
-            final isPdf =
-                fileType.contains('pdf') ||
-                fileName.toLowerCase().endsWith('.pdf');
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(13),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.dark.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0A000000),
+                blurRadius: 14,
+                offset: Offset(0, 3),
               ),
-              child: Row(
+            ],
+          ),
+          child: Column(
+            children: recent.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final doc = entry.value;
+              final data = doc.data();
+
+              final fileName = (data['fileName'] ?? 'Medical report').toString();
+              final category = (data['category'] ?? 'General').toString();
+              final fileType = (data['fileType'] ?? '').toString().toLowerCase();
+              final date = _date(data['createdAt']);
+
+              final isPdf = fileType.contains('pdf') || fileName.toLowerCase().endsWith('.pdf');
+
+              return Column(
                 children: [
-                  Container(
-                    height: 44,
-                    width: 44,
-                    decoration: BoxDecoration(
-                      color: isPdf
-                          ? const Color(0xFFFDEDEC)
-                          : AppColors.pale,
-                      borderRadius: BorderRadius.circular(12),
+                  ListTile(
+                    onTap: () => _open(context, const ReportsScreen()),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    leading: Container(
+                      height: 44,
+                      width: 44,
+                      decoration: BoxDecoration(
+                        color: isPdf ? const Color(0xFFFDEDEC) : AppColors.pale,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        isPdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded,
+                        color: isPdf ? const Color(0xFFD9534F) : AppColors.teal,
+                        size: 24,
+                      ),
                     ),
-                    child: Icon(
-                      isPdf
-                          ? Icons.picture_as_pdf_outlined
-                          : Icons.image_outlined,
-                      color: isPdf
-                          ? const Color(0xFFD9534F)
-                          : AppColors.teal,
-                      size: 23,
+                    title: Text(
+                      fileName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          fileName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.dark,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$category • ${_formatDate(date)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    subtitle: Text(
+                      '$category • ${_formatDate(date)}',
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.muted,
+                      size: 22,
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.muted,
-                    size: 22,
-                  ),
+                  if (idx < recent.length - 1)
+                    const Divider(height: 1, indent: 70, color: AppColors.border),
                 ],
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         );
       },
     );
   }
 
-  // EMERGENCY CARD
-
-  Widget _buildEmergencyCard({
+  Widget _buildAppleEmergencyCard({
     required String name,
     required String bloodGroup,
     required String emergencyContact,
@@ -1165,11 +1003,11 @@ class HomeScreen extends StatelessWidget {
         color: AppColors.emergencyBg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.emergencyBorder),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: AppColors.red.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Color(0x0A000000),
+            blurRadius: 12,
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -1179,102 +1017,89 @@ class HomeScreen extends StatelessWidget {
           const Row(
             children: [
               Icon(
-                Icons.health_and_safety_outlined,
+                Icons.health_and_safety_rounded,
                 color: AppColors.red,
                 size: 22,
               ),
               SizedBox(width: 8),
               Text(
-                'Medical Emergency Health Card',
+                'MEDICAL ID',
                 style: TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 15,
+                  color: AppColors.red,
+                  fontSize: 12,
                   fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(
             name,
             style: const TextStyle(
               color: AppColors.dark,
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _emergencyInfo('Blood Group', bloodGroup)),
+              Expanded(child: _emergencyCell('Blood Group', bloodGroup)),
               Expanded(
-                child: _emergencyInfo(
+                child: _emergencyCell(
                   'Known Allergies',
                   allergies.isEmpty ? 'None recorded' : allergies,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: _emergencyInfo(
+                child: _emergencyCell(
                   'Emergency Contact',
                   emergencyContact.isEmpty ? 'None recorded' : emergencyContact,
                 ),
               ),
               Expanded(
-                child: _emergencyInfo(
+                child: _emergencyCell(
                   'City Location',
                   city.isEmpty ? 'None recorded' : city,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          const Text(
-            'Keep your emergency parameters updated in your profile settings.',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _emergencyInfo(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(color: AppColors.muted, fontSize: 11),
+  Widget _emergencyCell(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.dark,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
           ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.dark,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  // EMPTY STATE
-
-  Widget _emptyCard(
+  Widget _appleEmptyTile(
     IconData icon,
     String message, {
     String? action,
@@ -1282,22 +1107,28 @@ class HomeScreen extends StatelessWidget {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 14,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Icon(icon, color: AppColors.teal, size: 24),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(
               message,
               style: const TextStyle(
                 color: AppColors.muted,
-                fontSize: 12,
+                fontSize: 13,
                 height: 1.4,
               ),
             ),
@@ -1307,14 +1138,12 @@ class HomeScreen extends StatelessWidget {
               onPressed: onTap,
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.teal,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
               child: Text(
                 action,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1323,28 +1152,18 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class _LoadingCard extends StatelessWidget {
-  const _LoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _appleLoadingTile() {
     return Container(
-      height: 70,
+      height: 72,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: const Center(
-        child: SizedBox(
-          height: 22,
-          width: 22,
-          child: CircularProgressIndicator(
-            color: AppColors.teal,
-            strokeWidth: 2,
-          ),
+        child: CircularProgressIndicator(
+          color: AppColors.teal,
+          strokeWidth: 2,
         ),
       ),
     );

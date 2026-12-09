@@ -982,12 +982,16 @@ ${extractedText.trim()}
     );
   }
 
+
+
   Widget _buildInputArea() {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: const Border(top: BorderSide(color: AppColors.border)),
+        border: const Border(
+          top: BorderSide(color: AppColors.border),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.dark.withValues(alpha: 0.04),
@@ -997,6 +1001,7 @@ ${extractedText.trim()}
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             decoration: BoxDecoration(
@@ -1025,8 +1030,12 @@ ${extractedText.trim()}
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _sendMessage(),
                     decoration: const InputDecoration(
-                      hintText: 'Ask MedVault AI about your health or report...',
-                      hintStyle: TextStyle(color: AppColors.muted, fontSize: 13),
+                      hintText:
+                      'Ask MedVault AI about your health or report...',
+                      hintStyle: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 13,
+                      ),
                       filled: false,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 8,
@@ -1064,17 +1073,25 @@ ${extractedText.trim()}
           ),
           const SizedBox(height: 8),
           const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(Icons.shield_outlined, size: 11, color: AppColors.muted),
+              Icon(
+                Icons.shield_outlined,
+                size: 11,
+                color: AppColors.muted,
+              ),
               SizedBox(width: 4),
-              Text(
-                'MedVault AI provides educational health information. Consult a doctor for medical decisions.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  'MedVault AI provides educational health information. Consult a doctor for medical decisions.',
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -1083,7 +1100,7 @@ ${extractedText.trim()}
       ),
     );
   }
-}
+} // IMPORTANT: closes _AIAssistantScreenState
 
 
 class _ImageOcrException implements Exception {
@@ -1094,6 +1111,7 @@ class _ImageOcrException implements Exception {
   @override
   String toString() => message;
 }
+
 
 class ChatMessage {
   final String id;
@@ -1123,7 +1141,9 @@ class ChatMessage {
       id: json['id']?.toString() ?? '',
       text: json['text']?.toString() ?? '',
       isUser: json['isUser'] == true,
-      timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+      timestamp: DateTime.tryParse(
+        json['timestamp']?.toString() ?? '',
+      ) ??
           DateTime.now(),
       imagePath: json['imagePath']?.toString(),
     );

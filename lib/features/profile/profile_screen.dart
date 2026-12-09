@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         backgroundColor: error ? AppColors.red : AppColors.dark,
         behavior: SnackBarBehavior.floating,
@@ -42,7 +46,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _editField(String key, String label, String currentValue) async {
+  Future<void> _editField(
+      String key,
+      String label,
+      String currentValue,
+      ) async {
     if (_isSaving || _isLoggingOut) return;
 
     final controller = TextEditingController(text: currentValue);
@@ -51,7 +59,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: Text(
           'Edit $label',
           style: const TextStyle(
@@ -63,14 +73,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          maxLines: key == 'allergies' || key == 'conditions' ? 3 : 1,
+          maxLines: [
+            'allergies',
+            'conditions',
+            'medications',
+            'emergencyContact',
+          ].contains(key) ? 3 : 1,
           textCapitalization: TextCapitalization.sentences,
-          style: const TextStyle(fontSize: 15, color: AppColors.dark),
+          style: const TextStyle(
+            fontSize: 15,
+            color: AppColors.dark,
+          ),
           decoration: InputDecoration(
             hintText: 'Enter $label',
             filled: true,
             fillColor: AppColors.background,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(color: AppColors.border),
@@ -81,7 +102,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.teal,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -90,7 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text(
               'Cancel',
-              style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppColors.muted),
             ),
           ),
           FilledButton(
@@ -104,10 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () {
               Navigator.pop(dialogContext, controller.text.trim());
             },
-            child: const Text(
-              'Save Changes',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
+            child: const Text('Save Changes'),
           ),
         ],
       ),
@@ -136,21 +157,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await ref.set({
-        'profile': {key: value},
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      // Read the existing profile so other fields are preserved.
+      final snapshot = await ref.get();
+      final root = snapshot.data() ?? {};
+      final existing = root['profile'];
+
+      final profile = existing is Map
+          ? Map<String, dynamic>.from(existing)
+          : <String, dynamic>{};
+
+      profile[key] = value;
+
+      await ref.set(
+        {
+          'profile': profile,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
 
       if (key == 'name') {
         try {
           await user.updateDisplayName(value);
-        } catch (_) {}
+        } catch (_) {
+          // Firestore remains the primary profile source.
+        }
       }
 
       _message('Profile updated successfully.');
     } catch (e) {
       _message(
-        'Unable to save changes. Please check your connection.',
+        'Unable to save changes. Please try again.',
         error: true,
       );
     } finally {
@@ -161,36 +198,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _logout() async {
-    if (_isLoggingOut) return;
+    if (_isLoggingOut || _isSaving) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: const Text(
           'Log out?',
-          style: TextStyle(color: AppColors.dark, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.dark,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: const Text(
           'Are you sure you want to log out of your MedVault AI account?',
-          style: TextStyle(color: AppColors.muted, fontSize: 14),
+          style: TextStyle(
+            color: AppColors.muted,
+            fontSize: 14,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Stay logged in', style: TextStyle(color: AppColors.muted, fontSize: 14)),
+            child: const Text('Stay logged in'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.red,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Log out', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            child: const Text('Log out'),
           ),
         ],
       ),
@@ -219,14 +262,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       profile['bloodGroup'],
       profile['allergies'],
       profile['conditions'],
+      profile['medications'],
       profile['emergencyContact'],
     ];
 
-    final completed = values
-        .where((value) => value != null && value.toString().trim().isNotEmpty)
-        .length;
+    final completed = values.where((value) {
+      return value != null && value.toString().trim().isNotEmpty;
+    }).length;
 
     return ((completed / values.length) * 100).round();
+  }
+
+  String _value(Map<String, dynamic> profile, String key) {
+    return (profile[key] ?? '').toString();
   }
 
   @override
@@ -239,7 +287,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         body: Center(
           child: Text(
             'Please sign in to view your profile.',
-            style: TextStyle(fontSize: 16, color: AppColors.dark),
+            style: TextStyle(
+              fontSize: 16,
+              color: AppColors.dark,
+            ),
           ),
         ),
       );
@@ -258,7 +309,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (snapshot.connectionState == ConnectionState.waiting &&
                 !snapshot.hasData) {
               return const Center(
-                child: CircularProgressIndicator(color: AppColors.teal),
+                child: CircularProgressIndicator(
+                  color: AppColors.teal,
+                ),
               );
             }
 
@@ -269,9 +322,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? Map<String, dynamic>.from(nested)
                 : root;
 
-            final name =
-                (profile['name'] ?? user.displayName ?? 'MedVault User')
-                    .toString();
+            final name = _value(profile, 'name').isNotEmpty
+                ? _value(profile, 'name')
+                : user.displayName ?? 'MedVault User';
 
             final email = user.email ?? 'Email unavailable';
             final progress = _completion(profile, user.displayName ?? '');
@@ -282,9 +335,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                    physics: const BouncingScrollPhysics(),
                     children: [
                       _buildIdentity(name, email),
                       const SizedBox(height: 20),
+
                       _buildCompletion(progress),
                       const SizedBox(height: 26),
 
@@ -314,6 +369,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const Center(
                         child: Text(
                           'MedVault AI • Encrypted Personal Health Vault System',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12,
@@ -358,19 +414,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Text(
               'Please check your internet connection and try again.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted, fontSize: 14),
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => setState(() {}),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
               ),
-              child: const Text('Retry Connection', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              child: const Text('Retry Connection'),
             ),
           ],
         ),
@@ -384,7 +439,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+        border: Border(
+          bottom: BorderSide(color: AppColors.border),
+        ),
       ),
       child: Row(
         children: [
@@ -400,19 +457,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           if (_isSaving)
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: AppColors.pale,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.teal,
-                ),
+            const SizedBox(
+              height: 22,
+              width: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.teal,
               ),
             ),
         ],
@@ -421,13 +471,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildIdentity(String name, String email) {
-    final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'M';
+    final initial = name.trim().isNotEmpty
+        ? name.trim()[0].toUpperCase()
+        : 'M';
 
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.darkTeal, AppColors.teal],
+          colors: [
+            AppColors.darkTeal,
+            AppColors.teal,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -481,7 +536,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 5),
                 Text(
                   email,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
@@ -512,7 +567,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       SizedBox(width: 6),
                       Text(
-                        'Verified Health Account',
+                        'Health Account',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -593,7 +648,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 10),
           const Text(
             'Keep your medical information up to date for emergency situations.',
-            style: TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -613,65 +672,75 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPersonalCard(Map<String, dynamic> profile) {
-    final name = (profile['name'] ?? _user?.displayName ?? '').toString();
-    final phone = (profile['phone'] ?? '').toString();
-    final city = (profile['city'] ?? '').toString();
+    final name = _value(profile, 'name').isNotEmpty
+        ? _value(profile, 'name')
+        : _user?.displayName ?? '';
+
+    final phone = _value(profile, 'phone');
+    final city = _value(profile, 'city');
 
     return _buildInfoCard([
       _infoRow(
         Icons.person_outline_rounded,
         'Full Name',
         name,
-        () => _editField('name', 'Full name', name),
+            () => _editField('name', 'Full name', name),
       ),
       _infoRow(
         Icons.phone_outlined,
         'Phone Number',
         phone,
-        () => _editField('phone', 'Phone number', phone),
+            () => _editField('phone', 'Phone number', phone),
       ),
       _infoRow(
         Icons.location_city_outlined,
         'Current City',
         city,
-        () => _editField('city', 'City', city),
+            () => _editField('city', 'City', city),
         isLast: true,
       ),
     ]);
   }
 
   Widget _buildMedicalCard(Map<String, dynamic> profile) {
-    final bloodGroup = (profile['bloodGroup'] ?? '').toString();
-    final allergies = (profile['allergies'] ?? '').toString();
-    final conditions = (profile['conditions'] ?? '').toString();
+    final bloodGroup = _value(profile, 'bloodGroup');
+    final allergies = _value(profile, 'allergies');
+    final conditions = _value(profile, 'conditions');
+    final medications = _value(profile, 'medications');
 
     return _buildInfoCard([
       _infoRow(
         Icons.bloodtype_outlined,
         'Blood Group',
         bloodGroup,
-        () => _editField('bloodGroup', 'Blood group', bloodGroup),
+            () => _editField('bloodGroup', 'Blood group', bloodGroup),
         iconColor: const Color(0xFFD9534F),
       ),
       _infoRow(
         Icons.warning_amber_rounded,
         'Known Allergies',
         allergies,
-        () => _editField('allergies', 'Allergies', allergies),
+            () => _editField('allergies', 'Allergies', allergies),
         iconColor: const Color(0xFFB97932),
       ),
       _infoRow(
         Icons.medical_information_outlined,
         'Chronic Conditions',
         conditions,
-        () => _editField('conditions', 'Medical conditions', conditions),
+            () => _editField('conditions', 'Medical conditions', conditions),
+      ),
+      _infoRow(
+        Icons.medication_outlined,
+        'Current Medications',
+        medications,
+            () => _editField('medications', 'Current medications', medications),
         isLast: true,
       ),
     ]);
   }
 
   Widget _buildEmergencyCard(Map<String, dynamic> profile) {
-    final emergencyContact = (profile['emergencyContact'] ?? '').toString();
+    final emergencyContact = _value(profile, 'emergencyContact');
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -684,7 +753,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Icons.contact_emergency_outlined,
         'Emergency Contact Name & Phone',
         emergencyContact,
-        () => _editField(
+            () => _editField(
           'emergencyContact',
           'Emergency contact',
           emergencyContact,
@@ -715,18 +784,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _infoRow(
-    IconData icon,
-    String label,
-    String value,
-    VoidCallback onEdit, {
-    Color iconColor = AppColors.teal,
-    bool isLast = false,
-  }) {
+      IconData icon,
+      String label,
+      String value,
+      VoidCallback onEdit, {
+        Color iconColor = AppColors.teal,
+        bool isLast = false,
+      }) {
+    final hasValue = value.trim().isNotEmpty;
+
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 height: 44,
@@ -735,7 +807,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: iconColor.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, color: iconColor, size: 23),
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 23,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -752,9 +828,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      value.isEmpty ? 'Tap edit to add' : value,
+                      hasValue ? value : 'Tap edit to add',
                       style: TextStyle(
-                        color: value.isEmpty ? AppColors.muted : AppColors.dark,
+                        color: hasValue ? AppColors.dark : AppColors.muted,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -781,7 +857,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        if (!isLast) const Divider(height: 1, color: AppColors.border),
+        if (!isLast)
+          const Divider(
+            height: 1,
+            color: AppColors.border,
+          ),
       ],
     );
   }
@@ -810,7 +890,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: AppColors.pale,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(Icons.email_outlined, color: AppColors.teal, size: 23),
+            child: const Icon(
+              Icons.email_outlined,
+              color: AppColors.teal,
+              size: 23,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -849,22 +933,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onPressed: (_isLoggingOut || _isSaving) ? null : _logout,
         icon: _isLoggingOut
             ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.red,
-                ),
-              )
-            : const Icon(Icons.logout_rounded, size: 20),
-        label: Text(_isLoggingOut ? 'Logging out...' : 'Log Out of Account'),
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.red,
+          ),
+        )
+            : const Icon(
+          Icons.logout_rounded,
+          size: 20,
+        ),
+        label: Text(
+          _isLoggingOut ? 'Logging out...' : 'Log Out of Account',
+        ),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.red,
-          side: const BorderSide(color: AppColors.emergencyBorder, width: 1.3),
+          side: const BorderSide(
+            color: AppColors.emergencyBorder,
+            width: 1.3,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+          ),
         ),
       ),
     );

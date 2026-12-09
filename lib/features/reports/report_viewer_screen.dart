@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -90,13 +89,19 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
         backgroundColor: AppColors.teal,
         foregroundColor: Colors.white,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           widget.fileName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
           ),
         ),
       ),
@@ -108,29 +113,39 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
     if (!_fileExists || _error != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
                 Icons.error_outline_rounded,
-                size: 54,
+                size: 56,
                 color: AppColors.red,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Text(
                 _error ?? 'Unable to open this report.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.dark,
                 ),
               ),
-              const SizedBox(height: 18),
-              OutlinedButton(
+              const SizedBox(height: 20),
+              FilledButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Go Back'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.teal,
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Go Back',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -154,7 +169,7 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
     }
 
     return Container(
-      color: const Color(0xFF202124),
+      color: const Color(0xFF1E2022),
       alignment: Alignment.center,
       child: InteractiveViewer(
         minScale: 0.5,
@@ -167,7 +182,7 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
               padding: EdgeInsets.all(24),
               child: Text(
                 'Unable to display this image.',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             );
           },

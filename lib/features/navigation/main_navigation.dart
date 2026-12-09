@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -6,7 +7,6 @@ import '../home/home_screen.dart';
 import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
-import '../share/share_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -19,23 +19,50 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   bool _uploadOpening = false;
 
+  // Main application screens.
+  // Upload opens separately through the center navigation button.
   final List<Widget> _screens = [
     HomeScreen(),
     const ReportsScreen(),
     const AIAssistantScreen(),
-    const ShareScreen(),
     const ProfileScreen(),
   ];
 
+  // Connect bottom navigation indexes to screen indexes.
+  int get _bodyIndex {
+    switch (_selectedIndex) {
+      case 0:
+        return 0; // Summary
+      case 1:
+        return 1; // Records
+      case 3:
+        return 2; // Ask AI
+      case 4:
+        return 3; // Profile
+      default:
+        return 0;
+    }
+  }
+
   Future<void> _openUpload() async {
     if (_uploadOpening) return;
-    setState(() => _uploadOpening = true);
-    await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => const UploadScreen()));
-    if (mounted) {
-      setState(() {
-        _uploadOpening = false;
-      });
+
+    setState(() {
+      _uploadOpening = true;
+    });
+
+    try {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => const UploadScreen(),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _uploadOpening = false;
+        });
+      }
     }
   }
 
@@ -44,24 +71,35 @@ class _MainNavigationState extends State<MainNavigation> {
       _openUpload();
       return;
     }
-    if (index < 0 || index >= _screens.length) return;
-    setState(() => _selectedIndex = index);
+
+    if (index < 0 || index > 4) return;
+
+    setState(() {
+      _selectedIndex = index;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+
       body: IndexedStack(
-        index: _selectedIndex == 2 ? 0 : _selectedIndex,
+        index: _bodyIndex,
         children: _screens,
       ),
+
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
           decoration: const BoxDecoration(
             color: Colors.white,
-            border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+            border: Border(
+              top: BorderSide(
+                color: AppColors.border,
+                width: 0.8,
+              ),
+            ),
           ),
           child: BottomNavigationBar(
             currentIndex: _selectedIndex,
@@ -75,8 +113,14 @@ class _MainNavigationState extends State<MainNavigation> {
             unselectedFontSize: 10,
             iconSize: 22,
             showUnselectedLabels: true,
-            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+
+            selectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w800,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
+            ),
+
             items: const [
               BottomNavigationBarItem(
                 icon: Icon(Icons.favorite_outline_rounded),
@@ -89,8 +133,14 @@ class _MainNavigationState extends State<MainNavigation> {
                 label: 'Records',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.add_circle_outline_rounded, size: 28),
-                activeIcon: Icon(Icons.add_circle_rounded, size: 28),
+                icon: Icon(
+                  Icons.add_circle_outline_rounded,
+                  size: 28,
+                ),
+                activeIcon: Icon(
+                  Icons.add_circle_rounded,
+                  size: 28,
+                ),
                 label: 'Upload',
               ),
               BottomNavigationBarItem(

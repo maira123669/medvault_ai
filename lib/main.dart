@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -5,13 +6,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_colors.dart';
 import 'firebase_options.dart';
+
 import 'features/splash/splash_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/navigation/main_navigation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const MedVaultApp());
 }
 
@@ -29,6 +35,8 @@ class MedVaultApp extends StatelessWidget {
   }
 }
 
+// AUTHENTICATION GATE
+
 class MedVaultAuthGate extends StatelessWidget {
   const MedVaultAuthGate({super.key});
 
@@ -41,12 +49,18 @@ class MedVaultAuthGate extends StatelessWidget {
           return const Scaffold(
             backgroundColor: AppColors.background,
             body: Center(
-              child: CircularProgressIndicator(color: AppColors.teal),
+              child: CircularProgressIndicator(
+                color: AppColors.teal,
+              ),
             ),
           );
         }
 
-        return snapshot.hasData ? const MainNavigation() : const LoginScreen();
+        if (snapshot.hasData) {
+          return const MainNavigation();
+        }
+
+        return const LoginScreen();
       },
     );
   }

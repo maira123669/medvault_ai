@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_colors.dart';
+import 'core/services/notification_service.dart';
 import 'firebase_options.dart';
 
 import 'features/splash/splash_screen.dart';
@@ -17,6 +18,8 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await NotificationService.initialize();
 
   runApp(const MedVaultApp());
 }

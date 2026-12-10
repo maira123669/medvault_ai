@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
@@ -19,8 +18,6 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   bool _uploadOpening = false;
 
-  // Main application screens.
-  // Upload opens separately through the center navigation button.
   final List<Widget> _screens = [
     HomeScreen(),
     const ReportsScreen(),
@@ -28,17 +25,16 @@ class _MainNavigationState extends State<MainNavigation> {
     const ProfileScreen(),
   ];
 
-  // Connect bottom navigation indexes to screen indexes.
   int get _bodyIndex {
     switch (_selectedIndex) {
       case 0:
-        return 0; // Summary
+        return 0;
       case 1:
-        return 1; // Records
+        return 1;
       case 3:
-        return 2; // Ask AI
+        return 2;
       case 4:
-        return 3; // Profile
+        return 3;
       default:
         return 0;
     }
@@ -47,9 +43,7 @@ class _MainNavigationState extends State<MainNavigation> {
   Future<void> _openUpload() async {
     if (_uploadOpening) return;
 
-    setState(() {
-      _uploadOpening = true;
-    });
+    setState(() => _uploadOpening = true);
 
     try {
       await Navigator.of(context).push<bool>(
@@ -59,9 +53,7 @@ class _MainNavigationState extends State<MainNavigation> {
       );
     } finally {
       if (mounted) {
-        setState(() {
-          _uploadOpening = false;
-        });
+        setState(() => _uploadOpening = false);
       }
     }
   }
@@ -74,9 +66,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
     if (index < 0 || index > 4) return;
 
-    setState(() {
-      _selectedIndex = index;
-    });
+    setState(() => _selectedIndex = index);
   }
 
   @override
@@ -101,56 +91,39 @@ class _MainNavigationState extends State<MainNavigation> {
               ),
             ),
           ),
-          child: BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onTap: _onItemTapped,
-            type: BottomNavigationBarType.fixed,
+          child: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _onItemTapped,
             backgroundColor: Colors.white,
+            indicatorColor: AppColors.pale,
             elevation: 0,
-            selectedItemColor: AppColors.teal,
-            unselectedItemColor: const Color(0xFF98A5B5),
-            selectedFontSize: 11,
-            unselectedFontSize: 10,
-            iconSize: 22,
-            showUnselectedLabels: true,
-
-            selectedLabelStyle: const TextStyle(
-              fontWeight: FontWeight.w800,
-            ),
-            unselectedLabelStyle: const TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
-
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.favorite_outline_rounded),
-                activeIcon: Icon(Icons.favorite_rounded),
-                label: 'Summary',
+            height: 68,
+            labelBehavior:
+                NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.folder_open_rounded),
-                activeIcon: Icon(Icons.folder_rounded),
+              NavigationDestination(
+                icon: Icon(Icons.folder_outlined),
+                selectedIcon: Icon(Icons.folder_rounded),
                 label: 'Records',
               ),
-              BottomNavigationBarItem(
-                icon: Icon(
-                  Icons.add_circle_outline_rounded,
-                  size: 28,
-                ),
-                activeIcon: Icon(
-                  Icons.add_circle_rounded,
-                  size: 28,
-                ),
+              NavigationDestination(
+                icon: Icon(Icons.add_circle_outline_rounded, size: 29),
+                selectedIcon: Icon(Icons.add_circle_rounded, size: 29),
                 label: 'Upload',
               ),
-              BottomNavigationBarItem(
+              NavigationDestination(
                 icon: Icon(Icons.auto_awesome_outlined),
-                activeIcon: Icon(Icons.auto_awesome_rounded),
-                label: 'Ask AI',
+                selectedIcon: Icon(Icons.auto_awesome_rounded),
+                label: 'AI Assistant',
               ),
-              BottomNavigationBarItem(
+              NavigationDestination(
                 icon: Icon(Icons.person_outline_rounded),
-                activeIcon: Icon(Icons.person_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
                 label: 'Profile',
               ),
             ],

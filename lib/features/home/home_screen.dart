@@ -1,4 +1,4 @@
-
+﻿
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +12,7 @@ import '../appointments/appointments_screen.dart';
 import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
+import '../services/health_services_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
@@ -153,6 +154,39 @@ class HomeScreen extends StatelessWidget {
                       _buildSectionTitle('FAVORITE HEALTH TOOLS'),
                       const SizedBox(height: 10),
                       _buildAppleQuickActions(context),
+                      const SizedBox(height: 24),
+                      _buildSectionTitle('MORE HEALTH SERVICES'),
+                      const SizedBox(height: 10),
+                      Card(
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.pale,
+                            child: Icon(
+                              Icons.health_and_safety_rounded,
+                              color: AppColors.teal,
+                            ),
+                          ),
+                          title: const Text(
+                            'Nursing, Ambulance & Health Tools',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.dark,
+                            ),
+                          ),
+                          subtitle: const Text(
+                            'Reminders, health tracking and care requests',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => _open(
+                            context,
+                            const HealthServicesScreen(),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 24),
 
                       _buildSectionHeaderWithLink(
@@ -920,7 +954,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} • $time',
+                              '${_formatDate(date)} â€¢ $time',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1048,7 +1082,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '$category • ${_formatDate(date)}',
+                      '$category â€¢ ${_formatDate(date)}',
                       style: const TextStyle(
                         color: AppColors.muted,
                         fontSize: 12,
@@ -1266,3 +1300,4 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+

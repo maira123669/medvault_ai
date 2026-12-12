@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../ai/kb/medvault_medical_kb.dart';
 import '../ai/v55/medvault_v55_engine.dart';
 
 enum AiMode { automatic, online, offline }
@@ -78,9 +79,9 @@ class AIService {
   };
 
   /// Backward-compatible askAI method supporting explicit AiMode routing:
-  /// - AiMode.automatic: Tries online FastAPI/Ollama backend first; falls back to local on-device TF-IDF engine on failure/timeout.
+  /// - AiMode.automatic: Tries online FastAPI/Ollama backend first; falls back to report context, MedVault Medical KB, and V5.5 engine on failure/timeout.
   /// - AiMode.online: Forces cloud API query to laptop FastAPI/Ollama backend.
-  /// - AiMode.offline: Forces local on-device TF-IDF engine without network requests.
+  /// - AiMode.offline: Forces report context, MedVault Medical KB, and V5.5 engine without network requests.
   Future<String> askAI(
     String userPrompt, {
     String? reportContext,
@@ -128,11 +129,28 @@ class AIService {
   }
 
   Future<String> _executeOfflineFallback(String cleanPrompt, String? reportContext) async {
+    // 1. Preserve report-context priority: if a medical report is attached, process its context before general KB answers.
     if (reportContext != null && reportContext.trim().isNotEmpty) {
       return _answerFromReport(cleanPrompt, reportContext);
     }
 
+    // Load engine first to detect response language (instance method call on engine)
     final engine = await _engine;
+    final lang = engine.detectResponseLanguage(cleanPrompt);
+
+    // 2. Check MedVault Medical KB for common educational medical topics (MRI, CT, Blood Pressure, Diabetes, etc.)
+    try {
+      final kb = await MedVaultMedicalKB.load();
+      final kbAnswer = kb.search(cleanPrompt, language: lang);
+      if (kbAnswer != null) {
+        debugPrint('MedVault Medical KB match found ($lang).');
+        return kbAnswer;
+      }
+    } catch (e) {
+      debugPrint('MedVault Medical KB search error: $e');
+    }
+
+    // 3. Fallback to existing V5.5 local engine
     final result = engine.ask(cleanPrompt);
 
     debugPrint(

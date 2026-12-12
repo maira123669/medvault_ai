@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -38,21 +39,20 @@ class ReportService {
   }
 
   Future<File?> pickReportFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final selected = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
     );
 
-    if (result == null || result.files.isEmpty) return null;
+    if (selected == null) return null;
 
-    final path = result.files.single.path;
+    final path = selected.path;
     if (path == null) {
       throw Exception('The selected file could not be accessed.');
     }
 
     return File(path);
   }
-
   Future<File?> pickImageFile(ImageSource source) async {
     final image = await _imagePicker.pickImage(source: source);
     if (image == null) return null;
@@ -276,7 +276,6 @@ class ReportService {
     }
 
     final appDirectory = await getApplicationDocumentsDirectory();
-
     final directory = Directory(
       '${appDirectory.path}/medvault_reports/${user.uid}',
     );
@@ -288,41 +287,41 @@ class ReportService {
         ? originalName.split('.').last.toLowerCase()
         : 'unknown';
 
-    final safeName = originalName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+    final safeName = originalName.replaceAll(
+      RegExp(r'[^a-zA-Z0-9._-]'),
+      '_',
+    );
 
     final destination = File('${directory.path}/${id}_$safeName');
-
     await source.copy(destination.path);
 
-    // Keep the extracted text below Firestore's document size limit.
     final safeExtractedText = extractedText.length > 40000
         ? extractedText.substring(0, 40000)
         : extractedText;
 
-    try {
-      await _reports.doc(id).set({
+    final fileSize = await destination.length();
+
+    unawaited(
+      _reports.doc(id).set({
         'reportId': id,
         'fileName': originalName,
         'fileType': extension,
         'category': category,
         'description': description,
         'localPath': destination.path,
-        'fileSize': await destination.length(),
+        'fileSize': fileSize,
         'extractedText': safeExtractedText,
         'ocrStatus': ocrStatus,
         'ocrEngine': 'Google ML Kit - Latin',
-        'createdAt': FieldValue.serverTimestamp(),
+        'createdAt': Timestamp.now(),
         'storageType': 'local',
         'status': 'saved',
-      });
+      }).catchError((Object error, StackTrace stackTrace) {
+        print('MedVault report sync needs attention: $error');
+      }),
+    );
 
-      return id;
-    } catch (_) {
-      if (await destination.exists()) {
-        await destination.delete();
-      }
-      rethrow;
-    }
+    return id;
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> getReports() {

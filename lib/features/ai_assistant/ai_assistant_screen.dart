@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/ai/v55/medvault_v55_engine.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/ai_service.dart';
 import '../../core/services/ocr_service.dart';
@@ -36,7 +35,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
   File? _attachedImage;
   AiMode _currentAiMode = AiMode.automatic;
   String? _activeChatId;
-  final bool _isOnlineActive = true;
 
   late AnimationController _sparkleController;
 
@@ -268,7 +266,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       _isThinking = true;
     });
 
-    await _saveMessageToCloud(userMsg);
+    _saveMessageToCloud(userMsg);
     _scrollToBottom();
 
     try {
@@ -293,7 +291,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       );
 
       setState(() => _messages.add(aiMsg));
-      await _saveMessageToCloud(aiMsg);
+      _saveMessageToCloud(aiMsg);
     } catch (e) {
       if (!mounted) return;
       final errorMsg = ChatMessage(
@@ -303,7 +301,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
         timestamp: DateTime.now(),
       );
       setState(() => _messages.add(errorMsg));
-      await _saveMessageToCloud(errorMsg);
+      _saveMessageToCloud(errorMsg);
     } finally {
       if (mounted) {
         setState(() => _isThinking = false);
@@ -526,25 +524,33 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
   Widget _buildModeSelectorBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       color: Colors.white,
       child: Row(
         children: [
           const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.teal),
-          const SizedBox(width: 8),
-          const Text('AI Mode:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.muted)),
-          const SizedBox(width: 10),
-          SegmentedButton<AiMode>(
-            segments: const [
-              ButtonSegment(value: AiMode.automatic, label: Text('Auto', style: TextStyle(fontSize: 11))),
-              ButtonSegment(value: AiMode.online, label: Text('Online', style: TextStyle(fontSize: 11))),
-              ButtonSegment(value: AiMode.offline, label: Text('Offline', style: TextStyle(fontSize: 11))),
-            ],
-            selected: {_currentAiMode},
-            onSelectionChanged: (val) => setState(() => _currentAiMode = val.first),
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          const SizedBox(width: 5),
+          const Text(
+            'AI Mode:',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.muted),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: SegmentedButton<AiMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: AiMode.automatic, label: Text('Auto', style: TextStyle(fontSize: 10))),
+                ButtonSegment(value: AiMode.online, label: Text('Online', style: TextStyle(fontSize: 10))),
+                ButtonSegment(value: AiMode.offline, label: Text('Offline', style: TextStyle(fontSize: 10))),
+              ],
+              selected: {_currentAiMode},
+              onSelectionChanged: (val) => setState(() => _currentAiMode = val.first),
+              style: const ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 5)),
+              ),
             ),
           ),
         ],
@@ -843,3 +849,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 }
+
+
+

@@ -27,27 +27,26 @@ class ReportService {
     String category = 'General',
     String description = '',
   }) async {
-    final result = await FilePicker.platform.pickFiles(
+    final selected = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
     );
 
-    if (result == null || result.files.single.path == null) {
+    if (selected == null || selected.path == null) {
       return null;
     }
 
-    final selected = result.files.single;
+    final size = selected.lengthSync() ?? await selected.length() ?? 0;
 
     return _saveFile(
       File(selected.path!),
       selected.name,
       selected.extension ?? 'unknown',
-      selected.size,
+      size,
       category: category,
       description: description,
     );
   }
-
   Future<String?> pickAndSaveImage(
     ImageSource source, {
     String category = 'General',

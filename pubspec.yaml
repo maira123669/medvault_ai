@@ -13,15 +13,15 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   # Firebase
-  firebase_core: ^4.2.1
-  firebase_auth: ^6.1.2
-  cloud_firestore: ^6.10.2
-  firebase_storage: ^13.0.4
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  firebase_storage: ^14.1.0
   google_sign_in: ^7.2.0
-  share_plus: 12.0.2
+  share_plus: ^13.3.1
   # File handling
   image_picker: ^1.2.1
-  file_picker: ^10.3.7
+  file_picker: ^13.6.1
   shared_preferences: ^2.5.3
 
   # Utilities
@@ -46,5 +46,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/medvault_logo.png
-    - assets/images/medvault_logo.png
     - assets/ai/medvault_v55.json
+    - assets/ai/medvault_medical_kb.json

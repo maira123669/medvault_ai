@@ -1,4 +1,5 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+﻿import '../care_assist/care_assist_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -61,15 +62,16 @@ class HomeScreen extends StatelessWidget {
   }
 
   bool _isParsed(Map<String, dynamic> data) {
-    final status = (data['status'] ?? '').toString().toLowerCase();
+    final ocrStatus = (data['ocrStatus'] ?? '').toString().toLowerCase();
+    final extractedText = (data['extractedText'] ?? '').toString().trim();
 
-    return data['isParsed'] == true ||
+    return (ocrStatus == 'success' && extractedText.isNotEmpty) ||
+        data['isParsed'] == true ||
         data['parsedAt'] != null ||
         data['parsedData'] != null ||
         data['extractedData'] != null ||
-        status == 'parsed';
+        (data['status'] ?? '').toString().toLowerCase() == 'parsed';
   }
-
   bool _isNormal(Map<String, dynamic> data) {
     final status =
         (data['resultStatus'] ??
@@ -99,6 +101,71 @@ class HomeScreen extends StatelessWidget {
         status == 'attention';
   }
 
+  Widget _buildCareAssistHero(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () {
+          _open(context, const CareAssistScreen());
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.pale,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.health_and_safety_rounded,
+                  color: AppColors.teal,
+                  size: 27,
+                ),
+              ),
+              const SizedBox(width: 13),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AI Care Assist',
+                      style: TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Photo checks and symptom notes',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppColors.teal,
+                size: 17,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -156,6 +223,8 @@ class HomeScreen extends StatelessWidget {
                       _buildSectionTitle('HEALTH SUMMARY'),
                       const SizedBox(height: 10),
                       _buildAppleStatsGrid(),
+            const SizedBox(height: 14),
+            _buildCareAssistHero(context),
                       const SizedBox(height: 24),
 
                       _buildAppleUploadHero(context),
@@ -653,7 +722,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         subtitle: const Text(
-          'Nearby Hospitals • Home Nursing • Reminders',
+          'Nearby Hospitals â€¢ Home Nursing â€¢ Reminders',
           style: TextStyle(
             color: AppColors.muted,
             fontSize: 12,
@@ -942,7 +1011,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              '${_formatDate(date)} â€¢ ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1050,7 +1119,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '$category • ${_formatDate(date)}',
+                      '$category â€¢ ${_formatDate(date)}',
                       style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                     trailing: const Icon(
@@ -1310,3 +1379,4 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+

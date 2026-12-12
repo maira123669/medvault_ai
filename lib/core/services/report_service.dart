@@ -47,6 +47,7 @@ class ReportService {
       description: description,
     );
   }
+
   Future<String?> pickAndSaveImage(
     ImageSource source, {
     String category = 'General',
@@ -138,6 +139,23 @@ class ReportService {
       }
       rethrow;
     }
+  }
+
+  Future<void> renameReport(String reportId, String newName) async {
+    final trimmedName = newName.trim();
+
+    if (trimmedName.isEmpty) {
+      throw Exception('Report name cannot be empty.');
+    }
+
+    if (RegExp(r'[<>:"/\\|?*]').hasMatch(trimmedName)) {
+      throw Exception('Report name contains invalid characters.');
+    }
+
+    await _reports.doc(reportId).update({
+      'fileName': trimmedName,
+      'renamedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> getReports() {

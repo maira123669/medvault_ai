@@ -27,6 +27,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String _searchQuery = '';
   String? _openingReportId;
   String? _deletingReportId;
+  String? _renamingReportId;
 
   final List<String> _filters = [
     'All',
@@ -81,10 +82,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }).toList();
   }
 
-  Future<void> _openReport(
-    String documentId,
-    Map<String, dynamic> data,
-  ) async {
+  Future<void> _openReport(String documentId, Map<String, dynamic> data) async {
     if (_openingReportId != null || _deletingReportId != null) {
       return;
     }
@@ -117,10 +115,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         }
 
         final temporaryDirectory = await getTemporaryDirectory();
-        final safeName = fileName.replaceAll(
-          RegExp(r'[<>:"/\\|?*]'),
-          '_',
-        );
+        final safeName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
 
         final downloadedFile = File(
           '${temporaryDirectory.path}/${documentId}_$safeName',
@@ -159,7 +154,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
-  Future<void> _shareSingleReport(String documentId, Map<String, dynamic> data) async {
+  Future<void> _shareSingleReport(
+    String documentId,
+    Map<String, dynamic> data,
+  ) async {
     try {
       _showMessage('Preparing report for sharing...');
       final localPath = (data['localPath'] ?? '').toString();
@@ -171,9 +169,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
         final downloadUrl = (data['downloadUrl'] ?? '').toString();
         if (downloadUrl.isNotEmpty) {
           final temp = await getTemporaryDirectory();
-          final fileName = (data['fileName'] ?? 'report').toString().replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
+          final fileName = (data['fileName'] ?? 'report').toString().replaceAll(
+            RegExp(r'[<>:"/\\|?*]'),
+            '_',
+          );
           final tempFile = File('${temp.path}/${documentId}_$fileName');
-          await FirebaseStorage.instance.refFromURL(downloadUrl).writeToFile(tempFile);
+          await FirebaseStorage.instance
+              .refFromURL(downloadUrl)
+              .writeToFile(tempFile);
           file = tempFile;
         }
       }
@@ -205,7 +208,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        title: const Text('Delete report?', style: TextStyle(color: AppColors.dark, fontSize: 18, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Delete report?',
+          style: TextStyle(
+            color: AppColors.dark,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: const Text(
           'This report will be removed from your MedVault library. '
           'This action cannot be undone.',
@@ -215,12 +225,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.muted, fontSize: 14)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.muted, fontSize: 14),
+            ),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -254,6 +270,96 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
+  Future<void> _renameReport(
+    String documentId,
+    Map<String, dynamic> data,
+  ) async {
+    final currentName = (data['fileName'] ?? 'Medical report').toString();
+
+    final extension = currentName.contains('.')
+        ? currentName.substring(currentName.lastIndexOf('.'))
+        : '';
+
+    final initialName = extension.isEmpty
+        ? currentName
+        : currentName.substring(0, currentName.lastIndexOf('.'));
+
+    var enteredName = initialName;
+
+    final savedName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Rename report',
+          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold),
+        ),
+        content: TextFormField(
+          initialValue: initialName,
+          onChanged: (value) => enteredName = value,
+          autofocus: true,
+          maxLength: 100,
+          decoration: InputDecoration(
+            labelText: 'Report name',
+            hintText: 'Enter a new name',
+            suffixText: extension.isEmpty ? null : extension,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onFieldSubmitted: (_) {
+            Navigator.pop(dialogContext, enteredName.trim());
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
+            onPressed: () {
+              Navigator.pop(dialogContext, enteredName.trim());
+            },
+            child: const Text('Save name'),
+          ),
+        ],
+      ),
+    );
+
+    if (savedName == null || !mounted) return;
+
+    final cleanName = savedName.trim();
+
+    if (cleanName.isEmpty) {
+      _showMessage('Please enter a report name.', error: true);
+      return;
+    }
+
+    final newName =
+        extension.isNotEmpty &&
+            !cleanName.toLowerCase().endsWith(extension.toLowerCase())
+        ? '$cleanName$extension'
+        : cleanName;
+
+    if (newName == currentName) return;
+
+    setState(() => _renamingReportId = documentId);
+
+    try {
+      final reportId = (data['reportId'] ?? documentId).toString();
+
+      await _reportService.renameReport(reportId, newName);
+
+      _showMessage('Report renamed successfully.');
+    } catch (e) {
+      _showMessage('Could not rename report. Please try again.', error: true);
+    } finally {
+      if (mounted) {
+        setState(() => _renamingReportId = null);
+      }
+    }
+  }
+
   Future<void> _showReportDetails(
     String documentId,
     Map<String, dynamic> data,
@@ -272,7 +378,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           'Report Details',
-          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.w800, fontSize: 18),
+          style: TextStyle(
+            color: AppColors.dark,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
         ),
         content: SizedBox(
           width: double.maxFinite,
@@ -308,7 +418,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(height: 5),
                   Text(
                     description,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 18),
@@ -364,7 +478,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text(
               'Close',
-              style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           FilledButton.icon(
@@ -377,7 +495,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
               _openReport(documentId, data);
             },
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
-            label: const Text('Open Original', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            label: const Text(
+              'Open Original',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -394,7 +515,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             width: 105,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           Expanded(
@@ -418,7 +543,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final description = (data['description'] ?? '').toString();
     final extractedText = (data['extractedText'] ?? '').toString().trim();
 
-    final reportContext = '''
+    final reportContext =
+        '''
 REPORT NAME: $name
 CATEGORY: $category
 DESCRIPTION: $description
@@ -651,7 +777,10 @@ REPORT ASSISTANCE INSTRUCTIONS:
             },
             decoration: InputDecoration(
               hintText: 'Search by lab or test name...',
-              hintStyle: const TextStyle(color: Color(0xFF98A6B8), fontSize: 14),
+              hintStyle: const TextStyle(
+                color: Color(0xFF98A6B8),
+                fontSize: 14,
+              ),
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 color: Color(0xFF98A6B8),
@@ -789,7 +918,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
     final color = _fileColor(data);
     final isOpening = _openingReportId == documentId;
     final isDeleting = _deletingReportId == documentId;
-    final isBusy = isOpening || isDeleting;
+    final isRenaming = _renamingReportId == documentId;
+    final isBusy = isOpening || isDeleting || isRenaming;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -852,7 +982,9 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   color: AppColors.muted,
                 ),
                 onSelected: (value) {
-                  if (value == 'details') {
+                  if (value == 'rename') {
+                    _renameReport(documentId, data);
+                  } else if (value == 'details') {
                     _showReportDetails(documentId, data);
                   } else if (value == 'open') {
                     _openReport(documentId, data);
@@ -866,10 +998,21 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 },
                 itemBuilder: (_) => const [
                   PopupMenuItem(
+                    value: 'rename',
+                    child: ListTile(
+                      leading: Icon(Icons.drive_file_rename_outline),
+                      title: Text('Rename', style: TextStyle(fontSize: 14)),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  PopupMenuItem(
                     value: 'details',
                     child: ListTile(
                       leading: Icon(Icons.article_outlined),
-                      title: Text('View details', style: TextStyle(fontSize: 14)),
+                      title: Text(
+                        'View details',
+                        style: TextStyle(fontSize: 14),
+                      ),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -877,14 +1020,20 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     value: 'open',
                     child: ListTile(
                       leading: Icon(Icons.open_in_new_rounded),
-                      title: Text('Open report', style: TextStyle(fontSize: 14)),
+                      title: Text(
+                        'Open report',
+                        style: TextStyle(fontSize: 14),
+                      ),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
                   PopupMenuItem(
                     value: 'ai',
                     child: ListTile(
-                      leading: Icon(Icons.auto_awesome_rounded, color: AppColors.teal),
+                      leading: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppColors.teal,
+                      ),
                       title: Text('Ask AI', style: TextStyle(fontSize: 14)),
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -893,7 +1042,10 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     value: 'share',
                     child: ListTile(
                       leading: Icon(Icons.ios_share_rounded),
-                      title: Text('Share report', style: TextStyle(fontSize: 14)),
+                      title: Text(
+                        'Share report',
+                        style: TextStyle(fontSize: 14),
+                      ),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -928,7 +1080,11 @@ REPORT ASSISTANCE INSTRUCTIONS:
               const SizedBox(width: 6),
               Text(
                 date,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const SizedBox(width: 16),
               const Icon(
@@ -939,7 +1095,11 @@ REPORT ASSISTANCE INSTRUCTIONS:
               const SizedBox(width: 6),
               Text(
                 size,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const Spacer(),
               if (isBusy)
@@ -956,14 +1116,24 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.auto_awesome_rounded, color: AppColors.teal, size: 20),
+                      icon: const Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppColors.teal,
+                        size: 20,
+                      ),
                       tooltip: 'Ask AI',
                       onPressed: () => _askAIAboutReport(data),
                     ),
                     TextButton.icon(
                       onPressed: () => _showReportDetails(documentId, data),
                       icon: const Icon(Icons.visibility_outlined, size: 16),
-                      label: const Text('View', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'View',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.teal,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1031,7 +1201,10 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 );
               },
               icon: const Icon(Icons.cloud_upload_outlined),
-              label: const Text('Upload your first report', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Upload your first report',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
@@ -1086,7 +1259,11 @@ REPORT ASSISTANCE INSTRUCTIONS:
               },
               child: const Text(
                 'Clear filters',
-                style: TextStyle(color: AppColors.teal, fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.teal,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -1126,7 +1303,10 @@ REPORT ASSISTANCE INSTRUCTIONS:
             FilledButton(
               onPressed: () => setState(() {}),
               style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
-              child: const Text('Retry Connection', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Retry Connection',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),

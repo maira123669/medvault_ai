@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -141,6 +141,62 @@ class ReportService {
     }
   }
 
+
+  Future<String> saveGeneratedReport(
+    List<int> bytes, {
+    required String fileName,
+    String category = 'General',
+    String description = '',
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('Please log in first.');
+    }
+
+    final appDirectory = await getApplicationDocumentsDirectory();
+    final directory = Directory(
+      '${appDirectory.path}/medvault_reports/${user.uid}',
+    );
+    await directory.create(recursive: true);
+
+    final id = const Uuid().v4();
+    final destination = File('${directory.path}/${id}_$fileName');
+    await destination.writeAsBytes(bytes, flush: true);
+
+    try {
+      String? downloadUrl;
+      try {
+        final storageRef = _storage.ref().child(
+          'users/${user.uid}/reports/${id}_$fileName',
+        );
+        final uploadTask = await storageRef.putFile(destination);
+        downloadUrl = await uploadTask.ref.getDownloadURL();
+      } catch (e) {
+        debugPrint('PDF cloud upload failed: $e');
+      }
+
+      await _reports.doc(id).set({
+        'reportId': id,
+        'fileName': fileName,
+        'fileType': 'pdf',
+        'localPath': destination.path,
+        'downloadUrl': downloadUrl ?? '',
+        'fileSize': bytes.length,
+        'category': category,
+        'description': description,
+        'createdAt': FieldValue.serverTimestamp(),
+        'storageType': downloadUrl != null ? 'cloud' : 'local',
+        'status': 'saved',
+      });
+
+      return id;
+    } catch (e) {
+      if (await destination.exists()) {
+        await destination.delete();
+      }
+      rethrow;
+    }
+  }
   Future<void> renameReport(String reportId, String newName) async {
     final trimmedName = newName.trim();
 
@@ -197,3 +253,4 @@ class ReportService {
     await _reports.doc(reportId).delete();
   }
 }
+

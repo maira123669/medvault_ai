@@ -1,4 +1,4 @@
-﻿import '../care_assist/care_assist_screen.dart';
+import '../care_assist/care_assist_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -739,42 +739,60 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildAppleQuickActions(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.35,
-      children: [
-        _appleActionCard(
+    final actions = <Widget>[
+      SizedBox(
+        width: 164,
+        child: _appleActionCard(
           icon: Icons.local_hospital_rounded,
           title: 'Nearby Hospitals',
           subtitle: 'OpenStreetMap finder',
           onTap: () => _open(context, const HealthServicesScreen()),
         ),
-        _appleActionCard(
+      ),
+      SizedBox(
+        width: 164,
+        child: _appleActionCard(
           icon: Icons.auto_awesome_rounded,
           title: 'Ask Gemini AI',
           subtitle: 'Analyze lab results',
           onTap: () => _open(context, const AIAssistantScreen()),
         ),
-        _appleActionCard(
+      ),
+      SizedBox(
+        width: 164,
+        child: _appleActionCard(
           icon: Icons.medication_rounded,
           title: 'Medicine Reminders',
           subtitle: 'Daily notifications',
           onTap: () => _open(context, const HealthServicesScreen()),
         ),
-        _appleActionCard(
+      ),
+      SizedBox(
+        width: 164,
+        child: _appleActionCard(
           icon: Icons.calendar_month_rounded,
           title: 'Appointments',
           subtitle: 'Doctor consultations',
           onTap: () => _open(context, const AppointmentsScreen()),
         ),
-      ],
+      ),
+    ];
+
+    return SizedBox(
+      height: 132,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        children: [
+          for (final action in actions)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: action,
+            ),
+        ],
+      ),
     );
   }
-
   Widget _appleActionCard({
     required IconData icon,
     required String title,

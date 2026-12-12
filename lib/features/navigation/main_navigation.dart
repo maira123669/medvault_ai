@@ -47,8 +47,17 @@ class _MainNavigationState extends State<MainNavigation> {
 
     try {
       await Navigator.of(context).push<bool>(
-        MaterialPageRoute(
-          builder: (_) => const UploadScreen(),
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const UploadScreen(),
+          transitionsBuilder: (_, animation, __, child) {
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 1),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+              child: child,
+            );
+          },
         ),
       );
     } finally {
@@ -74,17 +83,29 @@ class _MainNavigationState extends State<MainNavigation> {
     return Scaffold(
       backgroundColor: AppColors.background,
 
-      body: IndexedStack(
-        index: _bodyIndex,
-        children: _screens,
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: KeyedSubtree(
+          key: ValueKey<int>(_bodyIndex),
+          child: _screens[_bodyIndex],
+        ),
       ),
 
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.white,
-            border: Border(
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.dark.withValues(alpha: 0.05),
+                blurRadius: 16,
+                offset: const Offset(0, -4),
+              ),
+            ],
+            border: const Border(
               top: BorderSide(
                 color: AppColors.border,
                 width: 0.8,
@@ -98,8 +119,7 @@ class _MainNavigationState extends State<MainNavigation> {
             indicatorColor: AppColors.pale,
             elevation: 0,
             height: 68,
-            labelBehavior:
-                NavigationDestinationLabelBehavior.alwaysShow,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),

@@ -1,11 +1,14 @@
-import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/ai/v55/medvault_v55_engine.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/ai_service.dart';
 import '../../core/services/ocr_service.dart';
@@ -27,45 +30,59 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
-
   final Uuid _uuid = const Uuid();
 
   bool _isThinking = false;
   File? _attachedImage;
+  AiMode _currentAiMode = AiMode.automatic;
+  String? _activeChatId;
+  final bool _isOnlineActive = true;
+
   late AnimationController _sparkleController;
 
-  static const String _historyStorageKey = 'medvault_ai_chat_history';
-
-  final List<Map<String, dynamic>> _suggestions = [
+  final List<Map<String, dynamic>> _suggestedPrompts = [
     {
-      'title': 'Explain my CBC report',
+      'title': 'Explain my recent blood test report',
       'icon': Icons.biotech_rounded,
     },
     {
-      'title': 'What is HbA1c blood sugar?',
+      'title': 'What are normal HbA1c levels?',
       'icon': Icons.bloodtype_outlined,
     },
     {
-      'title': 'Explain cholesterol levels',
+      'title': 'How to interpret cholesterol results?',
       'icon': Icons.favorite_outline_rounded,
     },
     {
-      'title': 'What questions to ask my doctor?',
+      'title': 'Questions to ask my doctor',
       'icon': Icons.help_outline_rounded,
     },
   ];
 
+  User? get _user => FirebaseAuth.instance.currentUser;
+
+  CollectionReference<Map<String, dynamic>>? get _chatsCollection {
+    final uid = _user?.uid;
+    if (uid == null) return null;
+    return FirebaseFirestore.instance.collection('users').doc(uid).collection('ai_chats');
+  }
+
   @override
   void initState() {
     super.initState();
-
     _sparkleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
 
-    _loadChatHistory();
+    _initChatSession();
 
+    if (widget.initialReportContext != null &&
+        widget.initialReportContext!.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _sendMessage('Please explain this medical report in simple professional language.');
+      });
+    }
   }
 
   @override
@@ -76,273 +93,109 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     super.dispose();
   }
 
+  Future<void> _initChatSession() async {
+    _activeChatId ??= _uuid.v4();
+    await _loadCloudMessages();
+  }
 
-  // CHAT HISTORY PERSISTENCE
-
-  Future<void> _loadChatHistory() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final savedHistory = prefs.getString(_historyStorageKey);
-
-      if (savedHistory != null && savedHistory.trim().isNotEmpty) {
-        final decoded = jsonDecode(savedHistory);
-        if (decoded is List) {
-          _messages
-            ..clear()
-            ..addAll(
-              decoded
-                  .whereType<Map>()
-                  .map((item) => ChatMessage.fromJson(
-                Map<String, dynamic>.from(item),
-              )),
-            );
-        }
-      }
-    } catch (e) {
-      debugPrint('Error loading chat history: $e');
-      _messages.clear();
-    }
-
-    if (!mounted) return;
-
-    if (_messages.isEmpty) {
+  Future<void> _loadCloudMessages() async {
+    final col = _chatsCollection;
+    if (col == null || _activeChatId == null) {
       _addWelcomeMessage();
-    }
-
-    setState(() {});
-    _scrollToBottom();
-
-    final reportContext = widget.initialReportContext;
-    if (reportContext != null && reportContext.trim().isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_isThinking) {
-          _sendMessage('Please explain this medical report in simple language.');
-        }
-      });
-    }
-  }
-
-  Future<void> _saveChatHistory() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final historyList = _messages.map((message) => message.toJson()).toList();
-      await prefs.setString(_historyStorageKey, jsonEncode(historyList));
-    } catch (e) {
-      debugPrint('Error saving chat history: $e');
-    }
-  }
-
-  Future<void> _sendMessage([String? suggestedMessage]) async {
-    final cleanMessage = (suggestedMessage ?? _messageController.text).trim();
-    final attachedFile = _attachedImage;
-
-    if ((cleanMessage.isEmpty && attachedFile == null) || _isThinking) {
       return;
     }
 
-    final effectivePrompt = cleanMessage.isNotEmpty
-        ? cleanMessage
-        : 'Please explain the medical information in this attached report.';
+    try {
+      final doc = await col.doc(_activeChatId).collection('messages').orderBy('timestamp').get();
+      if (doc.docs.isNotEmpty) {
+        setState(() {
+          _messages.clear();
+          for (final d in doc.docs) {
+            _messages.add(ChatMessage.fromJson(d.data()));
+          }
+        });
+        _scrollToBottom();
+      } else {
+        _addWelcomeMessage();
+      }
+    } catch (e) {
+      debugPrint('Error loading chat messages from Firestore: $e');
+      if (_messages.isEmpty) _addWelcomeMessage();
+    }
+  }
 
-    _messageController.clear();
-
-    final userMessage = ChatMessage(
-      id: _uuid.v4(),
-      text: effectivePrompt,
-      isUser: true,
-      timestamp: DateTime.now(),
-      imagePath: attachedFile?.path,
-    );
-
-    setState(() {
-      _isThinking = true;
-      _attachedImage = null;
-      _messages.add(userMessage);
-    });
-
-    await _saveChatHistory();
-    _scrollToBottom();
+  Future<void> _saveMessageToCloud(ChatMessage msg) async {
+    final col = _chatsCollection;
+    if (col == null || _activeChatId == null) return;
 
     try {
-      String? imageOcrContext;
+      final firstText = _messages.isNotEmpty ? _messages.first.text : 'Health Consultation';
+      final title = firstText.length > 30 ? firstText.substring(0, 30) : firstText;
 
-      // OCR runs on the phone. The AI receives extracted text, not the raw image.
-      if (attachedFile != null) {
-        if (!await attachedFile.exists()) {
-          throw const _ImageOcrException(
-            'The selected image is no longer available. Please attach it again.',
-          );
-        }
+      await col.doc(_activeChatId).set({
+        'updatedAt': FieldValue.serverTimestamp(),
+        'title': title,
+      }, SetOptions(merge: true));
 
-        try {
-          final extractedText =
-          await OcrService.extractTextFromImage(attachedFile.path);
-
-          if (extractedText.trim().isEmpty) {
-            throw const _ImageOcrException(
-              'No readable text was found in this image.',
-            );
-          }
-
-          imageOcrContext = '''
-<REPORT_OCR_TEXT>
-${extractedText.trim()}
-</REPORT_OCR_TEXT>
-''';
-        } on _ImageOcrException {
-          rethrow;
-        } catch (e) {
-          debugPrint('MedVault AI OCR error: $e');
-          throw const _ImageOcrException(
-            'I could not read this image. Please try a clearer, well-lit report photo.',
-          );
-        }
-      }
-
-      final existingContext = widget.initialReportContext?.trim() ?? '';
-      final combinedContext = [
-        if (existingContext.isNotEmpty) existingContext,
-        if (imageOcrContext != null) imageOcrContext,
-      ].join('\n\n');
-
-      // AIService uses online Qwen when available and the built-in offline engine as fallback.
-      final response = await _aiService.askAI(
-        effectivePrompt,
-        reportContext: combinedContext.isEmpty ? null : combinedContext,
-      );
-
-      if (!mounted) return;
-
-      setState(() {
-        _messages.add(
-          ChatMessage(
-            id: _uuid.v4(),
-            text: response.trim().isEmpty
-                ? 'I could not prepare a response. Please try asking in a different way.'
-                : response.trim(),
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
-      });
-      await _saveChatHistory();
-    } on _ImageOcrException catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _messages.add(
-          ChatMessage(
-            id: _uuid.v4(),
-            text: error.message,
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
-      });
-      await _saveChatHistory();
-    } catch (error) {
-      if (!mounted) return;
-
-      debugPrint('MedVault AI request error: $error');
-      setState(() {
-        _messages.add(
-          ChatMessage(
-            id: _uuid.v4(),
-            text: 'I could not get an AI response right now. Please try again. '
-                'If you are using the online assistant, check that the backend is running '
-                'and your phone is connected to the same Wi-Fi network.',
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
-      });
-      await _saveChatHistory();
-    } finally {
-      if (mounted) {
-        setState(() => _isThinking = false);
-        _scrollToBottom();
-      }
+      await col.doc(_activeChatId).collection('messages').doc(msg.id).set(msg.toJson());
+    } catch (e) {
+      debugPrint('Error saving message to Firestore: $e');
     }
   }
 
   void _addWelcomeMessage() {
-    _messages.add(
-      ChatMessage(
-        id: _uuid.v4(),
-        text:
-        'Assalamu Alaikum! I am MedVault AI, your personal medical information assistant.\n\n'
-            'I can help explain medical report terms and lab values such as CBC, HbA1c, and cholesterol. '
-            'I can also help you prepare questions for your doctor.\n\n'
-            'Attach a clear report photo using the image button, or type your question below.\n\n'
-            'How can I help you today?',
-        isUser: false,
-        timestamp: DateTime.now(),
-      ),
+    if (_messages.isNotEmpty) return;
+    final welcome = ChatMessage(
+      id: _uuid.v4(),
+      text:
+          'Assalamu Alaikum! I am MedVault AI, your professional health intelligence companion.\n\n'
+          'I can assist you in understanding laboratory reports (CBC, HbA1c, Lipid Profile), medical terminology, '
+          'and preparing structured questions for your next physician consultation.\n\n'
+          'You can also attach a photo of your medical report or prescription using the attachment button below!\n\n'
+          'How can I help with your health today?',
+      isUser: false,
+      timestamp: DateTime.now(),
     );
+    setState(() => _messages.add(welcome));
+    _saveMessageToCloud(welcome);
+  }
+
+  Future<void> _createNewChat() async {
+    setState(() {
+      _activeChatId = _uuid.v4();
+      _messages.clear();
+      _attachedImage = null;
+    });
+    _addWelcomeMessage();
+    Navigator.pop(context);
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    if (_isThinking) return;
-
     try {
-      final picked = await _imagePicker.pickImage(
-        source: source,
-        imageQuality: 85,
-      );
-
-      if (picked == null || !mounted) return;
-
-      final selectedFile = File(picked.path);
-      if (!await selectedFile.exists()) {
-        throw const FileSystemException('Selected image does not exist.');
+      final picked = await _imagePicker.pickImage(source: source, imageQuality: 85);
+      if (picked != null) {
+        setState(() => _attachedImage = File(picked.path));
       }
-
-      setState(() => _attachedImage = selectedFile);
     } catch (e) {
-      debugPrint('MedVault AI image picker error: $e');
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not attach this image. Please try again.'),
-        ),
-      );
+      debugPrint('Image pick error: $e');
     }
   }
 
-  void _showImageSourcePicker() {
-    if (_isThinking) return;
-
+  void _showAttachmentSource() {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(22),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
+                Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
                 const SizedBox(height: 18),
-                const Text(
-                  'Attach Report Image',
-                  style: TextStyle(
-                    color: AppColors.dark,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                const Text('Attach Medical Document', style: TextStyle(color: AppColors.dark, fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 18),
                 Row(
                   children: [
@@ -353,15 +206,8 @@ ${extractedText.trim()}
                           _pickImage(ImageSource.camera);
                         },
                         icon: const Icon(Icons.camera_alt_rounded, color: AppColors.teal),
-                        label: const Text(
-                          'Camera',
-                          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          side: const BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
+                        label: const Text('Camera', style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -372,15 +218,8 @@ ${extractedText.trim()}
                           _pickImage(ImageSource.gallery);
                         },
                         icon: const Icon(Icons.photo_library_rounded, color: AppColors.teal),
-                        label: const Text(
-                          'Gallery',
-                          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          side: const BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
+                        label: const Text('Gallery', style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
                       ),
                     ),
                   ],
@@ -393,45 +232,111 @@ ${extractedText.trim()}
     );
   }
 
+  Future<void> _sendMessage([String? suggestedText]) async {
+    final text = (suggestedText ?? _messageController.text).trim();
+    final image = _attachedImage;
+
+    if ((text.isEmpty && image == null) || _isThinking) return;
+
+    _messageController.clear();
+    setState(() => _attachedImage = null);
+
+    String? ocrText;
+    if (image != null) {
+      try {
+        final extracted = await OcrService.extractTextFromImage(image.path);
+        if (extracted.isNotEmpty) {
+          ocrText = '<REPORT_OCR_TEXT>\n$extracted\n</REPORT_OCR_TEXT>';
+        }
+      } catch (e) {
+        debugPrint('OCR error: $e');
+      }
+    }
+
+    final prompt = text.isNotEmpty ? text : 'Please analyze this medical document image.';
+
+    final userMsg = ChatMessage(
+      id: _uuid.v4(),
+      text: prompt,
+      isUser: true,
+      timestamp: DateTime.now(),
+      imagePath: image?.path,
+    );
+
+    setState(() {
+      _messages.add(userMsg);
+      _isThinking = true;
+    });
+
+    await _saveMessageToCloud(userMsg);
+    _scrollToBottom();
+
+    try {
+      final combinedContext = [
+        if (widget.initialReportContext != null) widget.initialReportContext,
+        if (ocrText != null) ocrText,
+      ].join('\n\n');
+
+      final reply = await _aiService.askAI(
+        prompt,
+        reportContext: combinedContext.isEmpty ? null : combinedContext,
+        mode: _currentAiMode,
+      );
+
+      if (!mounted) return;
+
+      final aiMsg = ChatMessage(
+        id: _uuid.v4(),
+        text: reply.trim().isEmpty ? 'I could not generate a response. Please try again.' : reply.trim(),
+        isUser: false,
+        timestamp: DateTime.now(),
+      );
+
+      setState(() => _messages.add(aiMsg));
+      await _saveMessageToCloud(aiMsg);
+    } catch (e) {
+      if (!mounted) return;
+      final errorMsg = ChatMessage(
+        id: _uuid.v4(),
+        text: 'MedVault AI encountered a connection issue. Please check your internet connection or local backend.',
+        isUser: false,
+        timestamp: DateTime.now(),
+      );
+      setState(() => _messages.add(errorMsg));
+      await _saveMessageToCloud(errorMsg);
+    } finally {
+      if (mounted) {
+        setState(() => _isThinking = false);
+        _scrollToBottom();
+      }
+    }
+  }
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
-
       _scrollController.animateTo(
         _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
       );
     });
   }
 
-  String _formatTime(DateTime dateTime) {
-    final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-
-    return '$hour:$minute $period';
-  }
-
-  Future<void> _clearChat() async {
-    if (_isThinking) return;
-
+  Future<void> _clearChatHistory() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear Chat History?', style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold)),
-        content: const Text('Are you sure you want to clear your saved AI conversation history?'),
+        title: const Text('Clear Chat?', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to clear this conversation?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Clear History'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Clear'),
           ),
         ],
       ),
@@ -439,15 +344,20 @@ ${extractedText.trim()}
 
     if (confirmed != true) return;
 
+    final col = _chatsCollection;
+    if (col != null && _activeChatId != null) {
+      try {
+        final docs = await col.doc(_activeChatId).collection('messages').get();
+        for (final d in docs.docs) {
+          await d.reference.delete();
+        }
+      } catch (_) {}
+    }
+
     setState(() {
       _messages.clear();
       _addWelcomeMessage();
     });
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_historyStorageKey);
-
-    _scrollToBottom();
   }
 
   @override
@@ -455,16 +365,16 @@ ${extractedText.trim()}
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: _buildAppBar(),
+      drawer: _buildSidebarDrawer(),
       body: SafeArea(
         child: Column(
           children: [
-            if (widget.initialReportContext != null &&
-                widget.initialReportContext!.trim().isNotEmpty)
-              _buildReportBanner(),
+            if (widget.initialReportContext != null) _buildReportBanner(),
+            _buildModeSelectorBar(),
             Expanded(
-              child: _messages.isEmpty ? _buildEmptyChat() : _buildChatList(),
+              child: _messages.isEmpty ? _buildEmptyState() : _buildChatList(),
             ),
-            if (_attachedImage != null) _buildAttachedImagePreview(),
+            if (_attachedImage != null) _buildImagePreviewCard(),
             if (_messages.length <= 1 && !_isThinking) _buildSuggestions(),
             _buildInputArea(),
           ],
@@ -479,130 +389,189 @@ ${extractedText.trim()}
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      toolbarHeight: 68,
-      titleSpacing: 16,
+      toolbarHeight: 66,
       title: Row(
         children: [
           Container(
-            height: 42,
-            width: 42,
+            height: 38,
+            width: 38,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.darkTeal, AppColors.teal],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.teal.withValues(alpha: 0.2),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              gradient: const LinearGradient(colors: [AppColors.darkTeal, AppColors.teal]),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
-              child: MedVaultLogo(
-                size: 26,
-                showFrame: false,
-                logoColor: Colors.white,
-              ),
+              child: MedVaultLogo(size: 24, showFrame: false, logoColor: Colors.white),
             ),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'MedVault AI',
-                      style: TextStyle(
-                        color: AppColors.dark,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    SizedBox(width: 6),
-                    Icon(
-                      Icons.auto_awesome_rounded,
-                      color: AppColors.teal,
-                      size: 15,
-                    ),
-                  ],
-                ),
-                SizedBox(height: 2),
-                Row(
-                  children: [
-                    Icon(Icons.circle, size: 7, color: Color(0xFF10B981)),
-                    SizedBox(width: 5),
-                    Text(
-                      'Medical Intelligence Assistant',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          const SizedBox(width: 10),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'MedVault AI',
+                style: TextStyle(color: AppColors.dark, fontSize: 16, fontWeight: FontWeight.w900),
+              ),
+              Text(
+                'Clinical Intelligence',
+                style: TextStyle(color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
         ],
       ),
       actions: [
         IconButton(
-          tooltip: 'Clear history',
-          onPressed: _clearChat,
-          icon: Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: AppColors.pale,
-              borderRadius: BorderRadius.circular(10),
+          tooltip: 'New Chat',
+          onPressed: _createNewChat,
+          icon: const Icon(Icons.add_comment_outlined, color: AppColors.teal),
+        ),
+        IconButton(
+          tooltip: 'Clear Chat',
+          onPressed: _clearChatHistory,
+          icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.muted),
+        ),
+        const SizedBox(width: 6),
+      ],
+    );
+  }
+
+  Widget _buildSidebarDrawer() {
+    return Drawer(
+      backgroundColor: Colors.white,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: const BoxDecoration(
+                color: AppColors.pale,
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: Row(
+                children: [
+                  const MedVaultLogo(size: 32, logoColor: AppColors.teal),
+                  const SizedBox(width: 12),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('MedVault AI', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.dark)),
+                      Text('Conversations Vault', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            child: const Icon(
-              Icons.delete_sweep_outlined,
-              color: AppColors.dark,
-              size: 20,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _createNewChat,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('New Chat Session'),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
+                ),
+              ),
+            ),
+            const Divider(height: 1),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text('PAST CONVERSATIONS', style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w800)),
+            ),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: _chatsCollection?.orderBy('updatedAt', descending: true).snapshots(),
+                builder: (context, snapshot) {
+                  final docs = snapshot.data?.docs ?? [];
+                  if (docs.isEmpty) {
+                    return const Center(child: Text('No past chat history', style: TextStyle(color: AppColors.muted, fontSize: 13)));
+                  }
+
+                  return ListView.builder(
+                    itemCount: docs.length,
+                    itemBuilder: (context, index) {
+                      final doc = docs[index];
+                      final data = doc.data();
+                      final isSelected = doc.id == _activeChatId;
+
+                      return ListTile(
+                        selected: isSelected,
+                        selectedTileColor: AppColors.pale,
+                        leading: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.teal, size: 20),
+                        title: Text(
+                          data['title'] ?? 'Health Consultation',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.w600, fontSize: 14),
+                        ),
+                        onTap: () {
+                          setState(() {
+                            _activeChatId = doc.id;
+                          });
+                          Navigator.pop(context);
+                          _loadCloudMessages();
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeSelectorBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      color: Colors.white,
+      child: Row(
+        children: [
+          const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.teal),
+          const SizedBox(width: 8),
+          const Text('AI Mode:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.muted)),
+          const SizedBox(width: 10),
+          SegmentedButton<AiMode>(
+            segments: const [
+              ButtonSegment(value: AiMode.automatic, label: Text('Auto', style: TextStyle(fontSize: 11))),
+              ButtonSegment(value: AiMode.online, label: Text('Online', style: TextStyle(fontSize: 11))),
+              ButtonSegment(value: AiMode.offline, label: Text('Offline', style: TextStyle(fontSize: 11))),
+            ],
+            selected: {_currentAiMode},
+            onSelectionChanged: (val) => setState(() => _currentAiMode = val.first),
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildReportBanner() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.pale,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
       ),
       child: const Row(
         children: [
-          Icon(Icons.description_rounded, color: AppColors.teal, size: 20),
+          Icon(Icons.description_rounded, color: AppColors.teal, size: 18),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Report OCR context attached to this conversation.',
-              style: TextStyle(
-                color: AppColors.dark,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
+              'Report OCR context attached to this AI consultation.',
+              style: TextStyle(color: AppColors.dark, fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),
-          Icon(
-            Icons.check_circle_rounded,
-            color: AppColors.teal,
-            size: 16,
-          ),
+          Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 16),
         ],
       ),
     );
@@ -617,7 +586,6 @@ ${extractedText.trim()}
         if (index == _messages.length) {
           return _buildThinkingIndicator();
         }
-
         return _buildMessageBubble(_messages[index]);
       },
     );
@@ -628,115 +596,89 @@ ${extractedText.trim()}
     final imagePath = message.imagePath;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Row(
-        mainAxisAlignment:
-        isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
             Container(
-              height: 36,
-              width: 36,
+              height: 34,
+              width: 34,
               margin: const EdgeInsets.only(right: 10, top: 2),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.darkTeal, AppColors.teal],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.teal.withValues(alpha: 0.15),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                gradient: const LinearGradient(colors: [AppColors.darkTeal, AppColors.teal]),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
+              child: const Center(child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18)),
             ),
           ],
           Flexible(
             child: Column(
-              crossAxisAlignment:
-              isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
                 if (imagePath != null && File(imagePath).existsSync()) ...[
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width * 0.65,
-                      maxHeight: 200,
-                    ),
+                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.65, maxHeight: 180),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.file(
-                        File(imagePath),
-                        fit: BoxFit.cover,
-                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.file(File(imagePath), fit: BoxFit.cover),
                     ),
                   ),
                 ],
                 Container(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.78,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
-                  ),
+                  constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                   decoration: BoxDecoration(
                     color: isUser ? AppColors.teal : Colors.white,
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(20),
-                      topRight: const Radius.circular(20),
-                      bottomLeft: Radius.circular(isUser ? 20 : 6),
-                      bottomRight: Radius.circular(isUser ? 6 : 20),
+                      topLeft: const Radius.circular(18),
+                      topRight: const Radius.circular(18),
+                      bottomLeft: Radius.circular(isUser ? 18 : 6),
+                      bottomRight: Radius.circular(isUser ? 6 : 18),
                     ),
                     border: isUser ? null : Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.dark.withValues(
-                          alpha: isUser ? 0.08 : 0.03,
-                        ),
+                        color: AppColors.dark.withValues(alpha: isUser ? 0.08 : 0.03),
                         blurRadius: 10,
-                        offset: const Offset(0, 4),
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
-                  child: SelectableText(
-                    message.text,
-                    style: TextStyle(
-                      color: isUser ? Colors.white : AppColors.dark,
-                      fontSize: 14,
-                      height: 1.55,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    _formatTime(message.timestamp),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        child: SelectableText(
+                          message.text,
+                          style: TextStyle(
+                            color: isUser ? Colors.white : AppColors.dark,
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                      if (!isUser) ...[
+                        const SizedBox(width: 8),
+                        InkWell(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: message.text));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
+                            );
+                          },
+                          child: const Icon(Icons.copy_rounded, size: 15, color: AppColors.muted),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          if (isUser) const SizedBox(width: 4),
         ],
       ),
     );
@@ -744,43 +686,27 @@ ${extractedText.trim()}
 
   Widget _buildThinkingIndicator() {
     return Padding(
-      padding: const EdgeInsets.only(left: 46, bottom: 20),
+      padding: const EdgeInsets.only(left: 44, bottom: 20),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.03),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               RotationTransition(
                 turns: _sparkleController,
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: AppColors.teal,
-                  size: 18,
-                ),
+                child: const Icon(Icons.auto_awesome_rounded, color: AppColors.teal, size: 17),
               ),
               const SizedBox(width: 10),
               const Text(
-                'MedVault AI is analyzing your question...',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  fontStyle: FontStyle.italic,
-                ),
+                'MedVault AI is thinking...',
+                style: TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600, fontStyle: FontStyle.italic),
               ),
             ],
           ),
@@ -789,110 +715,30 @@ ${extractedText.trim()}
     );
   }
 
-  Widget _buildEmptyChat() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              height: 90,
-              width: 90,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.teal.withValues(alpha: 0.15),
-                    AppColors.pale,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.teal.withValues(alpha: 0.3),
-                  width: 1.5,
-                ),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 42,
-                  color: AppColors.teal,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'MedVault AI Companion',
-              style: TextStyle(
-                color: AppColors.dark,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Ask anything about your lab reports, medical terminology, '
-                  'or attach a report photo to analyze with OCR.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget _buildEmptyState() {
+    return const Center(
+      child: Text('How can I help with your health today?', style: TextStyle(color: AppColors.muted, fontSize: 16, fontWeight: FontWeight.bold)),
     );
   }
 
-  Widget _buildAttachedImagePreview() {
+  Widget _buildImagePreviewCard() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.teal),
-      ),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.teal)),
       child: Row(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.file(
-              _attachedImage!,
-              width: 50,
-              height: 50,
-              fit: BoxFit.cover,
-            ),
+            child: Image.file(_attachedImage!, width: 45, height: 45, fit: BoxFit.cover),
           ),
           const SizedBox(width: 12),
           const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Report Photo Attached',
-                  style: TextStyle(
-                    color: AppColors.dark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'OCR will extract text from this image',
-                  style: TextStyle(color: AppColors.muted, fontSize: 11),
-                ),
-              ],
-            ),
+            child: Text('Report attached for AI analysis', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.dark)),
           ),
           IconButton(
             onPressed: () => setState(() => _attachedImage = null),
-            icon: const Icon(Icons.close_rounded, color: AppColors.red, size: 20),
+            icon: const Icon(Icons.close_rounded, color: AppColors.red, size: 18),
           ),
         ],
       ),
@@ -901,97 +747,36 @@ ${extractedText.trim()}
 
   Widget _buildSuggestions() {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.lightbulb_outline_rounded,
-                  size: 14,
-                  color: AppColors.teal,
-                ),
-                SizedBox(width: 5),
-                Text(
-                  'SUGGESTED PROMPTS',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _suggestions.map((item) {
-                final title = item['title'] as String;
-                final icon = item['icon'] as IconData;
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: _suggestedPrompts.map((item) {
+            final title = item['title'] as String;
+            final icon = item['icon'] as IconData;
 
-                return Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  child: InkWell(
-                    onTap: _isThinking ? null : () => _sendMessage(title),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.dark.withValues(alpha: 0.025),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(icon, size: 16, color: AppColors.teal),
-                          const SizedBox(width: 8),
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: AppColors.dark,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ],
+            return Container(
+              margin: const EdgeInsets.only(right: 8),
+              child: ActionChip(
+                avatar: Icon(icon, size: 16, color: AppColors.teal),
+                label: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.dark)),
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: AppColors.border),
+                onPressed: _isThinking ? null : () => _sendMessage(title),
+              ),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
-
-
 
   Widget _buildInputArea() {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: AppColors.border),
-        ),
+        border: const Border(top: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
             color: AppColors.dark.withValues(alpha: 0.04),
@@ -1001,7 +786,6 @@ ${extractedText.trim()}
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             decoration: BoxDecoration(
@@ -1010,16 +794,11 @@ ${extractedText.trim()}
               border: Border.all(color: AppColors.border),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 IconButton(
-                  onPressed: _isThinking ? null : _showImageSourcePicker,
+                  onPressed: _isThinking ? null : _showAttachmentSource,
+                  icon: const Icon(Icons.add_photo_alternate_rounded, color: AppColors.teal, size: 22),
                   tooltip: 'Attach report image',
-                  icon: const Icon(
-                    Icons.add_photo_alternate_rounded,
-                    color: AppColors.teal,
-                    size: 22,
-                  ),
                 ),
                 Expanded(
                   child: TextField(
@@ -1030,20 +809,12 @@ ${extractedText.trim()}
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _sendMessage(),
                     decoration: const InputDecoration(
-                      hintText:
-                      'Ask MedVault AI about your health or report...',
-                      hintStyle: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                      ),
-                      filled: false,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 13,
-                      ),
+                      hintText: 'How can I help with your health today?',
+                      hintStyle: TextStyle(color: AppColors.muted, fontSize: 13),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 13),
                     ),
                   ),
                 ),
@@ -1059,11 +830,7 @@ ${extractedText.trim()}
                         height: 38,
                         width: 38,
                         alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.arrow_upward_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        child: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
                       ),
                     ),
                   ),
@@ -1071,81 +838,8 @@ ${extractedText.trim()}
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          const Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.shield_outlined,
-                size: 11,
-                color: AppColors.muted,
-              ),
-              SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  'MedVault AI provides educational health information. Consult a doctor for medical decisions.',
-                  textAlign: TextAlign.center,
-                  softWrap: true,
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
-    );
-  }
-} // IMPORTANT: closes _AIAssistantScreenState
-
-
-class _ImageOcrException implements Exception {
-  final String message;
-
-  const _ImageOcrException(this.message);
-
-  @override
-  String toString() => message;
-}
-
-
-class ChatMessage {
-  final String id;
-  final String text;
-  final bool isUser;
-  final DateTime timestamp;
-  final String? imagePath;
-
-  const ChatMessage({
-    required this.id,
-    required this.text,
-    required this.isUser,
-    required this.timestamp,
-    this.imagePath,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'text': text,
-    'isUser': isUser,
-    'timestamp': timestamp.toIso8601String(),
-    'imagePath': imagePath,
-  };
-
-  factory ChatMessage.fromJson(Map<String, dynamic> json) {
-    return ChatMessage(
-      id: json['id']?.toString() ?? '',
-      text: json['text']?.toString() ?? '',
-      isUser: json['isUser'] == true,
-      timestamp: DateTime.tryParse(
-        json['timestamp']?.toString() ?? '',
-      ) ??
-          DateTime.now(),
-      imagePath: json['imagePath']?.toString(),
     );
   }
 }

@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 
 import '../ai/v55/medvault_v55_engine.dart';
 
+enum AiMode { automatic, online, offline }
+
 class ChatMessage {
   final String id;
   final String text;
@@ -43,7 +45,7 @@ class AIService {
   static final Future<MedVaultV55Engine> _engine =
       MedVaultV55Engine.load();
 
-  // Optional Qwen backend running on your laptop.
+  // Optional Qwen backend running on your laptop over local Wi-Fi LAN.
   static const String _backendUrl =
       'http://192.168.1.2:8000/chat';
 
@@ -75,9 +77,14 @@ class AIService {
     'Triglycerides': ['triglycerides', 'triglyceride'],
   };
 
+  /// Backward-compatible askAI method supporting explicit AiMode routing:
+  /// - AiMode.automatic: Tries online FastAPI/Ollama backend first; falls back to local on-device TF-IDF engine on failure/timeout.
+  /// - AiMode.online: Forces cloud API query to laptop FastAPI/Ollama backend.
+  /// - AiMode.offline: Forces local on-device TF-IDF engine without network requests.
   Future<String> askAI(
     String userPrompt, {
     String? reportContext,
+    AiMode mode = AiMode.automatic,
   }) async {
     final cleanPrompt = userPrompt.trim();
 
@@ -86,49 +93,56 @@ class AIService {
     }
 
     try {
-      // First try Qwen, if the laptop backend is available.
+      if (mode == AiMode.online) {
+        final onlineReply = await _tryOnlineAI(cleanPrompt, reportContext: reportContext);
+        if (onlineReply != null) {
+          return onlineReply;
+        }
+        return 'MedVault AI Online Mode could not reach the backend server (`_backendUrl`). Please check your network connection.';
+      }
+
+      if (mode == AiMode.offline) {
+        return await _executeOfflineFallback(cleanPrompt, reportContext);
+      }
+
+      // Automatic mode (default)
       final onlineReply = await _tryOnlineAI(
         cleanPrompt,
         reportContext: reportContext,
       );
 
       if (onlineReply != null) {
-        debugPrint('MedVault AI: Qwen response received.');
+        debugPrint('MedVault AI: Qwen online response received.');
         return onlineReply;
       }
 
-      debugPrint(
-        'MedVault AI: Qwen unavailable. Using offline fallback.',
-      );
-
-      // Preserve the existing offline report-analysis functionality.
-      if (reportContext != null &&
-          reportContext.trim().isNotEmpty) {
-        return _answerFromReport(
-          cleanPrompt,
-          reportContext,
-        );
-      }
-
-      // Existing V5.5 local engine for general questions.
-      final engine = await _engine;
-      final result = engine.ask(cleanPrompt);
-
-      debugPrint(
-        'MedVault V5.5 LOCAL | '
-        'accepted: ${result.accepted} | '
-        'score: ${result.score} | '
-        'margin: ${result.margin}',
-      );
-
-      return result.answer;
+      debugPrint('MedVault AI: Qwen unavailable. Using offline fallback.');
+      return await _executeOfflineFallback(cleanPrompt, reportContext);
     } catch (error, stackTrace) {
-      debugPrint('MedVault local AI error: $error');
+      debugPrint('MedVault AI error: $error');
       debugPrintStack(stackTrace: stackTrace);
 
       return 'MedVault AI could not process your request. '
-          'Please restart the app and try again.';
+          'Please check your connection and try again.';
     }
+  }
+
+  Future<String> _executeOfflineFallback(String cleanPrompt, String? reportContext) async {
+    if (reportContext != null && reportContext.trim().isNotEmpty) {
+      return _answerFromReport(cleanPrompt, reportContext);
+    }
+
+    final engine = await _engine;
+    final result = engine.ask(cleanPrompt);
+
+    debugPrint(
+      'MedVault V5.5 LOCAL | '
+      'accepted: ${result.accepted} | '
+      'score: ${result.score} | '
+      'margin: ${result.margin}',
+    );
+
+    return result.answer;
   }
 
   /// Attempts to get an answer from the optional Qwen backend.

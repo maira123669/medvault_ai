@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -157,7 +156,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isSaving = true);
 
     try {
-      // Read the existing profile so other fields are preserved.
       final snapshot = await ref.get();
       final root = snapshot.data() ?? {};
       final existing = root['profile'];
@@ -168,8 +166,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       profile[key] = value;
 
+      // Save to BOTH root (for Home screen Emergency card) and nested 'profile' map
       await ref.set(
         {
+          key: value,
           'profile': profile,
           'updatedAt': FieldValue.serverTimestamp(),
         },
@@ -179,9 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (key == 'name') {
         try {
           await user.updateDisplayName(value);
-        } catch (_) {
-          // Firestore remains the primary profile source.
-        }
+        } catch (_) {}
       }
 
       _message('Profile updated successfully.');
@@ -324,7 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             final name = _value(profile, 'name').isNotEmpty
                 ? _value(profile, 'name')
-                : user.displayName ?? 'MedVault User';
+                : (root['name'] ?? user.displayName ?? 'MedVault User');
 
             final email = user.email ?? 'Email unavailable';
             final progress = _completion(profile, user.displayName ?? '');
@@ -345,17 +343,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                       _sectionHeading('Personal Information'),
                       const SizedBox(height: 12),
-                      _buildPersonalCard(profile),
+                      _buildPersonalCard(profile, root),
                       const SizedBox(height: 26),
 
                       _sectionHeading('Medical Passport & Health Data'),
                       const SizedBox(height: 12),
-                      _buildMedicalCard(profile),
+                      _buildMedicalCard(profile, root),
                       const SizedBox(height: 26),
 
                       _sectionHeading('Emergency Contacts'),
                       const SizedBox(height: 12),
-                      _buildEmergencyCard(profile),
+                      _buildEmergencyCard(profile, root),
                       const SizedBox(height: 26),
 
                       _sectionHeading('Account & Security'),
@@ -671,13 +669,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildPersonalCard(Map<String, dynamic> profile) {
+  Widget _buildPersonalCard(Map<String, dynamic> profile, Map<String, dynamic> root) {
     final name = _value(profile, 'name').isNotEmpty
         ? _value(profile, 'name')
-        : _user?.displayName ?? '';
+        : (_value(root, 'name').isNotEmpty ? _value(root, 'name') : (_user?.displayName ?? ''));
 
-    final phone = _value(profile, 'phone');
-    final city = _value(profile, 'city');
+    final phone = _value(profile, 'phone').isNotEmpty ? _value(profile, 'phone') : _value(root, 'phone');
+    final city = _value(profile, 'city').isNotEmpty ? _value(profile, 'city') : _value(root, 'city');
 
     return _buildInfoCard([
       _infoRow(
@@ -702,11 +700,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ]);
   }
 
-  Widget _buildMedicalCard(Map<String, dynamic> profile) {
-    final bloodGroup = _value(profile, 'bloodGroup');
-    final allergies = _value(profile, 'allergies');
-    final conditions = _value(profile, 'conditions');
-    final medications = _value(profile, 'medications');
+  Widget _buildMedicalCard(Map<String, dynamic> profile, Map<String, dynamic> root) {
+    final bloodGroup = _value(profile, 'bloodGroup').isNotEmpty ? _value(profile, 'bloodGroup') : _value(root, 'bloodGroup');
+    final allergies = _value(profile, 'allergies').isNotEmpty ? _value(profile, 'allergies') : _value(root, 'allergies');
+    final conditions = _value(profile, 'conditions').isNotEmpty ? _value(profile, 'conditions') : _value(root, 'conditions');
+    final medications = _value(profile, 'medications').isNotEmpty ? _value(profile, 'medications') : _value(root, 'medications');
 
     return _buildInfoCard([
       _infoRow(
@@ -739,8 +737,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ]);
   }
 
-  Widget _buildEmergencyCard(Map<String, dynamic> profile) {
-    final emergencyContact = _value(profile, 'emergencyContact');
+  Widget _buildEmergencyCard(Map<String, dynamic> profile, Map<String, dynamic> root) {
+    final emergencyContact = _value(profile, 'emergencyContact').isNotEmpty ? _value(profile, 'emergencyContact') : _value(root, 'emergencyContact');
 
     return Container(
       padding: const EdgeInsets.all(18),

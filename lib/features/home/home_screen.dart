@@ -60,12 +60,6 @@ class HomeScreen extends StatelessWidget {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
-  String _firstName(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return 'User';
-    return trimmed.split(RegExp(r'\s+')).first;
-  }
-
   bool _isParsed(Map<String, dynamic> data) {
     final status = (data['status'] ?? '').toString().toLowerCase();
 
@@ -129,14 +123,24 @@ class HomeScreen extends StatelessWidget {
               .doc(user.uid)
               .snapshots(),
           builder: (context, profileSnapshot) {
-            final profile = profileSnapshot.data?.data() ?? {};
+            final root = profileSnapshot.data?.data() ?? {};
+            final nested = root['profile'];
+            final profile = nested is Map
+                ? Map<String, dynamic>.from(nested)
+                : root;
 
             final name =
                 (profile['name'] ??
+                        root['name'] ??
                         user.displayName ??
                         user.email?.split('@').first ??
                         'User')
                     .toString();
+
+            final bloodGroup = (profile['bloodGroup'] ?? root['bloodGroup'] ?? 'Not added').toString();
+            final emergencyContact = (profile['emergencyContact'] ?? root['emergencyContact'] ?? '').toString();
+            final city = (profile['city'] ?? root['city'] ?? '').toString();
+            final allergies = (profile['allergies'] ?? root['allergies'] ?? '').toString();
 
             return Column(
               children: [
@@ -190,12 +194,12 @@ class HomeScreen extends StatelessWidget {
 
                       _buildSectionTitle('MEDICAL ID & EMERGENCY'),
                       const SizedBox(height: 10),
-                      _buildAppleEmergencyCard(
+                      _buildProfessionalEmergencyCard(
                         name: name,
-                        bloodGroup: (profile['bloodGroup'] ?? 'Not added').toString(),
-                        emergencyContact: (profile['emergencyContact'] ?? '').toString(),
-                        city: (profile['city'] ?? '').toString(),
-                        allergies: (profile['allergies'] ?? '').toString(),
+                        bloodGroup: bloodGroup,
+                        emergencyContact: emergencyContact,
+                        city: city,
+                        allergies: allergies,
                       ),
                     ],
                   ),
@@ -1066,7 +1070,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppleEmergencyCard({
+  // PROFESSIONALLY REDESIGNED EMERGENCY MEDICAL ID CARD
+  Widget _buildProfessionalEmergencyCard({
     required String name,
     required String bloodGroup,
     required String emergencyContact,
@@ -1074,58 +1079,92 @@ class HomeScreen extends StatelessWidget {
     required String allergies,
   }) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.emergencyBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.emergencyBorder),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFFEE2E2), width: 1.5),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
-            blurRadius: 12,
-            offset: Offset(0, 3),
+            blurRadius: 16,
+            offset: Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.health_and_safety_rounded,
-                color: AppColors.red,
-                size: 22,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.local_hospital_rounded,
+                  color: AppColors.red,
+                  size: 20,
+                ),
               ),
-              SizedBox(width: 8),
-              Text(
-                'MEDICAL ID',
+              const SizedBox(width: 10),
+              const Text(
+                'EMERGENCY MEDICAL ID',
                 style: TextStyle(
                   color: AppColors.red,
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  bloodGroup == 'Not added' ? 'Blood Group?' : bloodGroup,
+                  style: const TextStyle(
+                    color: AppColors.red,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Text(
             name,
             style: const TextStyle(
               color: AppColors.dark,
               fontSize: 20,
               fontWeight: FontWeight.w900,
+              letterSpacing: -0.4,
             ),
           ),
           const SizedBox(height: 14),
+          const Divider(color: AppColors.border, height: 1),
+          const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _emergencyCell('Blood Group', bloodGroup)),
               Expanded(
                 child: _emergencyCell(
-                  'Known Allergies',
+                  'KNOWN ALLERGIES',
                   allergies.isEmpty ? 'None recorded' : allergies,
+                  Icons.warning_amber_rounded,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _emergencyCell(
+                  'EMERGENCY CONTACT',
+                  emergencyContact.isEmpty ? 'None recorded' : emergencyContact,
+                  Icons.phone_in_talk_rounded,
                 ),
               ),
             ],
@@ -1135,14 +1174,17 @@ class HomeScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _emergencyCell(
-                  'Emergency Contact',
-                  emergencyContact.isEmpty ? 'None recorded' : emergencyContact,
+                  'CITY LOCATION',
+                  city.isEmpty ? 'None recorded' : city,
+                  Icons.location_city_rounded,
                 ),
               ),
+              const SizedBox(width: 12),
               Expanded(
                 child: _emergencyCell(
-                  'City Location',
-                  city.isEmpty ? 'None recorded' : city,
+                  'MEDICAL VAULT',
+                  'Active & Secured',
+                  Icons.verified_user_rounded,
                 ),
               ),
             ],
@@ -1152,26 +1194,49 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _emergencyCell(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.dark,
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
+  Widget _emergencyCell(String label, String value, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FAFB),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: AppColors.muted),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 6),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.dark,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

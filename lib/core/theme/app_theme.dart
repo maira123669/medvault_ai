@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
 class AppTheme {
@@ -9,8 +10,16 @@ class AppTheme {
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.teal,
       primary: AppColors.teal,
+      secondary: AppColors.darkTeal,
       surface: Colors.white,
       error: AppColors.red,
+    ),
+
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
     ),
 
     appBarTheme: const AppBarTheme(
@@ -21,8 +30,9 @@ class AppTheme {
       centerTitle: false,
       titleTextStyle: TextStyle(
         color: AppColors.dark,
-        fontSize: 21,
-        fontWeight: FontWeight.w800,
+        fontSize: 22,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.4,
       ),
     ),
 
@@ -31,8 +41,8 @@ class AppTheme {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.border, width: 0.9),
       ),
     ),
 
@@ -40,31 +50,49 @@ class AppTheme {
       backgroundColor: Colors.white,
       indicatorColor: AppColors.pale,
       elevation: 0,
-      height: 68,
+      height: 70,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return const TextStyle(
+            color: AppColors.teal,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          );
+        }
+        return const TextStyle(
+          color: Color(0xFF98A5B5),
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        );
+      }),
     ),
 
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
+        horizontal: 18,
+        vertical: 17,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(
           color: AppColors.teal,
-          width: 1.7,
+          width: 1.8,
         ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: AppColors.red),
       ),
     ),
 
@@ -72,13 +100,14 @@ class AppTheme {
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.teal,
         foregroundColor: Colors.white,
-        minimumSize: const Size(0, 50),
+        minimumSize: const Size(0, 52),
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         textStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          fontSize: 16,
         ),
       ),
     ),
@@ -86,10 +115,14 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.teal,
-        minimumSize: const Size(0, 48),
-        side: const BorderSide(color: AppColors.teal),
+        minimumSize: const Size(0, 50),
+        side: const BorderSide(color: AppColors.teal, width: 1.2),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        textStyle: const TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 15,
         ),
       ),
     ),
@@ -102,7 +135,7 @@ class AppTheme {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
     ),
   );

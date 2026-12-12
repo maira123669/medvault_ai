@@ -1,0 +1,6 @@
+org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=2G -XX:+HeapDumpOnOutOfMemoryError
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+# Enable builtInKotlin for clean Flutter builds
+android.builtInKotlin=true
+android.newDsl=false

@@ -5,7 +5,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/appointment_service.dart';
+import '../../core/services/preferences_service.dart';
 import '../../core/services/report_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
 import '../appointments/add_appointment_screen.dart';
@@ -105,8 +107,10 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildCareAssistHero(BuildContext context) {
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -122,43 +126,47 @@ class HomeScreen extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                height: 48,
-                width: 48,
+                height: 46,
+                width: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.pale,
+                  color: AppColors.teal.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
-                  Icons.health_and_safety_rounded,
+                  Icons.psychology_rounded,
                   color: AppColors.teal,
-                  size: 27,
+                  size: 26,
                 ),
               ),
-              const SizedBox(width: 13),
-              const Expanded(
+              const SizedBox(width: 14),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'AI Care Assist',
+                      AppStrings.get(lang, 'ai_assistant'),
                       style: TextStyle(
-                        color: AppColors.dark,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Photo checks and symptom notes',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'AI Clinical Decision Support & Care Insights',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
               ),
               const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: AppColors.teal,
-                size: 17,
+                Icons.chevron_right_rounded,
+                color: AppColors.muted,
+                size: 22,
               ),
             ],
           ),
@@ -170,20 +178,23 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
 
     if (user == null) {
-      return const Scaffold(
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Center(
           child: Text(
             'Please sign in to continue.',
-            style: TextStyle(fontSize: 16, color: AppColors.dark),
+            style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F4F7),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
@@ -205,19 +216,14 @@ class HomeScreen extends StatelessWidget {
                         'User')
                     .toString();
 
-            final bloodGroup =
-                (profile['bloodGroup'] ?? root['bloodGroup'] ?? 'Not added')
-                    .toString();
-            final emergencyContact =
-                (profile['emergencyContact'] ?? root['emergencyContact'] ?? '')
-                    .toString();
+            final bloodGroup = (profile['bloodGroup'] ?? root['bloodGroup'] ?? 'Not added').toString();
+            final emergencyContact = (profile['emergencyContact'] ?? root['emergencyContact'] ?? '').toString();
             final city = (profile['city'] ?? root['city'] ?? '').toString();
-            final allergies = (profile['allergies'] ?? root['allergies'] ?? '')
-                .toString();
+            final allergies = (profile['allergies'] ?? root['allergies'] ?? '').toString();
 
             return Column(
               children: [
-                _buildAppleHeader(context, name),
+                _buildAppleHeader(context, name, lang),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
@@ -226,31 +232,32 @@ class HomeScreen extends StatelessWidget {
                       _buildAppleProfileCard(context, name),
                       const SizedBox(height: 20),
 
-                      _buildSectionTitle('HEALTH SUMMARY'),
+                      _buildSectionTitle(AppStrings.get(lang, 'health_summary')),
                       const SizedBox(height: 10),
-                      _buildAppleStatsGrid(),
+                      _buildAppleStatsGrid(context),
+                      const SizedBox(height: 24),
+
+                      _buildAppleUploadHero(context, lang),
                       const SizedBox(height: 14),
+
+                      _buildAppleVaultTile(context, lang),
+                      const SizedBox(height: 24),
+
+                      _buildSectionTitle(AppStrings.get(lang, 'health_services')),
+                      const SizedBox(height: 10),
+                      _buildAppleServicesHero(context, lang),
+                      const SizedBox(height: 16),
+
                       _buildCareAssistHero(context),
                       const SizedBox(height: 24),
 
-                      _buildAppleUploadHero(context),
-                      const SizedBox(height: 14),
-
-                      _buildAppleVaultTile(context),
-                      const SizedBox(height: 24),
-
-                      _buildSectionTitle('HEALTH SERVICES & CARE'),
+                      _buildSectionTitle(AppStrings.get(lang, 'tools')),
                       const SizedBox(height: 10),
-                      _buildAppleServicesHero(context),
-                      const SizedBox(height: 24),
-
-                      _buildSectionTitle('FAVORITE HEALTH TOOLS'),
-                      const SizedBox(height: 10),
-                      _buildAppleQuickActions(context),
+                      _buildAppleQuickActions(context, lang),
                       const SizedBox(height: 24),
 
                       _buildSectionHeaderWithLink(
-                        'UPCOMING CONSULTATION',
+                        AppStrings.get(lang, 'upcoming'),
                         'View All',
                         () => _open(context, const AppointmentsScreen()),
                       ),
@@ -259,7 +266,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 24),
 
                       _sectionHeaderWithLink(
-                        'RECENT RECORDS',
+                        AppStrings.get(lang, 'recent_records'),
                         'See All',
                         () => _open(context, const ReportsScreen()),
                       ),
@@ -267,7 +274,7 @@ class HomeScreen extends StatelessWidget {
                       _buildAppleRecentReports(context),
                       const SizedBox(height: 24),
 
-                      _buildSectionTitle('MEDICAL ID & EMERGENCY'),
+                      _buildSectionTitle(AppStrings.get(lang, 'medical_id')),
                       const SizedBox(height: 10),
                       _buildProfessionalEmergencyCard(
                         name: name,
@@ -288,7 +295,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   // APPLE HEALTH LARGE HEADER
-  Widget _buildAppleHeader(BuildContext context, String name) {
+  Widget _buildAppleHeader(BuildContext context, String name, String lang) {
     final now = DateTime.now();
     const months = [
       'JANUARY',
@@ -309,7 +316,7 @@ class HomeScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-      color: const Color(0xFFF2F4F7),
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -327,10 +334,10 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Summary',
+                Text(
+                  AppStrings.get(lang, 'summary'),
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.8,
@@ -346,7 +353,7 @@ class HomeScreen extends StatelessWidget {
               width: 42,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: Theme.of(context).cardColor,
                 border: Border.all(color: AppColors.border),
                 boxShadow: const [
                   BoxShadow(
@@ -357,9 +364,9 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               alignment: Alignment.center,
-              child: const Icon(
+              child: Icon(
                 Icons.settings_outlined,
-                color: AppColors.dark,
+                color: Theme.of(context).colorScheme.onSurface,
                 size: 20,
               ),
             ),
@@ -405,7 +412,7 @@ class HomeScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
           boxShadow: const [
             BoxShadow(
@@ -443,8 +450,8 @@ class HomeScreen extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.dark,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -474,7 +481,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   // APPLE HEALTH METRIC STATS
-  Widget _buildAppleStatsGrid() {
+  Widget _buildAppleStatsGrid(BuildContext context) {
     return StreamBuilder(
       stream: _reportService.getReports(),
       builder: (context, reportSnapshot) {
@@ -482,9 +489,7 @@ class HomeScreen extends StatelessWidget {
         final total = reports.length;
         final parsed = reports.where((doc) => _isParsed(doc.data())).length;
         final normal = reports.where((doc) => _isNormal(doc.data())).length;
-        final attention = reports
-            .where((doc) => _needsAttention(doc.data()))
-            .length;
+        final attention = reports.where((doc) => _needsAttention(doc.data())).length;
 
         return GridView.count(
           crossAxisCount: 2,
@@ -495,28 +500,32 @@ class HomeScreen extends StatelessWidget {
           childAspectRatio: 1.4,
           children: [
             _appleMetricTile(
-              title: 'Total Records',
+              context,
+              title: AppStrings.get(PreferencesService.instance.language, 'total_records'),
               value: '$total',
               unit: 'documents',
               icon: Icons.folder_copy_rounded,
               iconColor: AppColors.teal,
             ),
             _appleMetricTile(
-              title: 'OCR Processed',
+              context,
+              title: AppStrings.get(PreferencesService.instance.language, 'ocr_processed'),
               value: '$parsed',
               unit: 'analyzed',
               icon: Icons.document_scanner_rounded,
               iconColor: AppColors.darkTeal,
             ),
             _appleMetricTile(
-              title: 'Normal Results',
+              context,
+              title: AppStrings.get(PreferencesService.instance.language, 'normal_results'),
               value: '$normal',
               unit: 'verified',
               icon: Icons.check_circle_rounded,
               iconColor: const Color(0xFF10B981),
             ),
             _appleMetricTile(
-              title: 'Attention Needed',
+              context,
+              title: AppStrings.get(PreferencesService.instance.language, 'attention_needed'),
               value: '$attention',
               unit: 'flagged',
               icon: Icons.error_rounded,
@@ -528,7 +537,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _appleMetricTile({
+  Widget _appleMetricTile(
+    BuildContext context, {
     required String title,
     required String value,
     required String unit,
@@ -538,7 +548,7 @@ class HomeScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -576,8 +586,8 @@ class HomeScreen extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: const TextStyle(
-                  color: AppColors.dark,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.5,
@@ -602,7 +612,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppleUploadHero(BuildContext context) {
+  Widget _buildAppleUploadHero(BuildContext context, String lang) {
     return Material(
       color: AppColors.teal,
       borderRadius: BorderRadius.circular(22),
@@ -637,23 +647,23 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Upload Medical Report',
-                      style: TextStyle(
+                      AppStrings.get(lang, 'upload_report'),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.3,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Scan document or select PDF/Image',
-                      style: TextStyle(
+                      AppStrings.get(lang, 'upload_subtitle'),
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -674,10 +684,10 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppleVaultTile(BuildContext context) {
+  Widget _buildAppleVaultTile(BuildContext context, String lang) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -689,7 +699,10 @@ class HomeScreen extends StatelessWidget {
       ),
       child: ListTile(
         onTap: () => _open(context, const ReportsScreen()),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 6,
+        ),
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
@@ -702,17 +715,20 @@ class HomeScreen extends StatelessWidget {
             size: 24,
           ),
         ),
-        title: const Text(
-          'My Vault Library',
+        title: Text(
+          AppStrings.get(lang, 'vault_library'),
           style: TextStyle(
-            color: AppColors.dark,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 16,
             fontWeight: FontWeight.w800,
           ),
         ),
-        subtitle: const Text(
-          'Browse all saved medical documents',
-          style: TextStyle(color: AppColors.muted, fontSize: 13),
+        subtitle: Text(
+          AppStrings.get(lang, 'vault_subtitle'),
+          style: const TextStyle(
+            color: AppColors.muted,
+            fontSize: 13,
+          ),
         ),
         trailing: const Icon(
           Icons.chevron_right_rounded,
@@ -723,10 +739,10 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppleServicesHero(BuildContext context) {
+  Widget _buildAppleServicesHero(BuildContext context, String lang) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -751,17 +767,17 @@ class HomeScreen extends StatelessWidget {
             size: 26,
           ),
         ),
-        title: const Text(
-          'Healthcare Services & Reminders',
+        title: Text(
+          AppStrings.get(lang, 'health_services'),
           style: TextStyle(
-            color: AppColors.dark,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 16,
             fontWeight: FontWeight.w800,
           ),
         ),
-        subtitle: const Text(
-          'Nearby Hospitals Ã¢â‚¬Â¢ Home Nursing Ã¢â‚¬Â¢ Reminders',
-          style: TextStyle(
+        subtitle: Text(
+          AppStrings.get(lang, 'health_services_sub'),
+          style: const TextStyle(
             color: AppColors.muted,
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -776,59 +792,49 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppleQuickActions(BuildContext context) {
-    final actions = <Widget Function()>[
-      () => SizedBox(
-        width: 164,
-        child: _appleActionCard(
+  Widget _buildAppleQuickActions(BuildContext context, String lang) {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.35,
+      children: [
+        _appleActionCard(
+          context,
           icon: Icons.local_hospital_rounded,
-          title: 'Nearby Hospitals',
+          title: AppStrings.get(lang, 'nearby_hospitals'),
           subtitle: 'OpenStreetMap finder',
           onTap: () => _open(context, const HealthServicesScreen()),
         ),
-      ),
-      () => SizedBox(
-        width: 164,
-        child: _appleActionCard(
+        _appleActionCard(
+          context,
           icon: Icons.auto_awesome_rounded,
-          title: 'Ask Gemini AI',
+          title: AppStrings.get(lang, 'ai_assistant'),
           subtitle: 'Analyze lab results',
           onTap: () => _open(context, const AIAssistantScreen()),
         ),
-      ),
-      () => SizedBox(
-        width: 164,
-        child: _appleActionCard(
+        _appleActionCard(
+          context,
           icon: Icons.medication_rounded,
-          title: 'Medicine Reminders',
+          title: AppStrings.get(lang, 'medicine_reminders'),
           subtitle: 'Daily notifications',
           onTap: () => _open(context, const HealthServicesScreen()),
         ),
-      ),
-      () => SizedBox(
-        width: 164,
-        child: _appleActionCard(
+        _appleActionCard(
+          context,
           icon: Icons.calendar_month_rounded,
-          title: 'Appointments',
+          title: AppStrings.get(lang, 'appointments'),
           subtitle: 'Doctor consultations',
           onTap: () => _open(context, const AppointmentsScreen()),
         ),
-      ),
-    ];
-
-    return SizedBox(
-      height: 132,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: actions.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) => actions[index](),
-      ),
+      ],
     );
   }
 
-  Widget _appleActionCard({
+  Widget _appleActionCard(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -836,7 +842,7 @@ class HomeScreen extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -874,8 +880,8 @@ class HomeScreen extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.dark,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
@@ -959,35 +965,33 @@ class HomeScreen extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _appleEmptyTile(
+            context,
             Icons.cloud_off_rounded,
             'Appointments could not be loaded.',
           );
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return _appleLoadingTile();
+          return _appleLoadingTile(context);
         }
 
         final docs = snapshot.data?.docs ?? [];
 
-        final upcoming =
-            docs.where((doc) {
-              final data = doc.data();
-              final status = (data['status'] ?? 'Upcoming')
-                  .toString()
-                  .toLowerCase();
-              final date = _date(data['dateTime']);
+        final upcoming = docs.where((doc) {
+          final data = doc.data();
+          final status = (data['status'] ?? 'Upcoming').toString().toLowerCase();
+          final date = _date(data['dateTime']);
 
-              return status == 'upcoming' &&
-                  date != null &&
-                  date.isAfter(DateTime.now());
-            }).toList()..sort((a, b) {
-              return _date(a.data()['dateTime'])!
-                  .compareTo(_date(b.data()['dateTime'])!);
-            });
+          return status == 'upcoming' && date != null && date.isAfter(DateTime.now());
+        }).toList()
+          ..sort((a, b) {
+            return _date(a.data()['dateTime'])!
+                .compareTo(_date(b.data()['dateTime'])!);
+          });
 
         if (upcoming.isEmpty) {
           return _appleEmptyTile(
+            context,
             Icons.calendar_month_rounded,
             'No upcoming doctor visits.',
             action: 'Book Visit',
@@ -1000,7 +1004,7 @@ class HomeScreen extends StatelessWidget {
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(20),
             boxShadow: const [
               BoxShadow(
@@ -1042,8 +1046,8 @@ class HomeScreen extends StatelessWidget {
                             (data['doctorName'] ?? 'Doctor').toString(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.dark,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
@@ -1068,7 +1072,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} Ã¢â‚¬Â¢ ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1100,19 +1104,21 @@ class HomeScreen extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _appleEmptyTile(
+            context,
             Icons.cloud_off_rounded,
             'Reports could not be loaded.',
           );
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return _appleLoadingTile();
+          return _appleLoadingTile(context);
         }
 
         final docs = snapshot.data?.docs ?? [];
 
         if (docs.isEmpty) {
           return _appleEmptyTile(
+            context,
             Icons.description_outlined,
             'No reports saved yet. Upload your first medical report.',
             action: 'Upload',
@@ -1124,7 +1130,7 @@ class HomeScreen extends StatelessWidget {
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(20),
             boxShadow: const [
               BoxShadow(
@@ -1140,26 +1146,18 @@ class HomeScreen extends StatelessWidget {
               final doc = entry.value;
               final data = doc.data();
 
-              final fileName = (data['fileName'] ?? 'Medical report')
-                  .toString();
+              final fileName = (data['fileName'] ?? 'Medical report').toString();
               final category = (data['category'] ?? 'General').toString();
-              final fileType = (data['fileType'] ?? '')
-                  .toString()
-                  .toLowerCase();
+              final fileType = (data['fileType'] ?? '').toString().toLowerCase();
               final date = _date(data['createdAt']);
 
-              final isPdf =
-                  fileType.contains('pdf') ||
-                  fileName.toLowerCase().endsWith('.pdf');
+              final isPdf = fileType.contains('pdf') || fileName.toLowerCase().endsWith('.pdf');
 
               return Column(
                 children: [
                   ListTile(
                     onTap: () => _open(context, const ReportsScreen()),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     leading: Container(
                       height: 44,
                       width: 44,
@@ -1168,9 +1166,7 @@ class HomeScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        isPdf
-                            ? Icons.picture_as_pdf_rounded
-                            : Icons.image_rounded,
+                        isPdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded,
                         color: isPdf ? const Color(0xFFD9534F) : AppColors.teal,
                         size: 24,
                       ),
@@ -1179,18 +1175,15 @@ class HomeScreen extends StatelessWidget {
                       fileName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.dark,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     subtitle: Text(
-                      '$category Ã¢â‚¬Â¢ ${_formatDate(date)}',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                      ),
+                      '$category • ${_formatDate(date)}',
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right_rounded,
@@ -1199,11 +1192,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   if (idx < recent.length - 1)
-                    const Divider(
-                      height: 1,
-                      indent: 70,
-                      color: AppColors.border,
-                    ),
+                    const Divider(height: 1, indent: 70, color: AppColors.border),
                 ],
               );
             }).toList(),
@@ -1264,10 +1253,7 @@ class HomeScreen extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFEF2F2),
                   borderRadius: BorderRadius.circular(8),
@@ -1387,6 +1373,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _appleEmptyTile(
+    BuildContext context,
     IconData icon,
     String message, {
     String? action,
@@ -1396,7 +1383,7 @@ class HomeScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -1440,15 +1427,18 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _appleLoadingTile() {
+  Widget _appleLoadingTile(BuildContext context) {
     return Container(
       height: 72,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Center(
-        child: CircularProgressIndicator(color: AppColors.teal, strokeWidth: 2),
+        child: CircularProgressIndicator(
+          color: AppColors.teal,
+          strokeWidth: 2,
+        ),
       ),
     );
   }

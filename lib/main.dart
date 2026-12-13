@@ -34,16 +34,19 @@ class MedVaultApp extends StatelessWidget {
       animation: PreferencesService.instance,
       builder: (context, _) {
         final prefs = PreferencesService.instance;
-        return Directionality(
-          textDirection: prefs.textDirection,
-          child: MaterialApp(
-            title: 'MedVault AI',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: prefs.flutterThemeMode,
-            home: const SplashScreen(),
-          ),
+        return MaterialApp(
+          title: 'MedVault AI',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: prefs.flutterThemeMode,
+          builder: (context, child) {
+            return Directionality(
+              textDirection: prefs.textDirection,
+              child: child!,
+            );
+          },
+          home: const SplashScreen(),
         );
       },
     );

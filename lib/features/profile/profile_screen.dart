@@ -3,7 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/preferences_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -53,18 +55,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_isSaving || _isLoggingOut) return;
 
     final controller = TextEditingController(text: currentValue);
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
 
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
         title: Text(
           'Edit $label',
-          style: const TextStyle(
-            color: AppColors.dark,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -79,14 +83,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'emergencyContact',
           ].contains(key) ? 3 : 1,
           textCapitalization: TextCapitalization.sentences,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: AppColors.dark,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: 'Enter $label',
             filled: true,
-            fillColor: AppColors.background,
+            fillColor: Theme.of(context).scaffoldBackgroundColor,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
@@ -111,9 +115,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: AppColors.muted),
+            child: Text(
+              AppStrings.get(lang, 'cancel'),
+              style: const TextStyle(color: AppColors.muted),
             ),
           ),
           FilledButton(
@@ -127,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () {
               Navigator.pop(dialogContext, controller.text.trim());
             },
-            child: const Text('Save Changes'),
+            child: Text(AppStrings.get(lang, 'save')),
           ),
         ],
       ),
@@ -166,7 +170,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       profile[key] = value;
 
-      // Save to BOTH root (for Home screen Emergency card) and nested 'profile' map
       await ref.set(
         {
           key: value,
@@ -197,18 +200,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _logout() async {
     if (_isLoggingOut || _isSaving) return;
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        title: const Text(
-          'Log out?',
+        title: Text(
+          AppStrings.get(lang, 'logout'),
           style: TextStyle(
-            color: AppColors.dark,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -223,7 +228,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Stay logged in'),
+            child: Text(AppStrings.get(lang, 'cancel'), style: const TextStyle(color: AppColors.muted)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -231,7 +236,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Log out'),
+            child: Text(AppStrings.get(lang, 'logout')),
           ),
         ],
       ),
@@ -279,115 +284,121 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final user = _user;
     final profileRef = _profileRef;
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
 
     if (user == null || profileRef == null) {
-      return const Scaffold(
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Center(
           child: Text(
             'Please sign in to view your profile.',
             style: TextStyle(
               fontSize: 16,
-              color: AppColors.dark,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: profileRef.snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return _buildErrorState();
-            }
+    return Directionality(
+      textDirection: prefs.textDirection,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: SafeArea(
+          child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: profileRef.snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return _buildErrorState(lang);
+              }
 
-            if (snapshot.connectionState == ConnectionState.waiting &&
-                !snapshot.hasData) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.teal,
-                ),
-              );
-            }
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  !snapshot.hasData) {
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.teal,
+                  ),
+                );
+              }
 
-            final root = snapshot.data?.data() ?? {};
-            final nested = root['profile'];
+              final root = snapshot.data?.data() ?? {};
+              final nested = root['profile'];
 
-            final profile = nested is Map
-                ? Map<String, dynamic>.from(nested)
-                : root;
+              final profile = nested is Map
+                  ? Map<String, dynamic>.from(nested)
+                  : root;
 
-            final name = _value(profile, 'name').isNotEmpty
-                ? _value(profile, 'name')
-                : (root['name'] ?? user.displayName ?? 'MedVault User');
+              final name = _value(profile, 'name').isNotEmpty
+                  ? _value(profile, 'name')
+                  : (root['name'] ?? user.displayName ?? 'MedVault User');
 
-            final email = user.email ?? 'Email unavailable';
-            final progress = _completion(profile, user.displayName ?? '');
+              final email = user.email ?? 'Email unavailable';
+              final progress = _completion(profile, user.displayName ?? '');
 
-            return Column(
-              children: [
-                _buildHeader(),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-                    physics: const BouncingScrollPhysics(),
-                    children: [
-                      _buildIdentity(name, email),
-                      const SizedBox(height: 20),
+              return Column(
+                children: [
+                  _buildHeader(lang),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                      physics: const BouncingScrollPhysics(),
+                      children: [
+                        _buildIdentity(name, email),
+                        const SizedBox(height: 20),
 
-                      _buildCompletion(progress),
-                      const SizedBox(height: 26),
+                        _buildCompletion(progress, lang),
+                        const SizedBox(height: 26),
 
-                      _sectionHeading('Personal Information'),
-                      const SizedBox(height: 12),
-                      _buildPersonalCard(profile, root),
-                      const SizedBox(height: 26),
+                        _sectionHeading(AppStrings.get(lang, 'personal_info')),
+                        const SizedBox(height: 12),
+                        _buildPersonalCard(profile, root, lang),
+                        const SizedBox(height: 26),
 
-                      _sectionHeading('Medical Passport & Health Data'),
-                      const SizedBox(height: 12),
-                      _buildMedicalCard(profile, root),
-                      const SizedBox(height: 26),
+                        _sectionHeading(AppStrings.get(lang, 'medical_passport')),
+                        const SizedBox(height: 12),
+                        _buildMedicalCard(profile, root, lang),
+                        const SizedBox(height: 26),
 
-                      _sectionHeading('Emergency Contacts'),
-                      const SizedBox(height: 12),
-                      _buildEmergencyCard(profile, root),
-                      const SizedBox(height: 26),
+                        _sectionHeading(AppStrings.get(lang, 'emergency_contacts')),
+                        const SizedBox(height: 12),
+                        _buildEmergencyCard(profile, root, lang),
+                        const SizedBox(height: 26),
 
-                      _sectionHeading('Account & Security'),
-                      const SizedBox(height: 12),
-                      _buildAccountCard(email),
-                      const SizedBox(height: 30),
+                        _sectionHeading(AppStrings.get(lang, 'account_security')),
+                        const SizedBox(height: 12),
+                        _buildAccountCard(email, lang),
+                        const SizedBox(height: 30),
 
-                      _buildLogoutButton(),
-                      const SizedBox(height: 22),
+                        _buildLogoutButton(lang),
+                        const SizedBox(height: 22),
 
-                      const Center(
-                        child: Text(
-                          'MedVault AI • Encrypted Personal Health Vault System',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.2,
+                        const Center(
+                          child: Text(
+                            'MedVault AI • Encrypted Personal Health Vault System',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(String lang) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(25),
@@ -423,7 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
               ),
-              child: const Text('Retry Connection'),
+              child: Text(AppStrings.get(lang, 'retry')),
             ),
           ],
         ),
@@ -431,23 +442,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(String lang) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: const Border(
           bottom: BorderSide(color: AppColors.border),
         ),
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
-              'Health Passport & Profile',
+              AppStrings.get(lang, 'health_passport'),
               style: TextStyle(
-                color: AppColors.dark,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
@@ -583,11 +594,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildCompletion(int progress) {
+  Widget _buildCompletion(int progress, String lang) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: [
@@ -603,11 +614,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Profile Completion Gauge',
+                  AppStrings.get(lang, 'completion_gauge'),
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -660,8 +671,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _sectionHeading(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.dark,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 17,
         fontWeight: FontWeight.w900,
         letterSpacing: -0.3,
@@ -669,7 +680,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildPersonalCard(Map<String, dynamic> profile, Map<String, dynamic> root) {
+  Widget _buildPersonalCard(Map<String, dynamic> profile, Map<String, dynamic> root, String lang) {
     final name = _value(profile, 'name').isNotEmpty
         ? _value(profile, 'name')
         : (_value(root, 'name').isNotEmpty ? _value(root, 'name') : (_user?.displayName ?? ''));
@@ -680,27 +691,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return _buildInfoCard([
       _infoRow(
         Icons.person_outline_rounded,
-        'Full Name',
+        AppStrings.get(lang, 'full_name'),
         name,
-            () => _editField('name', 'Full name', name),
+            () => _editField('name', AppStrings.get(lang, 'full_name'), name),
       ),
       _infoRow(
         Icons.phone_outlined,
-        'Phone Number',
+        AppStrings.get(lang, 'phone_number'),
         phone,
-            () => _editField('phone', 'Phone number', phone),
+            () => _editField('phone', AppStrings.get(lang, 'phone_number'), phone),
       ),
       _infoRow(
         Icons.location_city_outlined,
-        'Current City',
+        AppStrings.get(lang, 'current_city'),
         city,
-            () => _editField('city', 'City', city),
+            () => _editField('city', AppStrings.get(lang, 'current_city'), city),
         isLast: true,
       ),
     ]);
   }
 
-  Widget _buildMedicalCard(Map<String, dynamic> profile, Map<String, dynamic> root) {
+  Widget _buildMedicalCard(Map<String, dynamic> profile, Map<String, dynamic> root, String lang) {
     final bloodGroup = _value(profile, 'bloodGroup').isNotEmpty ? _value(profile, 'bloodGroup') : _value(root, 'bloodGroup');
     final allergies = _value(profile, 'allergies').isNotEmpty ? _value(profile, 'allergies') : _value(root, 'allergies');
     final conditions = _value(profile, 'conditions').isNotEmpty ? _value(profile, 'conditions') : _value(root, 'conditions');
@@ -709,35 +720,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return _buildInfoCard([
       _infoRow(
         Icons.bloodtype_outlined,
-        'Blood Group',
+        AppStrings.get(lang, 'blood_group'),
         bloodGroup,
-            () => _editField('bloodGroup', 'Blood group', bloodGroup),
+            () => _editField('bloodGroup', AppStrings.get(lang, 'blood_group'), bloodGroup),
         iconColor: const Color(0xFFD9534F),
       ),
       _infoRow(
         Icons.warning_amber_rounded,
-        'Known Allergies',
+        AppStrings.get(lang, 'known_allergies'),
         allergies,
-            () => _editField('allergies', 'Allergies', allergies),
+            () => _editField('allergies', AppStrings.get(lang, 'known_allergies'), allergies),
         iconColor: const Color(0xFFB97932),
       ),
       _infoRow(
         Icons.medical_information_outlined,
-        'Chronic Conditions',
+        AppStrings.get(lang, 'chronic_conditions'),
         conditions,
-            () => _editField('conditions', 'Medical conditions', conditions),
+            () => _editField('conditions', AppStrings.get(lang, 'chronic_conditions'), conditions),
       ),
       _infoRow(
         Icons.medication_outlined,
-        'Current Medications',
+        AppStrings.get(lang, 'current_medications'),
         medications,
-            () => _editField('medications', 'Current medications', medications),
+            () => _editField('medications', AppStrings.get(lang, 'current_medications'), medications),
         isLast: true,
       ),
     ]);
   }
 
-  Widget _buildEmergencyCard(Map<String, dynamic> profile, Map<String, dynamic> root) {
+  Widget _buildEmergencyCard(Map<String, dynamic> profile, Map<String, dynamic> root, String lang) {
     final emergencyContact = _value(profile, 'emergencyContact').isNotEmpty ? _value(profile, 'emergencyContact') : _value(root, 'emergencyContact');
 
     return Container(
@@ -749,11 +760,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: _infoRow(
         Icons.contact_emergency_outlined,
-        'Emergency Contact Name & Phone',
+        AppStrings.get(lang, 'emergency_contact'),
         emergencyContact,
             () => _editField(
           'emergencyContact',
-          'Emergency contact',
+          AppStrings.get(lang, 'emergency_contact'),
           emergencyContact,
         ),
         iconColor: AppColors.red,
@@ -766,7 +777,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: [
@@ -828,7 +839,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       hasValue ? value : 'Tap edit to add',
                       style: TextStyle(
-                        color: hasValue ? AppColors.dark : AppColors.muted,
+                        color: hasValue ? Theme.of(context).colorScheme.onSurface : AppColors.muted,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -864,11 +875,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildAccountCard(String email) {
+  Widget _buildAccountCard(String email, String lang) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: [
@@ -899,9 +910,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Account Email',
-                  style: TextStyle(
+                Text(
+                  AppStrings.get(lang, 'account_email'),
+                  style: const TextStyle(
                     color: AppColors.muted,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -910,8 +921,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 4),
                 Text(
                   email,
-                  style: const TextStyle(
-                    color: AppColors.dark,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -924,7 +935,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(String lang) {
     return SizedBox(
       height: 54,
       child: OutlinedButton.icon(
@@ -943,7 +954,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           size: 20,
         ),
         label: Text(
-          _isLoggingOut ? 'Logging out...' : 'Log Out of Account',
+          _isLoggingOut ? 'Logging out...' : AppStrings.get(lang, 'logout'),
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.red,

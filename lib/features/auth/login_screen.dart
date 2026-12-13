@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/preferences_service.dart';
 import '../../core/widgets/app_logo.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
@@ -80,7 +82,6 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      // MedVaultAuthGate listens to Firebase authentication changes.
     } catch (e) {
       _showMessage(_friendlyError(e), error: true);
     } finally {
@@ -94,7 +95,6 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _googleLoading = true);
     try {
       await _authService.signInWithGoogle();
-      // Firebase AuthGate handles navigation automatically.
     } catch (e) {
       _showMessage(_friendlyError(e), error: true);
     } finally {
@@ -117,15 +117,15 @@ class _LoginScreenState extends State<LoginScreen> {
       prefixIcon: Icon(icon, color: const Color(0xFF7D9691), size: 22),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFF7FAF9),
+      fillColor: Theme.of(context).cardColor,
       contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 19),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(17),
-        borderSide: const BorderSide(color: Color(0xFFE3EBE8)),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(17),
-        borderSide: const BorderSide(color: Color(0xFFE3EBE8)),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(17),
@@ -157,8 +157,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F7),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -169,7 +172,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   constraints: const BoxConstraints(maxWidth: 520),
                   child: Column(
                     children: [
-                      // Reference-inspired teal brand panel.
                       Container(
                         width: double.infinity,
                         margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -232,7 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         margin: const EdgeInsets.fromLTRB(20, 22, 20, 24),
                         padding: const EdgeInsets.fromLTRB(24, 27, 24, 24),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(30),
                           boxShadow: const [
                             BoxShadow(
@@ -257,10 +259,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              const Text(
-                                'Welcome back',
+                              Text(
+                                AppStrings.get(lang, 'welcome_back'),
                                 style: TextStyle(
-                                  color: AppColors.dark,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                   fontSize: 29,
                                   height: 1.12,
                                   fontWeight: FontWeight.w800,
@@ -268,32 +270,33 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               const SizedBox(height: 9),
-                              const Text(
-                                'Sign in to access your health records.',
-                                style: TextStyle(
+                              Text(
+                                AppStrings.get(lang, 'login_subtitle'),
+                                style: const TextStyle(
                                   color: Color(0xFF718681),
                                   fontSize: 14,
                                   height: 1.45,
                                 ),
                               ),
                               const SizedBox(height: 27),
-                              _fieldLabel('Email address'),
+                              _fieldLabel(AppStrings.get(lang, 'email')),
                               TextFormField(
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 autofillHints: const [
                                   AutofillHints.username,
                                   AutofillHints.email,
                                 ],
                                 decoration: _inputDecoration(
-                                  hint: 'Enter your email',
+                                  hint: AppStrings.get(lang, 'email'),
                                   icon: Icons.mail_outline_rounded,
                                 ),
                                 validator: (value) {
                                   final email = value?.trim() ?? '';
                                   if (email.isEmpty)
-                                    return 'Email address is required.';
+                                    return AppStrings.get(lang, 'email_required');
                                   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                       .hasMatch(email)) {
                                     return 'Enter a valid email address.';
@@ -302,15 +305,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 },
                               ),
                               const SizedBox(height: 21),
-                              _fieldLabel('Password'),
+                              _fieldLabel(AppStrings.get(lang, 'password')),
                               TextFormField(
                                 controller: _passwordController,
                                 obscureText: _obscurePassword,
                                 textInputAction: TextInputAction.done,
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 autofillHints: const [AutofillHints.password],
                                 onFieldSubmitted: (_) => _login(),
                                 decoration: _inputDecoration(
-                                  hint: 'Enter your password',
+                                  hint: AppStrings.get(lang, 'password'),
                                   icon: Icons.lock_outline_rounded,
                                   suffix: IconButton(
                                     onPressed: () => setState(
@@ -327,7 +331,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 validator: (value) =>
                                     value == null || value.isEmpty
-                                    ? 'Password is required.'
+                                    ? AppStrings.get(lang, 'password_required')
                                     : null,
                               ),
                               Align(
@@ -346,9 +350,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       horizontal: 2,
                                     ),
                                   ),
-                                  child: const Text(
-                                    'Forgot Password?',
-                                    style: TextStyle(
+                                  child: Text(
+                                    AppStrings.get(lang, 'forgot_password'),
+                                    style: const TextStyle(
                                       color: AppColors.teal,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
@@ -383,19 +387,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Row(
+                                      : Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
                                             Text(
-                                              'Sign In',
-                                              style: TextStyle(
+                                              AppStrings.get(lang, 'login'),
+                                              style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
-                                            SizedBox(width: 12),
-                                            Icon(
+                                            const SizedBox(width: 12),
+                                            const Icon(
                                               Icons.arrow_forward_rounded,
                                               size: 20,
                                             ),
@@ -438,8 +442,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ? null
                                       : _googleSignIn,
                                   style: OutlinedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: AppColors.dark,
+                                    backgroundColor: Theme.of(context).cardColor,
+                                    foregroundColor: Theme.of(context).colorScheme.onSurface,
                                     side: const BorderSide(
                                       color: Color(0xFFE0E9E6),
                                     ),
@@ -456,19 +460,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                             color: AppColors.teal,
                                           ),
                                         )
-                                      : const Row(
+                                      : Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
-                                            Icon(
+                                            const Icon(
                                               Icons.g_mobiledata_rounded,
                                               size: 29,
                                               color: AppColors.teal,
                                             ),
-                                            SizedBox(width: 8),
+                                            const SizedBox(width: 8),
                                             Text(
-                                              'Continue with Google',
-                                              style: TextStyle(
+                                              AppStrings.get(lang, 'sign_in_google'),
+                                              style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -478,39 +482,41 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               const SizedBox(height: 21),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  const Text(
-                                    "Don't have an account?",
-                                    style: TextStyle(
-                                      color: AppColors.muted,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const SignupScreen(),
-                                      ),
-                                    ),
-                                    style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Create Account',
-                                      style: TextStyle(
-                                        color: AppColors.teal,
-                                        fontWeight: FontWeight.w800,
+                              Center(
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      AppStrings.get(lang, 'dont_have_account').split('?')[0] + '?',
+                                      style: const TextStyle(
+                                        color: AppColors.muted,
                                         fontSize: 13,
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    TextButton(
+                                      onPressed: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => const SignupScreen(),
+                                        ),
+                                      ),
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        AppStrings.get(lang, 'signup'),
+                                        style: const TextStyle(
+                                          color: AppColors.teal,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               const SizedBox(height: 4),
                               const Center(

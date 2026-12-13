@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/services/preferences_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
 import '../home/home_screen.dart';
 import '../profile/profile_screen.dart';
@@ -80,73 +82,79 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
 
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
-        switchInCurve: Curves.easeOut,
-        switchOutCurve: Curves.easeIn,
-        child: KeyedSubtree(
-          key: ValueKey<int>(_bodyIndex),
-          child: _screens[_bodyIndex],
+    return Directionality(
+      textDirection: prefs.textDirection,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          child: KeyedSubtree(
+            key: ValueKey<int>(_bodyIndex),
+            child: _screens[_bodyIndex],
+          ),
         ),
-      ),
 
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.05),
-                blurRadius: 16,
-                offset: const Offset(0, -4),
-              ),
-            ],
-            border: const Border(
-              top: BorderSide(
-                color: AppColors.border,
-                width: 0.8,
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.dark.withValues(alpha: 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+              border: const Border(
+                top: BorderSide(
+                  color: AppColors.border,
+                  width: 0.8,
+                ),
               ),
             ),
-          ),
-          child: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _onItemTapped,
-            backgroundColor: Colors.white,
-            indicatorColor: AppColors.pale,
-            elevation: 0,
-            height: 68,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.folder_outlined),
-                selectedIcon: Icon(Icons.folder_rounded),
-                label: 'Records',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.add_circle_outline_rounded, size: 29),
-                selectedIcon: Icon(Icons.add_circle_rounded, size: 29),
-                label: 'Upload',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.auto_awesome_outlined),
-                selectedIcon: Icon(Icons.auto_awesome_rounded),
-                label: 'AI Assistant',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Profile',
-              ),
-            ],
+            child: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _onItemTapped,
+              backgroundColor: Theme.of(context).cardColor,
+              indicatorColor: AppColors.pale,
+              elevation: 0,
+              height: 68,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: AppStrings.get(lang, 'home'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.folder_outlined),
+                  selectedIcon: const Icon(Icons.folder_rounded),
+                  label: AppStrings.get(lang, 'records'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 29),
+                  selectedIcon: const Icon(Icons.add_circle_rounded, size: 29),
+                  label: AppStrings.get(lang, 'upload'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  selectedIcon: const Icon(Icons.auto_awesome_rounded),
+                  label: AppStrings.get(lang, 'ai_assistant'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.person_outline_rounded),
+                  selectedIcon: const Icon(Icons.person_rounded),
+                  label: AppStrings.get(lang, 'profile'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

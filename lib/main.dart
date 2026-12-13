@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_colors.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/preferences_service.dart';
 import 'firebase_options.dart';
 
 import 'features/splash/splash_screen.dart';
@@ -20,6 +20,7 @@ Future<void> main() async {
   );
 
   await NotificationService.initialize();
+  await PreferencesService.instance.init();
 
   runApp(const MedVaultApp());
 }
@@ -29,11 +30,22 @@ class MedVaultApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MedVault AI',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+    return AnimatedBuilder(
+      animation: PreferencesService.instance,
+      builder: (context, _) {
+        final prefs = PreferencesService.instance;
+        return Directionality(
+          textDirection: prefs.textDirection,
+          child: MaterialApp(
+            title: 'MedVault AI',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: prefs.flutterThemeMode,
+            home: const SplashScreen(),
+          ),
+        );
+      },
     );
   }
 }

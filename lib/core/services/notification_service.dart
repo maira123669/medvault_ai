@@ -2,6 +2,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'preferences_service.dart';
 
 class NotificationService {
   NotificationService._();
@@ -39,6 +40,10 @@ class NotificationService {
   }
 
   static Future<bool> requestPermission() async {
+    if (!PreferencesService.instance.notificationsEnabled) {
+      return false;
+    }
+
     await initialize();
 
     if (!_initialized) return false;
@@ -61,6 +66,11 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
+    if (!PreferencesService.instance.notificationsEnabled) {
+      await cancelReminder(id);
+      return false;
+    }
+
     try {
       await initialize();
 

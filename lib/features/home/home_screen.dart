@@ -14,6 +14,7 @@ import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
 import '../services/health_services_screen.dart';
+import '../settings/settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
@@ -338,6 +339,32 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
+          IconButton(
+            onPressed: () => _open(context, const SettingsScreen()),
+            icon: Container(
+              height: 42,
+              width: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: AppColors.border),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x0A000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.settings_outlined,
+                color: AppColors.dark,
+                size: 20,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           InkWell(
             onTap: () => _open(context, const ProfileScreen()),
             borderRadius: BorderRadius.circular(30),

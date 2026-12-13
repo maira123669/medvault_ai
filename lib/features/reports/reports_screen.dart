@@ -26,6 +26,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   String _selectedFilter = 'All';
   String _searchQuery = '';
+  String _sortOrder = 'Newest first';
   String? _openingReportId;
   String? _deletingReportId;
   String? _renamingReportId;
@@ -63,24 +64,56 @@ class _ReportsScreenState extends State<ReportsScreen> {
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterReports(
     List<QueryDocumentSnapshot<Map<String, dynamic>>> documents,
   ) {
-    return documents.where((document) {
+    final results = documents.where((document) {
       final data = document.data();
 
       final name = (data['fileName'] ?? '').toString().toLowerCase();
       final category = (data['category'] ?? 'General').toString();
       final description = (data['description'] ?? '').toString().toLowerCase();
+      final extractedText = (data['extractedText'] ?? '')
+          .toString()
+          .toLowerCase();
+      final ocrText = (data['ocrText'] ?? '').toString().toLowerCase();
 
       final matchesSearch =
           _searchQuery.isEmpty ||
           name.contains(_searchQuery) ||
           category.toLowerCase().contains(_searchQuery) ||
-          description.contains(_searchQuery);
+          description.contains(_searchQuery) ||
+          extractedText.contains(_searchQuery) ||
+          ocrText.contains(_searchQuery);
 
       final matchesCategory =
           _selectedFilter == 'All' || category == _selectedFilter;
 
       return matchesSearch && matchesCategory;
     }).toList();
+
+    DateTime reportDate(Map<String, dynamic> data) {
+      final value = data['createdAt'];
+
+      if (value is Timestamp) return value.toDate();
+      if (value is DateTime) return value;
+      if (value is String) {
+        return DateTime.tryParse(value) ?? DateTime(1970);
+      }
+
+      return DateTime(1970);
+    }
+
+    results.sort((a, b) {
+      if (_sortOrder == 'Name A-Z') {
+        final nameA = (a.data()['fileName'] ?? '').toString().toLowerCase();
+        final nameB = (b.data()['fileName'] ?? '').toString().toLowerCase();
+        return nameA.compareTo(nameB);
+      }
+
+      final comparison = reportDate(a.data()).compareTo(reportDate(b.data()));
+
+      return _sortOrder == 'Oldest first' ? comparison : -comparison;
+    });
+
+    return results;
   }
 
   Future<void> _openReport(String documentId, Map<String, dynamic> data) async {
@@ -670,6 +703,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       children: [
                         _buildHealthTrendsButton(),
                         _buildFilters(),
+                        _buildSortControl(),
                         Expanded(child: _buildEmptyState()),
                       ],
                     );
@@ -682,6 +716,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       _buildSummary(documents.length),
                       _buildHealthTrendsButton(),
                       _buildFilters(),
+                      _buildSortControl(),
                       Expanded(
                         child: reports.isEmpty
                             ? _buildNoResults()
@@ -967,6 +1002,48 @@ REPORT ASSISTANCE INSTRUCTIONS:
             showCheckmark: false,
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildSortControl() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          const Text(
+            'Sort by',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 10),
+          DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _sortOrder,
+              isDense: true,
+              items: const [
+                DropdownMenuItem(
+                  value: 'Newest first',
+                  child: Text('Newest first'),
+                ),
+                DropdownMenuItem(
+                  value: 'Oldest first',
+                  child: Text('Oldest first'),
+                ),
+                DropdownMenuItem(value: 'Name A-Z', child: Text('Name A-Z')),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _sortOrder = value);
+                }
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

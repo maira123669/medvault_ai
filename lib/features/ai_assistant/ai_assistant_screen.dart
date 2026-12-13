@@ -9,8 +9,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/ai_service.dart';
 import '../../core/services/ocr_service.dart';
+import '../../core/services/preferences_service.dart';
 import '../../core/widgets/app_logo.dart';
 
 class AIAssistantScreen extends StatefulWidget {
@@ -34,25 +36,27 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
   bool _isThinking = false;
   File? _attachedImage;
   AiMode _currentAiMode = AiMode.automatic;
-  String _selectedLanguage = 'English';
   String? _activeChatId;
 
   late AnimationController _sparkleController;
 
-  final List<Map<String, dynamic>> _suggestedPrompts = [
+  List<Map<String, dynamic>> _getSuggestedPrompts(String lang) => [
     {
-      'title': 'Explain my recent blood test report',
+      'title': AppStrings.get(lang, 'prompt_blood_test'),
       'icon': Icons.biotech_rounded,
     },
     {
-      'title': 'What are normal HbA1c levels?',
+      'title': AppStrings.get(lang, 'prompt_hba1c'),
       'icon': Icons.bloodtype_outlined,
     },
     {
-      'title': 'How to interpret cholesterol results?',
+      'title': AppStrings.get(lang, 'prompt_cholesterol'),
       'icon': Icons.favorite_outline_rounded,
     },
-    {'title': 'Questions to ask my doctor', 'icon': Icons.help_outline_rounded},
+    {
+      'title': AppStrings.get(lang, 'prompt_doctor_questions'),
+      'icon': Icons.help_outline_rounded,
+    },
   ];
 
   User? get _user => FirebaseAuth.instance.currentUser;
@@ -158,14 +162,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
   void _addWelcomeMessage() {
     if (_messages.isNotEmpty) return;
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
     final welcome = ChatMessage(
       id: _uuid.v4(),
-      text:
-          'Assalamu Alaikum! I am MedVault AI, your professional health intelligence companion.\n\n'
-          'I can assist you in understanding laboratory reports (CBC, HbA1c, Lipid Profile), medical terminology, '
-          'and preparing structured questions for your next physician consultation.\n\n'
-          'You can also attach a photo of your medical report or prescription using the attachment button below!\n\n'
-          'How can I help with your health today?',
+      text: AppStrings.get(lang, 'welcome_message'),
       isUser: false,
       timestamp: DateTime.now(),
     );
@@ -198,9 +200,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
   }
 
   void _showAttachmentSource() {
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -220,10 +225,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Attach Medical Document',
+                Text(
+                  AppStrings.get(lang, 'attach_doc'),
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                   ),
@@ -241,9 +246,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                           Icons.camera_alt_rounded,
                           color: AppColors.teal,
                         ),
-                        label: const Text(
-                          'Camera',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        label: Text(
+                          AppStrings.get(lang, 'camera'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -261,9 +266,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                           Icons.photo_library_rounded,
                           color: AppColors.teal,
                         ),
-                        label: const Text(
-                          'Gallery',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        label: Text(
+                          AppStrings.get(lang, 'gallery'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -305,9 +310,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
         ? text
         : 'Please analyze this medical document image.';
 
-    final languageInstruction = switch (_selectedLanguage) {
-      'Urdu' => 'Urdu mein jawab dein. Sirf Urdu script istemal karein; Devanagari ya Roman Urdu nahi.',
-      'Roman Urdu' => 'Roman Urdu mein jawab dein. Sirf Roman Urdu istemal karein; Urdu script ya Devanagari nahi.',
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
+    final languageInstruction = switch (lang) {
+      'urdu' => 'Urdu mein jawab dein. Sirf Urdu script istemal karein; Devanagari ya Roman Urdu nahi.',
+      'roman_urdu' => 'Roman Urdu mein jawab dein. Sirf Roman Urdu istemal karein; Urdu script ya Devanagari nahi.',
       _ => 'Please respond in simple English only.',
     };
 
@@ -384,27 +392,31 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
   }
 
   Future<void> _clearChatHistory() async {
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Clear Chat?',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppStrings.get(lang, 'clear_chat'),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
-          'Are you sure you want to clear this conversation?',
+        content: Text(
+          AppStrings.get(lang, 'chat_cleared'),
+          style: const TextStyle(color: AppColors.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.get(lang, 'cancel'), style: const TextStyle(color: AppColors.muted)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear'),
+            child: Text(AppStrings.get(lang, 'delete')),
           ),
         ],
       ),
@@ -430,72 +442,65 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: _buildAppBar(),
-      drawer: _buildSidebarDrawer(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (widget.initialReportContext != null) _buildReportBanner(),
-            _buildModeSelectorBar(),
-            Expanded(
-              child: _messages.isEmpty ? _buildEmptyState() : _buildChatList(),
-            ),
-            if (_attachedImage != null) _buildImagePreviewCard(),
-            if (_messages.length <= 1 && !_isThinking) _buildSuggestions(),
-            _buildInputArea(),
-          ],
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
+    return Directionality(
+      textDirection: prefs.textDirection,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: _buildAppBar(lang),
+        drawer: _buildSidebarDrawer(lang),
+        body: SafeArea(
+          child: Column(
+            children: [
+              if (widget.initialReportContext != null) _buildReportBanner(lang),
+              _buildModeSelectorBar(lang),
+              Expanded(
+                child: _messages.isEmpty ? _buildEmptyState(lang) : _buildChatList(),
+              ),
+              if (_attachedImage != null) _buildImagePreviewCard(lang),
+              if (_messages.length <= 1 && !_isThinking) _buildSuggestions(lang),
+              _buildInputArea(lang),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
+  PreferredSizeWidget _buildAppBar(String lang) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: 66,
+      iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
       title: Row(
         children: [
           Container(
             height: 38,
             width: 38,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.darkTeal, AppColors.teal],
-              ),
+              gradient: const LinearGradient(colors: [AppColors.darkTeal, AppColors.teal]),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
-              child: MedVaultLogo(
-                size: 24,
-                showFrame: false,
-                logoColor: Colors.white,
-              ),
+              child: MedVaultLogo(size: 24, showFrame: false, logoColor: Colors.white),
             ),
           ),
           const SizedBox(width: 10),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'MedVault AI',
-                style: TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                ),
+                AppStrings.get(lang, 'ai_assistant'),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w900),
               ),
               Text(
-                'Clinical Intelligence',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
+                AppStrings.get(lang, 'clinical_intelligence'),
+                style: const TextStyle(color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -503,12 +508,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       ),
       actions: [
         IconButton(
-          tooltip: 'New Chat',
+          tooltip: AppStrings.get(lang, 'new_chat'),
           onPressed: _createNewChat,
           icon: const Icon(Icons.add_comment_outlined, color: AppColors.teal),
         ),
         IconButton(
-          tooltip: 'Clear Chat',
+          tooltip: AppStrings.get(lang, 'clear_chat'),
           onPressed: _clearChatHistory,
           icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.muted),
         ),
@@ -517,38 +522,28 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
-  Widget _buildSidebarDrawer() {
+  Widget _buildSidebarDrawer(String lang) {
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: AppColors.pale,
-                border: Border(bottom: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                border: const Border(bottom: BorderSide(color: AppColors.border)),
               ),
               child: Row(
                 children: [
                   const MedVaultLogo(size: 32, logoColor: AppColors.teal),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'MedVault AI',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.dark,
-                        ),
-                      ),
-                      Text(
-                        'Conversations Vault',
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
-                      ),
+                      Text(AppStrings.get(lang, 'ai_assistant'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface)),
+                      const Text('Conversations Vault', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ],
                   ),
                 ],
@@ -561,39 +556,23 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                 child: FilledButton.icon(
                   onPressed: _createNewChat,
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('New Chat Session'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.teal,
-                  ),
+                  label: Text(AppStrings.get(lang, 'new_chat')),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
                 ),
               ),
             ),
             const Divider(height: 1),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                'PAST CONVERSATIONS',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(AppStrings.get(lang, 'past_conversations'), style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w800)),
             ),
             Expanded(
               child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: _chatsCollection
-                    ?.orderBy('updatedAt', descending: true)
-                    .snapshots(),
+                stream: _chatsCollection?.orderBy('updatedAt', descending: true).snapshots(),
                 builder: (context, snapshot) {
                   final docs = snapshot.data?.docs ?? [];
                   if (docs.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'No past chat history',
-                        style: TextStyle(color: AppColors.muted, fontSize: 13),
-                      ),
-                    );
+                    return Center(child: Text(AppStrings.get(lang, 'no_past_chats'), style: const TextStyle(color: AppColors.muted, fontSize: 13)));
                   }
 
                   return ListView.builder(
@@ -606,21 +585,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                       return ListTile(
                         selected: isSelected,
                         selectedTileColor: AppColors.pale,
-                        leading: const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: AppColors.teal,
-                          size: 20,
-                        ),
+                        leading: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.teal, size: 20),
                         title: Text(
                           data['title'] ?? 'Health Consultation',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w600,
-                            fontSize: 14,
-                          ),
+                          style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.w600, fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
                         ),
                         onTap: () {
                           setState(() {
@@ -641,99 +611,35 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
-  Widget _buildModeSelectorBar() {
+  Widget _buildModeSelectorBar(String lang) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      color: Colors.white,
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      color: Theme.of(context).cardColor,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.auto_awesome_rounded,
-                size: 16,
-                color: AppColors.teal,
-              ),
-              const SizedBox(width: 5),
-              const Text(
-                'AI Mode:',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.muted,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: SegmentedButton<AiMode>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: AiMode.automatic, label: Text('Auto')),
-                    ButtonSegment(value: AiMode.online, label: Text('Online')),
-                    ButtonSegment(
-                      value: AiMode.offline,
-                      label: Text('Offline'),
-                    ),
-                  ],
-                  selected: {_currentAiMode},
-                  onSelectionChanged: (val) =>
-                      setState(() => _currentAiMode = val.first),
-                  style: const ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(horizontal: 5),
-                    ),
-                  ),
-                ),
-              ),
+          const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.teal),
+          const SizedBox(width: 8),
+          const Text('AI Mode:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.muted)),
+          const SizedBox(width: 10),
+          SegmentedButton<AiMode>(
+            segments: [
+              ButtonSegment(value: AiMode.automatic, label: Text(AppStrings.get(lang, 'auto_mode'), style: const TextStyle(fontSize: 11))),
+              ButtonSegment(value: AiMode.online, label: Text(AppStrings.get(lang, 'online_mode'), style: const TextStyle(fontSize: 11))),
+              ButtonSegment(value: AiMode.offline, label: Text(AppStrings.get(lang, 'offline_mode'), style: const TextStyle(fontSize: 11))),
             ],
-          ),
-          const SizedBox(height: 5),
-          Row(
-            children: [
-              const Icon(
-                Icons.language_rounded,
-                size: 17,
-                color: AppColors.teal,
-              ),
-              const SizedBox(width: 7),
-              const Text(
-                'Response language:',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
-                ),
-              ),
-              const Spacer(),
-              DropdownButton<String>(
-                value: _selectedLanguage,
-                underline: const SizedBox.shrink(),
-                isDense: true,
-                items: const [
-                  DropdownMenuItem(value: 'English', child: Text('English')),
-                  DropdownMenuItem(value: 'Urdu', child: Text('اردو')),
-                  DropdownMenuItem(
-                    value: 'Roman Urdu',
-                    child: Text('Roman Urdu'),
-                  ),
-                ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedLanguage = value);
-                  }
-                },
-              ),
-            ],
+            selected: {_currentAiMode},
+            onSelectionChanged: (val) => setState(() => _currentAiMode = val.first),
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildReportBanner() {
+  Widget _buildReportBanner(String lang) {
     return Container(
       margin: const EdgeInsets.all(12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -742,21 +648,17 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.description_rounded, color: AppColors.teal, size: 18),
-          SizedBox(width: 10),
+          const Icon(Icons.description_rounded, color: AppColors.teal, size: 18),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Report OCR context attached to this AI consultation.',
-              style: TextStyle(
-                color: AppColors.dark,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
+              AppStrings.get(lang, 'report_banner'),
+              style: const TextStyle(color: AppColors.dark, fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),
-          Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 16),
+          const Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 16),
         ],
       ),
     );
@@ -769,7 +671,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
       itemCount: _messages.length + (_isThinking ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == _messages.length) {
-          return _buildThinkingIndicator();
+          return _buildThinkingIndicator(PreferencesService.instance.language);
         }
         return _buildMessageBubble(_messages[index]);
       },
@@ -783,9 +685,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Row(
-        mainAxisAlignment: isUser
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
+        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
@@ -794,33 +694,20 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
               width: 34,
               margin: const EdgeInsets.only(right: 10, top: 2),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.darkTeal, AppColors.teal],
-                ),
+                gradient: const LinearGradient(colors: [AppColors.darkTeal, AppColors.teal]),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-              ),
+              child: const Center(child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18)),
             ),
           ],
           Flexible(
             child: Column(
-              crossAxisAlignment: isUser
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
+              crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
                 if (imagePath != null && File(imagePath).existsSync()) ...[
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width * 0.65,
-                      maxHeight: 180,
-                    ),
+                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.65, maxHeight: 180),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: Image.file(File(imagePath), fit: BoxFit.cover),
@@ -828,15 +715,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                   ),
                 ],
                 Container(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.8,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 13,
-                  ),
+                  constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                   decoration: BoxDecoration(
-                    color: isUser ? AppColors.teal : Colors.white,
+                    color: isUser ? AppColors.teal : Theme.of(context).cardColor,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(18),
                       topRight: const Radius.circular(18),
@@ -846,9 +728,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                     border: isUser ? null : Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.dark.withValues(
-                          alpha: isUser ? 0.08 : 0.03,
-                        ),
+                        color: AppColors.dark.withValues(alpha: isUser ? 0.08 : 0.03),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -862,7 +742,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                         child: SelectableText(
                           message.text,
                           style: TextStyle(
-                            color: isUser ? Colors.white : AppColors.dark,
+                            color: isUser ? Colors.white : Theme.of(context).colorScheme.onSurface,
                             fontSize: 14,
                             height: 1.5,
                           ),
@@ -872,21 +752,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                         const SizedBox(width: 8),
                         InkWell(
                           onTap: () {
-                            Clipboard.setData(
-                              ClipboardData(text: message.text),
-                            );
+                            Clipboard.setData(ClipboardData(text: message.text));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Copied to clipboard'),
-                                duration: Duration(seconds: 1),
-                              ),
+                              SnackBar(content: Text(AppStrings.get(PreferencesService.instance.language, 'copied')), duration: const Duration(seconds: 1)),
                             );
                           },
-                          child: const Icon(
-                            Icons.copy_rounded,
-                            size: 15,
-                            color: AppColors.muted,
-                          ),
+                          child: const Icon(Icons.copy_rounded, size: 15, color: AppColors.muted),
                         ),
                       ],
                     ],
@@ -900,7 +771,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
-  Widget _buildThinkingIndicator() {
+  Widget _buildThinkingIndicator(String lang) {
     return Padding(
       padding: const EdgeInsets.only(left: 44, bottom: 20),
       child: Align(
@@ -908,7 +779,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
           ),
@@ -917,21 +788,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
             children: [
               RotationTransition(
                 turns: _sparkleController,
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: AppColors.teal,
-                  size: 17,
-                ),
+                child: const Icon(Icons.auto_awesome_rounded, color: AppColors.teal, size: 17),
               ),
               const SizedBox(width: 10),
-              const Text(
-                'MedVault AI is thinking...',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  fontStyle: FontStyle.italic,
-                ),
+              Text(
+                AppStrings.get(lang, 'thinking'),
+                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600, fontStyle: FontStyle.italic),
               ),
             ],
           ),
@@ -940,70 +802,44 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
-  Widget _buildEmptyState() {
-    return const Center(
-      child: Text(
-        'How can I help with your health today?',
-        style: TextStyle(
-          color: AppColors.muted,
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+  Widget _buildEmptyState(String lang) {
+    return Center(
+      child: Text(AppStrings.get(lang, 'ai_hint'), style: const TextStyle(color: AppColors.muted, fontSize: 16, fontWeight: FontWeight.bold)),
     );
   }
 
-  Widget _buildImagePreviewCard() {
+  Widget _buildImagePreviewCard(String lang) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.teal),
-      ),
+      decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.teal)),
       child: Row(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.file(
-              _attachedImage!,
-              width: 45,
-              height: 45,
-              fit: BoxFit.cover,
-            ),
+            child: Image.file(_attachedImage!, width: 45, height: 45, fit: BoxFit.cover),
           ),
           const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Report attached for AI analysis',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                color: AppColors.dark,
-              ),
-            ),
+          Expanded(
+            child: Text(AppStrings.get(lang, 'document_attached'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
           ),
           IconButton(
             onPressed: () => setState(() => _attachedImage = null),
-            icon: const Icon(
-              Icons.close_rounded,
-              color: AppColors.red,
-              size: 18,
-            ),
+            icon: const Icon(Icons.close_rounded, color: AppColors.red, size: 18),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSuggestions() {
+  Widget _buildSuggestions(String lang) {
+    final prompts = _getSuggestedPrompts(lang);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: _suggestedPrompts.map((item) {
+          children: prompts.map((item) {
             final title = item['title'] as String;
             final icon = item['icon'] as IconData;
 
@@ -1011,15 +847,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
               margin: const EdgeInsets.only(right: 8),
               child: ActionChip(
                 avatar: Icon(icon, size: 16, color: AppColors.teal),
-                label: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.dark,
-                  ),
-                ),
-                backgroundColor: Colors.white,
+                label: Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+                backgroundColor: Theme.of(context).cardColor,
                 side: const BorderSide(color: AppColors.border),
                 onPressed: _isThinking ? null : () => _sendMessage(title),
               ),
@@ -1030,11 +859,11 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
     );
   }
 
-  Widget _buildInputArea() {
+  Widget _buildInputArea(String lang) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         border: const Border(top: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
@@ -1048,7 +877,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
         children: [
           Container(
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: AppColors.border),
             ),
@@ -1056,12 +885,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
               children: [
                 IconButton(
                   onPressed: _isThinking ? null : _showAttachmentSource,
-                  icon: const Icon(
-                    Icons.add_photo_alternate_rounded,
-                    color: AppColors.teal,
-                    size: 22,
-                  ),
-                  tooltip: 'Attach report image',
+                  icon: const Icon(Icons.add_photo_alternate_rounded, color: AppColors.teal, size: 22),
+                  tooltip: AppStrings.get(lang, 'attach_tooltip'),
                 ),
                 Expanded(
                   child: TextField(
@@ -1071,19 +896,14 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _sendMessage(),
-                    decoration: const InputDecoration(
-                      hintText: 'How can I help with your health today?',
-                      hintStyle: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                      ),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                    decoration: InputDecoration(
+                      hintText: AppStrings.get(lang, 'ai_hint'),
+                      hintStyle: const TextStyle(color: AppColors.muted, fontSize: 13),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 13,
-                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
                     ),
                   ),
                 ),
@@ -1099,11 +919,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
                         height: 38,
                         width: 38,
                         alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.arrow_upward_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        child: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
                       ),
                     ),
                   ),

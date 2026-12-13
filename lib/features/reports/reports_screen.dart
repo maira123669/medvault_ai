@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/services/preferences_service.dart';
 import '../../core/services/report_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
 import 'report_viewer_screen.dart';
@@ -30,6 +32,22 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String? _openingReportId;
   String? _deletingReportId;
   String? _renamingReportId;
+
+  String _tr(String key) {
+    return AppStrings.get(PreferencesService.instance.language, key);
+  }
+
+  String _localLabel(String english, String romanUrdu, String urdu) {
+    switch (PreferencesService.instance.language) {
+      case 'urdu':
+        return urdu;
+      case 'roman_urdu':
+        return romanUrdu;
+      default:
+        return english;
+    }
+  }
+
 
   final List<String> _filters = [
     'All',
@@ -676,114 +694,118 @@ REPORT ASSISTANCE INSTRUCTIONS:
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: _reportService.getReports(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: AppColors.teal),
-                    );
-                  }
+    return Directionality(
+      textDirection: PreferencesService.instance.textDirection,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  stream: _reportService.getReports(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: AppColors.teal),
+                      );
+                    }
 
-                  if (snapshot.hasError) {
-                    return _buildErrorState();
-                  }
+                    if (snapshot.hasError) {
+                      return _buildErrorState();
+                    }
 
-                  final documents = snapshot.data?.docs ?? [];
+                    final documents = snapshot.data?.docs ?? [];
 
-                  if (documents.isEmpty) {
+                    if (documents.isEmpty) {
+                      return Column(
+                        children: [
+                          _buildHealthTrendsButton(),
+                          _buildFilters(),
+                          _buildSortControl(),
+                          Expanded(child: _buildEmptyState()),
+                        ],
+                      );
+                    }
+
+                    final reports = _filterReports(documents);
+
                     return Column(
                       children: [
+                        _buildSummary(documents.length),
                         _buildHealthTrendsButton(),
                         _buildFilters(),
                         _buildSortControl(),
-                        Expanded(child: _buildEmptyState()),
+                        Expanded(
+                          child: reports.isEmpty
+                              ? _buildNoResults()
+                              : ListView.separated(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    8,
+                                    20,
+                                    110,
+                                  ),
+                                  itemCount: reports.length,
+                                  separatorBuilder: (_, index) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder: (context, index) {
+                                    final document = reports[index];
+                                    return _buildReportCard(
+                                      document.id,
+                                      document.data(),
+                                    );
+                                  },
+                                ),
+                        ),
                       ],
                     );
-                  }
-
-                  final reports = _filterReports(documents);
-
-                  return Column(
-                    children: [
-                      _buildSummary(documents.length),
-                      _buildHealthTrendsButton(),
-                      _buildFilters(),
-                      _buildSortControl(),
-                      Expanded(
-                        child: reports.isEmpty
-                            ? _buildNoResults()
-                            : ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  8,
-                                  20,
-                                  110,
-                                ),
-                                itemCount: reports.length,
-                                separatorBuilder: (_, index) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final document = reports[index];
-
-                                  return _buildReportCard(
-                                    document.id,
-                                    document.data(),
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const UploadScreen()),
-          );
-        },
-        backgroundColor: AppColors.teal,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Add Report',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const UploadScreen()),
+            );
+          },
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          icon: const Icon(Icons.add_rounded),
+          label: Text(
+            _localLabel('Add Report', 'Report add karein', 'رپورٹ شامل کریں'),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildHeader() {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
-      decoration: const BoxDecoration(
-        color: Color(0xFFEFFFFB),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'My Medical Vault',
+                  _tr('my_medical_vault'),
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: colors.onSurface,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.5,
@@ -794,13 +816,13 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 height: 48,
                 width: 48,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.inventory_2_outlined,
-                  color: AppColors.dark,
+                  color: colors.onSurface,
                   size: 23,
                 ),
               ),
@@ -809,19 +831,19 @@ REPORT ASSISTANCE INSTRUCTIONS:
           const SizedBox(height: 16),
           TextField(
             controller: _searchController,
-            style: const TextStyle(fontSize: 14, color: AppColors.dark),
+            style: TextStyle(fontSize: 14, color: colors.onSurface),
             onChanged: (value) {
               setState(() => _searchQuery = value.trim().toLowerCase());
             },
             decoration: InputDecoration(
-              hintText: 'Search by lab or test name...',
-              hintStyle: const TextStyle(
-                color: Color(0xFF98A6B8),
+              hintText: _tr('search_lab'),
+              hintStyle: TextStyle(
+                color: colors.onSurfaceVariant,
                 fontSize: 14,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: Color(0xFF98A6B8),
+                color: colors.onSurfaceVariant,
               ),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -833,15 +855,15 @@ REPORT ASSISTANCE INSTRUCTIONS:
                     )
                   : null,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colors.surface,
               contentPadding: const EdgeInsets.symmetric(vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(17),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(17),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(17),
@@ -855,22 +877,23 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildSummary(int count) {
+    final colors = Theme.of(context).colorScheme;
+
+    final label = _localLabel(
+      count == 1 ? 'saved report in vault' : 'saved reports in vault',
+      count == 1 ? 'report vault mein mehfooz' : 'reports vault mein mehfooz',
+      count == 1 ? 'رپورٹ والٹ میں محفوظ ہے' : 'رپورٹس والٹ میں محفوظ ہیں',
+    );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0C173E3B),
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -882,9 +905,9 @@ REPORT ASSISTANCE INSTRUCTIONS:
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '$count ${count == 1 ? 'saved report' : 'saved reports'} in vault',
-                style: const TextStyle(
-                  color: AppColors.dark,
+                '$count $label',
+                style: TextStyle(
+                  color: colors.onSurface,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
@@ -902,6 +925,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildHealthTrendsButton() {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       child: InkWell(
@@ -915,7 +940,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
         child: Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: AppColors.pale,
+            color: colors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
@@ -927,22 +952,29 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 size: 27,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Health Trends',
+                      _tr('health_trends'),
                       style: TextStyle(
-                        color: AppColors.dark,
+                        color: colors.onSurface,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 3),
                     Text(
-                      'View your Hb, HbA1c and cholesterol history',
-                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                      _localLabel(
+                        'View your Hb, HbA1c and cholesterol history',
+                        'Apni Hb, HbA1c aur cholesterol ki history dekhein',
+                        'اپنی Hb، HbA1c اور کولیسٹرول کی تاریخ دیکھیں',
+                      ),
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -960,19 +992,48 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildFilters() {
+    final colors = Theme.of(context).colorScheme;
+
+    String filterLabel(String filter) {
+      switch (filter) {
+        case 'All':
+          return _localLabel('All', 'Sab', 'تمام');
+        case 'Lab Result':
+          return _localLabel('Lab Result', 'Lab Report', 'لیب رپورٹ');
+        case 'Prescription':
+          return _localLabel('Prescription', 'Nuskha', 'نسخہ');
+        case 'Imaging / X-Ray':
+          return _localLabel(
+            'Imaging / X-Ray',
+            'Imaging / X-Ray',
+            'امیجنگ / ایکسرے',
+          );
+        case 'Discharge Summary':
+          return _localLabel(
+            'Discharge Summary',
+            'Discharge Summary',
+            'ڈسچارج سمری',
+          );
+        case 'General':
+          return _localLabel('General', 'Aam', 'عام');
+        default:
+          return filter;
+      }
+    }
+
     return Container(
       height: 66,
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x0C173E3B),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 12,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -983,19 +1044,22 @@ REPORT ASSISTANCE INSTRUCTIONS:
         itemBuilder: (context, index) {
           final filter = _filters[index];
           final selected = _selectedFilter == filter;
+
           return ChoiceChip(
-            label: Text(filter),
+            label: Text(filterLabel(filter)),
             selected: selected,
             onSelected: (_) => setState(() => _selectedFilter = filter),
-            selectedColor: const Color(0xFFE6F7F3),
-            backgroundColor: Colors.white,
+            selectedColor: colors.secondaryContainer,
+            backgroundColor: colors.surface,
             labelStyle: TextStyle(
-              color: selected ? AppColors.darkTeal : AppColors.muted,
+              color: selected
+                  ? colors.onSecondaryContainer
+                  : colors.onSurfaceVariant,
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
             side: BorderSide(
-              color: selected ? AppColors.teal : Colors.transparent,
+              color: selected ? AppColors.teal : colors.outlineVariant,
               width: 1.2,
             ),
             shape: const StadiumBorder(),
@@ -1007,15 +1071,30 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildSortControl() {
+    final colors = Theme.of(context).colorScheme;
+
+    String sortLabel(String value) {
+      switch (value) {
+        case 'Newest first':
+          return _localLabel('Newest first', 'Nayi pehle', 'نئے پہلے');
+        case 'Oldest first':
+          return _localLabel('Oldest first', 'Purani pehle', 'پرانے پہلے');
+        case 'Name A-Z':
+          return _localLabel('Name A-Z', 'Naam A-Z', 'نام الف سے ی');
+        default:
+          return value;
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          const Text(
-            'Sort by',
+          Text(
+            _localLabel('Sort by', 'Tarteeb', 'ترتیب دیں'),
             style: TextStyle(
-              color: AppColors.muted,
+              color: colors.onSurfaceVariant,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -1025,16 +1104,25 @@ REPORT ASSISTANCE INSTRUCTIONS:
             child: DropdownButton<String>(
               value: _sortOrder,
               isDense: true,
-              items: const [
+              dropdownColor: colors.surface,
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+              items: [
                 DropdownMenuItem(
                   value: 'Newest first',
-                  child: Text('Newest first'),
+                  child: Text(sortLabel('Newest first')),
                 ),
                 DropdownMenuItem(
                   value: 'Oldest first',
-                  child: Text('Oldest first'),
+                  child: Text(sortLabel('Oldest first')),
                 ),
-                DropdownMenuItem(value: 'Name A-Z', child: Text('Name A-Z')),
+                DropdownMenuItem(
+                  value: 'Name A-Z',
+                  child: Text(sortLabel('Name A-Z')),
+                ),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -1288,6 +1376,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildEmptyState() {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(28, 24, 28, 80),
@@ -1312,20 +1402,20 @@ REPORT ASSISTANCE INSTRUCTIONS:
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'No reports yet',
+            Text(
+              _tr('no_reports_yet'),
               style: TextStyle(
-                color: AppColors.dark,
+                color: colors.onSurface,
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Upload your first lab report to see it here.',
+            Text(
+              _tr('upload_first_report'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.muted,
+                color: colors.onSurfaceVariant,
                 fontSize: 14,
                 height: 1.5,
               ),
@@ -1339,9 +1429,12 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 );
               },
               icon: const Icon(Icons.cloud_upload_outlined),
-              label: const Text(
-                'Upload your first report',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              label: Text(
+                _tr('upload_btn'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
@@ -1362,30 +1455,37 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildNoResults() {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.search_off_rounded,
               size: 52,
-              color: AppColors.muted,
+              color: colors.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'No matching reports',
+            Text(
+              _tr('no_matching_reports'),
               style: TextStyle(
-                color: AppColors.dark,
+                color: colors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Try another search term or category.',
-              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            Text(
+              _localLabel(
+                'Try another search term or category.',
+                'Koi aur search ya category azmaein.',
+                'کوئی دوسرا لفظ یا زمرہ تلاش کریں۔',
+              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
             ),
             TextButton(
               onPressed: () {
@@ -1395,9 +1495,9 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   _selectedFilter = 'All';
                 });
               },
-              child: const Text(
-                'Clear filters',
-                style: TextStyle(
+              child: Text(
+                _tr('clear_filters'),
+                style: const TextStyle(
                   color: AppColors.teal,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -1411,39 +1511,56 @@ REPORT ASSISTANCE INSTRUCTIONS:
   }
 
   Widget _buildErrorState() {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
               size: 52,
-              color: AppColors.muted,
+              color: colors.onSurfaceVariant,
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Unable to load reports',
+            Text(
+              _localLabel(
+                'Unable to load reports',
+                'Reports load nahi ho sakin',
+                'رپورٹس لوڈ نہیں ہو سکیں',
+              ),
               style: TextStyle(
-                color: AppColors.dark,
+                color: colors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 7),
-            const Text(
-              'Please check your connection and try again.',
+            Text(
+              _localLabel(
+                'Please check your connection and try again.',
+                'Internet check karein aur dobara koshish karein.',
+                'براہ کرم کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
+              ),
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted, fontSize: 13),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 14),
             FilledButton(
               onPressed: () => setState(() {}),
               style: FilledButton.styleFrom(backgroundColor: AppColors.teal),
-              child: const Text(
-                'Retry Connection',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              child: Text(
+                _localLabel(
+                  'Retry Connection',
+                  'Dobara koshish karein',
+                  'دوبارہ کوشش کریں',
+                ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -1452,3 +1569,4 @@ REPORT ASSISTANCE INSTRUCTIONS:
     );
   }
 }
+

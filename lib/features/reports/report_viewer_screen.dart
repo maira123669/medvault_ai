@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/services/preferences_service.dart';
 
 class ReportViewerScreen extends StatefulWidget {
   final String filePath;
@@ -83,33 +85,39 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.teal,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          widget.fileName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
+    return Directionality(
+      textDirection: prefs.textDirection,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: AppBar(
+          backgroundColor: AppColors.teal,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: Text(
+            widget.fileName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
         ),
+        body: _buildViewer(lang),
       ),
-      body: _buildViewer(),
     );
   }
 
-  Widget _buildViewer() {
+  Widget _buildViewer(String lang) {
     if (!_fileExists || _error != null) {
       return Center(
         child: Padding(
@@ -126,10 +134,10 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
               Text(
                 _error ?? 'Unable to open this report.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.dark,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 20),
@@ -142,9 +150,9 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Go Back',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                child: Text(
+                  AppStrings.get(lang, 'back'),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -169,7 +177,7 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
     }
 
     return Container(
-      color: const Color(0xFF1E2022),
+      color: Theme.of(context).scaffoldBackgroundColor,
       alignment: Alignment.center,
       child: InteractiveViewer(
         minScale: 0.5,
@@ -178,11 +186,11 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
           File(widget.filePath),
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) {
-            return const Padding(
-              padding: EdgeInsets.all(24),
+            return Padding(
+              padding: const EdgeInsets.all(24),
               child: Text(
                 'Unable to display this image.',
-                style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             );
           },

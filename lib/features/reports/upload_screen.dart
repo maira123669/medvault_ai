@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/services/preferences_service.dart';
 import 'report_service.dart';
 
 class UploadScreen extends StatefulWidget {
@@ -28,6 +30,52 @@ class _UploadScreenState extends State<UploadScreen> {
     'Discharge Summary',
     'General',
   ];
+
+  String _uploadText(String en, String roman, String urdu) {
+    switch (PreferencesService.instance.language) {
+      case 'urdu':
+        return urdu;
+      case 'roman_urdu':
+        return roman;
+      default:
+        return en;
+    }
+  }
+
+  String _categoryText(String category) {
+    switch (category) {
+      case 'Lab Result':
+        return _uploadText(
+          'Lab Result',
+          'Lab test ki report',
+          'Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â¨ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹',
+        );
+      case 'Prescription':
+        return _uploadText(
+          'Prescription',
+          'Doctor ka nuskha',
+          'ÃƒÅ¡Ã‹â€ ÃƒËœÃ‚Â§ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â± ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â³ÃƒËœÃ‚Â®Ãƒâ€ºÃ‚Â',
+        );
+      case 'Imaging / X-Ray':
+        return _uploadText(
+          'Imaging / X-Ray',
+          'Imaging / X-Ray report',
+          'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â¬Ãƒâ„¢Ã¢â‚¬Â ÃƒÅ¡Ã‚Â¯ / ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â³ÃƒËœÃ‚Â±Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹',
+        );
+      case 'Discharge Summary':
+        return _uploadText(
+          'Discharge Summary',
+          'Hospital discharge ki tafseel',
+          'Ãƒâ€ºÃ‚ÂÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¾ÃƒËœÃ‚ÂªÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â³Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒÅ¡Ã‹â€ ÃƒËœÃ‚Â³ÃƒÅ¡Ã¢â‚¬Â ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±ÃƒËœÃ‚Â¬ ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚ÂªÃƒâ„¢Ã‚ÂÃƒËœÃ‚ÂµÃƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾',
+        );
+      default:
+        return _uploadText(
+          'General',
+          'Aam report',
+          'ÃƒËœÃ‚Â¹ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹',
+        );
+    }
+  }
 
   @override
   void dispose() {
@@ -71,7 +119,6 @@ class _UploadScreenState extends State<UploadScreen> {
         return;
       }
 
-      // Check for duplicate content before starting OCR.
       final existingReport = await _reportService.findDuplicate(file);
 
       if (!mounted) return;
@@ -161,20 +208,26 @@ class _UploadScreenState extends State<UploadScreen> {
     required int pagesProcessed,
   }) async {
     final controller = TextEditingController(text: initialText);
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
 
     final result = await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).cardColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
-          title: const Text(
-            'Review Extracted OCR Text',
+          title: Text(
+            _uploadText(
+              'Review Extracted OCR Text',
+              'OCR se nikala gaya text check karein',
+              'OCR ÃƒËœÃ‚Â³Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â­ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â´ÃƒËœÃ‚Â¯Ãƒâ€ºÃ‚Â Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ ÃƒËœÃ‚Â¬ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦ÃƒËœÃ‚Â²Ãƒâ€ºÃ‚Â Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+            ),
             style: TextStyle(
-              color: AppColors.dark,
+              color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -203,10 +256,22 @@ class _UploadScreenState extends State<UploadScreen> {
                         Expanded(
                           child: Text(
                             status == 'success'
-                                ? 'Text extracted. Please check it carefully before saving.'
+                                ? _uploadText(
+                                    'Text extracted. Please check it carefully before saving.',
+                                    'Text nikal liya gaya hai. Save karne se pehle check karein.',
+                                    'Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â­ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ Ãƒâ€ºÃ‚ÂÃƒâ„¢Ã‹â€  ÃƒÅ¡Ã‚Â¯Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ¢â‚¬â„¢Ãƒâ€ºÃ¢â‚¬Â Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â­Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¸ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â³Ãƒâ€ºÃ¢â‚¬â„¢ Ãƒâ„¢Ã‚Â¾Ãƒâ€ºÃ‚ÂÃƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â³Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â§ÃƒÅ¡Ã¢â‚¬Â ÃƒÅ¡Ã‚Â¾Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â·ÃƒËœÃ‚Â±ÃƒËœÃ‚Â­ ÃƒËœÃ‚Â¯Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Â©ÃƒÅ¡Ã‚Â¾ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚ÂºÃƒâ€ºÃ¢â‚¬Â',
+                                  )
                                 : status == 'no_text'
-                                ? 'No readable text was detected. You can still save the original document.'
-                                : 'Text extraction was unsuccessful. You can still save the original document and add text manually.',
+                                ? _uploadText(
+                                    'No readable text was detected. You can still save the original document.',
+                                    'Koi parhne wala text nahi mila. Aap original document save kar sakte hain.',
+                                    'ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã¢â‚¬Å¡ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‚Â Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â·ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â¹Ãƒâ€ºÃ‚Â Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â§Ãƒâ€ºÃ¢â‚¬Â ÃƒËœÃ‚Â¢Ãƒâ„¢Ã‚Â¾ ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â¯ÃƒËœÃ‚Â³ÃƒËœÃ‚ÂªÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â² Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â­Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¸ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â± ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚ÂªÃƒâ€ºÃ¢â‚¬â„¢ Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™ÃƒÅ¡Ã‚ÂºÃƒâ€ºÃ¢â‚¬Â',
+                                  )
+                                : _uploadText(
+                                    'Text extraction was unsuccessful. You can still save the original document and add text manually.',
+                                    'Text nahi nikala ja saka. Aap original document save karke text khud likh sakte hain.',
+                                    'Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â­ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº Ãƒâ€ºÃ‚ÂÃƒâ„¢Ã‹â€  ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§Ãƒâ€ºÃ¢â‚¬Â ÃƒËœÃ‚Â¢Ãƒâ„¢Ã‚Â¾ ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â¯ÃƒËœÃ‚Â³ÃƒËœÃ‚ÂªÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â² Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â­Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¸ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ¢â‚¬â„¢ Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â®Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¯ ÃƒËœÃ‚Â´ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Å¾ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â± ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚ÂªÃƒâ€ºÃ¢â‚¬â„¢ Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™ÃƒÅ¡Ã‚ÂºÃƒâ€ºÃ¢â‚¬Â',
+                                  ),
                             style: const TextStyle(
                               color: AppColors.dark,
                               fontSize: 13,
@@ -229,10 +294,14 @@ class _UploadScreenState extends State<UploadScreen> {
                     ),
                   ],
                   const SizedBox(height: 16),
-                  const Text(
-                    'Extracted Report Content',
+                  Text(
+                    _uploadText(
+                      'Extracted Report Content',
+                      'Nikala gaya report text',
+                      'ÃƒËœÃ‚Â­ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â´ÃƒËœÃ‚Â¯Ãƒâ€ºÃ‚Â ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â ',
+                    ),
                     style: TextStyle(
-                      color: AppColors.dark,
+                      color: AppColors.muted,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -244,15 +313,19 @@ class _UploadScreenState extends State<UploadScreen> {
                     maxLines: 14,
                     maxLength: 40000,
                     textCapitalization: TextCapitalization.sentences,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.dark,
+                      color: Theme.of(context).colorScheme.onSurface,
                       height: 1.5,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Extracted text will appear here...',
+                      hintText: _uploadText(
+                        'Extracted text will appear here...',
+                        'Nikala gaya text yahan nazar aaye ga...',
+                        'ÃƒËœÃ‚Â­ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â´ÃƒËœÃ‚Â¯Ãƒâ€ºÃ‚Â Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  Ãƒâ€ºÃ…â€™Ãƒâ€ºÃ‚ÂÃƒËœÃ‚Â§ÃƒÅ¡Ã‚Âº ÃƒËœÃ‚Â¸ÃƒËœÃ‚Â§Ãƒâ€ºÃ‚ÂÃƒËœÃ‚Â± Ãƒâ€ºÃ‚ÂÃƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯ÃƒËœÃ‚Â§...',
+                      ),
                       filled: true,
-                      fillColor: const Color(0xFFF8FBFA),
+                      fillColor: Theme.of(context).scaffoldBackgroundColor,
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(13),
@@ -272,8 +345,12 @@ class _UploadScreenState extends State<UploadScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'OCR can misread medical names, numbers, units and dates. Compare this text with the original report before relying on it.',
+                  Text(
+                    _uploadText(
+                      'OCR can misread medical names, numbers, units and dates. Compare this text with the original report before relying on it.',
+                      'OCR medical names, numbers, units aur dates ghalat parh sakta hai. Is text ko original report se milayein.',
+                      'OCR ÃƒËœÃ‚Â·ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ…â€™ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¹ÃƒËœÃ‚Â¯ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¯ÃƒËœÃ…â€™ ÃƒËœÃ‚Â§ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ÃƒÅ¡Ã‚Âº ÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â± ÃƒËœÃ‚ÂªÃƒËœÃ‚Â§ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â®Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº ÃƒËœÃ‚ÂºÃƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â· Ãƒâ„¢Ã‚Â¾ÃƒÅ¡Ã¢â‚¬ËœÃƒÅ¡Ã‚Â¾ ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚ÂªÃƒËœÃ‚Â§ Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ¢â‚¬â„¢Ãƒâ€ºÃ¢â‚¬Â ÃƒËœÃ‚Â§ÃƒËœÃ‚Â³ Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€  ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂµÃƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ ÃƒËœÃ‚Â³Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â¶ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚ÂºÃƒâ€ºÃ¢â‚¬Â',
+                    ),
                     style: TextStyle(
                       color: AppColors.muted,
                       fontSize: 12,
@@ -287,9 +364,9 @@ class _UploadScreenState extends State<UploadScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(
+              child: Text(
+                AppStrings.get(lang, 'cancel'),
+                style: const TextStyle(
                   color: AppColors.muted,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -304,9 +381,12 @@ class _UploadScreenState extends State<UploadScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, controller.text.trim());
               },
-              child: const Text(
-                'Save Report',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              child: Text(
+                AppStrings.get(lang, 'save'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -323,7 +403,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -343,10 +423,14 @@ class _UploadScreenState extends State<UploadScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Choose Image Source',
+                Text(
+                  _uploadText(
+                    'Choose Image Source',
+                    'Image ka source chunein',
+                    'ÃƒËœÃ‚ÂªÃƒËœÃ‚ÂµÃƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â± ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ ÃƒËœÃ‚Â°ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â¹Ãƒâ€ºÃ‚Â Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                  ),
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -357,8 +441,16 @@ class _UploadScreenState extends State<UploadScreen> {
                     Expanded(
                       child: _sourceOption(
                         icon: Icons.camera_alt_rounded,
-                        title: 'Camera',
-                        subtitle: 'Take a new photo',
+                        title: _uploadText(
+                          'Camera',
+                          'Camera',
+                          'ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â±Ãƒâ€ºÃ‚Â',
+                        ),
+                        subtitle: _uploadText(
+                          'Take a new photo',
+                          'Nayi photo lein',
+                          'Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚ÂªÃƒËœÃ‚ÂµÃƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                        ),
                         onTap: () {
                           Navigator.pop(sheetContext);
                           _handleUpload(
@@ -374,8 +466,16 @@ class _UploadScreenState extends State<UploadScreen> {
                     Expanded(
                       child: _sourceOption(
                         icon: Icons.photo_library_rounded,
-                        title: 'Gallery',
-                        subtitle: 'Choose an image',
+                        title: _uploadText(
+                          'Gallery',
+                          'Gallery',
+                          'ÃƒÅ¡Ã‚Â¯Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™',
+                        ),
+                        subtitle: _uploadText(
+                          'Choose an image',
+                          'Tasveer chunein',
+                          'ÃƒËœÃ‚ÂªÃƒËœÃ‚ÂµÃƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                        ),
                         onTap: () {
                           Navigator.pop(sheetContext);
                           _handleUpload(
@@ -439,136 +539,182 @@ class _UploadScreenState extends State<UploadScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.pale,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: const SizedBox.shrink(),
-        leading: IconButton(
-          onPressed: _isSaving ? null : () => Navigator.maybePop(context),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
+    return Directionality(
+      textDirection: prefs.textDirection,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).cardColor,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          title: const SizedBox.shrink(),
+          leading: IconButton(
+            onPressed: _isSaving ? null : () => Navigator.maybePop(context),
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 19,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
-            _buildIntroCard(),
-            const SizedBox(height: 24),
-            _sectionTitle('REPORT TYPE'),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              style: const TextStyle(
-                fontSize: 15,
-                color: AppColors.dark,
-                fontWeight: FontWeight.w600,
-              ),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(
-                  Icons.category_outlined,
-                  color: AppColors.teal,
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              _buildIntroCard(lang),
+              const SizedBox(height: 24),
+              _sectionTitle('REPORT TYPE', lang),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedCategory,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
                 ),
-                hintText: 'Select report category',
-              ),
-              items: _categories.map((category) {
-                return DropdownMenuItem<String>(
-                  value: category,
-                  child: Text(category),
-                );
-              }).toList(),
-              onChanged: _isSaving
-                  ? null
-                  : (value) {
-                      if (value != null) {
-                        setState(() => _selectedCategory = value);
-                      }
-                    },
-            ),
-            const SizedBox(height: 22),
-            _sectionTitle('REPORT DETAILS'),
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: _descriptionController,
-              enabled: !_isSaving,
-              maxLines: 3,
-              maxLength: 250,
-              textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 14, color: AppColors.dark),
-              decoration: const InputDecoration(
-                hintText: 'Example: Blood test report from December 2026',
-                alignLabelWithHint: true,
-                prefixIcon: Padding(
-                  padding: EdgeInsets.only(bottom: 48),
-                  child: Icon(Icons.notes_rounded, color: AppColors.teal),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            _sectionTitle('CHOOSE YOUR FILE'),
-            const SizedBox(height: 6),
-            const Text(
-              'Take a photo, choose an image, or select a PDF report.',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 14),
-            _buildUploadOption(
-              icon: Icons.picture_as_pdf_rounded,
-              iconColor: const Color(0xFFD9534F),
-              title: 'Upload PDF',
-              subtitle: 'Choose a PDF from your device',
-              buttonText: 'Browse Files',
-              isLoading: _selectedSource == 'PDF / File',
-              onTap: () {
-                _handleUpload(_reportService.pickReportFile, 'PDF / File');
-              },
-            ),
-            const SizedBox(height: 12),
-            _buildUploadOption(
-              icon: Icons.image_rounded,
-              iconColor: AppColors.teal,
-              title: 'Upload Image',
-              subtitle: 'Choose a photo or scan a report',
-              buttonText: 'Choose Image',
-              isLoading:
-                  _selectedSource == 'Camera' || _selectedSource == 'Gallery',
-              onTap: _showImageOptions,
-            ),
-            const SizedBox(height: 24),
-            _buildPrivacyNote(),
-            const SizedBox(height: 20),
-            if (_isSaving)
-              const Column(
-                children: [
-                  CircularProgressIndicator(color: AppColors.teal),
-                  SizedBox(height: 10),
-                  Text(
-                    'Processing your report...',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                dropdownColor: Theme.of(context).cardColor,
+                decoration: InputDecoration(
+                  prefixIcon: Icon(
+                    Icons.category_outlined,
+                    color: AppColors.teal,
                   ),
-                ],
+                  hintText: _uploadText(
+                    'Select report category',
+                    'Report ki qism chunein',
+                    'ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã¢â‚¬Å¡ÃƒËœÃ‚Â³Ãƒâ„¢Ã¢â‚¬Â¦ Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                  ),
+                ),
+                items: _categories.map((category) {
+                  return DropdownMenuItem<String>(
+                    value: category,
+                    child: Text(_categoryText(category)),
+                  );
+                }).toList(),
+                onChanged: _isSaving
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          setState(() => _selectedCategory = value);
+                        }
+                      },
               ),
-          ],
+              const SizedBox(height: 22),
+              _sectionTitle('REPORT DETAILS', lang),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _descriptionController,
+                enabled: !_isSaving,
+                maxLines: 3,
+                maxLength: 250,
+                textCapitalization: TextCapitalization.sentences,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Example: Blood test report from December 2026',
+                  alignLabelWithHint: true,
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.only(bottom: 48),
+                    child: Icon(Icons.notes_rounded, color: AppColors.teal),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _sectionTitle('CHOOSE YOUR FILE', lang),
+              const SizedBox(height: 6),
+              const Text(
+                'Take a photo, choose an image, or select a PDF report.',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 14),
+              _buildUploadOption(
+                icon: Icons.picture_as_pdf_rounded,
+                iconColor: const Color(0xFFD9534F),
+                title: _uploadText(
+                  'Upload PDF',
+                  'PDF upload karein',
+                  'PDF ÃƒËœÃ‚Â§Ãƒâ„¢Ã‚Â¾ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‹â€  ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                ),
+                subtitle: _uploadText(
+                  'Choose a PDF from your device',
+                  'Apne device se PDF chunein',
+                  'ÃƒËœÃ‚Â§Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ¢â‚¬â„¢ Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â³Ãƒâ€ºÃ¢â‚¬â„¢ PDF Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                ),
+                buttonText: _uploadText(
+                  'Browse Files',
+                  'Files chunein',
+                  'Ãƒâ„¢Ã‚ÂÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ„¢Ã¢â‚¬Å¾ Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                ),
+                isLoading: _selectedSource == 'PDF / File',
+                onTap: () {
+                  _handleUpload(_reportService.pickReportFile, 'PDF / File');
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildUploadOption(
+                icon: Icons.image_rounded,
+                iconColor: AppColors.teal,
+                title: _uploadText(
+                  'Upload Image',
+                  'Image upload karein',
+                  'ÃƒËœÃ‚ÂªÃƒËœÃ‚ÂµÃƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â± ÃƒËœÃ‚Â§Ãƒâ„¢Ã‚Â¾ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‹â€  ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                ),
+                subtitle: _uploadText(
+                  'Choose a photo or scan a report',
+                  'Photo ya report ka scan chunein',
+                  'ÃƒËœÃ‚ÂªÃƒËœÃ‚ÂµÃƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â± Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â  Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                ),
+                buttonText: _uploadText(
+                  'Choose Image',
+                  'Image chunein',
+                  'ÃƒËœÃ‚ÂªÃƒËœÃ‚ÂµÃƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚ÂªÃƒËœÃ‚Â®ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº',
+                ),
+                isLoading:
+                    _selectedSource == 'Camera' || _selectedSource == 'Gallery',
+                onTap: _showImageOptions,
+              ),
+              const SizedBox(height: 24),
+              _buildPrivacyNote(),
+              const SizedBox(height: 20),
+              if (_isSaving)
+                Column(
+                  children: [
+                    CircularProgressIndicator(color: AppColors.teal),
+                    SizedBox(height: 10),
+                    Text(
+                      _uploadText(
+                        'Processing your report...',
+                        'Aap ki report process ho rahi hai...',
+                        'ÃƒËœÃ‚Â¢Ãƒâ„¢Ã‚Â¾ ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ Ãƒâ„¢Ã‚Â¾ÃƒËœÃ‚Â± ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ Ãƒâ€ºÃ‚ÂÃƒâ„¢Ã‹â€  ÃƒËœÃ‚Â±Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™ Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ¢â‚¬â„¢...',
+                      ),
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _sectionTitle(String title) {
+  Widget _sectionTitle(String title, String lang) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.dark,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 16,
         fontWeight: FontWeight.w900,
         letterSpacing: -0.3,
@@ -576,30 +722,31 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 
-  Widget _buildIntroCard() {
+  Widget _buildIntroCard(String lang) {
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
-      padding: const EdgeInsets.fromLTRB(2, 8, 2, 18),
-      decoration: const BoxDecoration(
-        color: Color(0xFFEFFFFB),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Upload Report',
+            AppStrings.get(lang, 'upload_report'),
             style: TextStyle(
-              color: AppColors.dark,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 24,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
             ),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
-            'Scan or pick a medical report for your vault',
-            style: TextStyle(
+            AppStrings.get(lang, 'upload_subtitle'),
+            style: const TextStyle(
               color: AppColors.muted,
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -622,7 +769,7 @@ class _UploadScreenState extends State<UploadScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: AppColors.border),
       ),
@@ -644,8 +791,8 @@ class _UploadScreenState extends State<UploadScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.dark,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -697,16 +844,18 @@ class _UploadScreenState extends State<UploadScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFF0E5C7)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded, color: Color(0xFF9B792D), size: 21),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Only upload medical documents you are authorized to store. '
-              'Keep your device protected and avoid sharing sensitive '
-              'health information with people you do not trust.',
+              _uploadText(
+                'Only upload medical documents you are authorized to store. Keep your device protected and avoid sharing sensitive health information with people you do not trust.',
+                'Sirf woh medical documents upload karein jinhein save karne ki ijazat hai. Apne device ko mehfooz rakhein aur zaati maloomat ghair bharosemand logon se share na karein.',
+                'ÃƒËœÃ‚ÂµÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â Ãƒâ„¢Ã‹â€ Ãƒâ€ºÃ‚Â ÃƒËœÃ‚Â·ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¯ÃƒËœÃ‚Â³ÃƒËœÃ‚ÂªÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€ Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â²ÃƒËœÃ‚Â§ÃƒËœÃ‚Âª ÃƒËœÃ‚Â§Ãƒâ„¢Ã‚Â¾ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‹â€  ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº ÃƒËœÃ‚Â¬Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â­Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¸ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¢Ãƒâ„¢Ã‚Â¾ ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€  ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¬ÃƒËœÃ‚Â§ÃƒËœÃ‚Â²ÃƒËœÃ‚Âª Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ¢â‚¬â„¢Ãƒâ€ºÃ¢â‚¬Â ÃƒËœÃ‚Â§Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ¢â‚¬â„¢ Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€  Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â­Ãƒâ„¢Ã‚ÂÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¸ ÃƒËœÃ‚Â±ÃƒÅ¡Ã‚Â©ÃƒÅ¡Ã‚Â¾Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº ÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â± ÃƒËœÃ‚ÂµÃƒËœÃ‚Â­ÃƒËœÃ‚Âª ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â°ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂªÃƒâ€ºÃ…â€™ Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â¹Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â§ÃƒËœÃ‚Âª ÃƒËœÃ‚ÂºÃƒâ€ºÃ…â€™ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â¹ÃƒËœÃ‚ÂªÃƒËœÃ‚Â¨ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Âº ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â³ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂªÃƒÅ¡Ã‚Â¾ ÃƒËœÃ‚Â´Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â¦ÃƒËœÃ‚Â± Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ‚Â ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚ÂºÃƒâ€ºÃ¢â‚¬Â',
+              ),
               style: TextStyle(
                 color: Color(0xFF806B3B),
                 fontSize: 12,

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/preferences_service.dart';
 import 'login_screen.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -118,7 +120,7 @@ class _SignupScreenState extends State<SignupScreen> {
       prefixIcon: Icon(icon, color: AppColors.muted, size: 21),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFFBFDFC),
+      fillColor: Theme.of(context).cardColor,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: outline,
@@ -142,8 +144,8 @@ class _SignupScreenState extends State<SignupScreen> {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.dark,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 12,
         letterSpacing: 1.05,
         fontWeight: FontWeight.w800,
@@ -170,8 +172,11 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final prefs = PreferencesService.instance;
+    final lang = prefs.language;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -189,14 +194,14 @@ class _SignupScreenState extends State<SignupScreen> {
                         IconButton(
                           onPressed: _loading ? null : _openLogin,
                           icon: const Icon(Icons.arrow_back_rounded),
-                          color: AppColors.dark,
+                          color: Theme.of(context).colorScheme.onSurface,
                           tooltip: 'Back to sign in',
                         ),
                         const SizedBox(width: 5),
-                        const Text(
-                          'Create Account',
+                        Text(
+                          AppStrings.get(lang, 'signup'),
                           style: TextStyle(
-                            color: AppColors.dark,
+                            color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                           ),
@@ -208,7 +213,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).cardColor,
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: AppColors.border),
                         boxShadow: [
@@ -250,10 +255,10 @@ class _SignupScreenState extends State<SignupScreen> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          const Text(
-                            'Create your account',
+                          Text(
+                            AppStrings.get(lang, 'signup'),
                             style: TextStyle(
-                              color: AppColors.dark,
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 26,
                               height: 1.15,
                               fontWeight: FontWeight.w900,
@@ -270,42 +275,42 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                           ),
                           const SizedBox(height: 24),
-                          _fieldLabel('Full Name'),
+                          _fieldLabel(AppStrings.get(lang, 'full_name')),
                           TextFormField(
                             controller: _nameController,
                             textCapitalization: TextCapitalization.words,
                             keyboardType: TextInputType.name,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.name],
-                            style: const TextStyle(fontSize: 15, color: AppColors.dark),
+                            style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface),
                             decoration: _decoration(
-                              hint: 'Enter your full name',
+                              hint: AppStrings.get(lang, 'full_name'),
                               icon: Icons.person_outline_rounded,
                             ),
                             validator: (value) {
                               final name = value?.trim() ?? '';
-                              if (name.isEmpty) return 'Full name is required.';
+                              if (name.isEmpty) return AppStrings.get(lang, 'name_required');
                               if (name.length < 2)
                                 return 'Please enter a valid name.';
                               return null;
                             },
                           ),
                           const SizedBox(height: 18),
-                          _fieldLabel('Email Address'),
+                          _fieldLabel(AppStrings.get(lang, 'email')),
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.email],
-                            style: const TextStyle(fontSize: 15, color: AppColors.dark),
+                            style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface),
                             decoration: _decoration(
-                              hint: 'Enter your email',
+                              hint: AppStrings.get(lang, 'email'),
                               icon: Icons.mail_outline_rounded,
                             ),
                             validator: (value) {
                               final email = value?.trim() ?? '';
                               if (email.isEmpty)
-                                return 'Email address is required.';
+                                return AppStrings.get(lang, 'email_required');
                               if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                   .hasMatch(email)) {
                                 return 'Enter a valid email address.';
@@ -314,13 +319,13 @@ class _SignupScreenState extends State<SignupScreen> {
                             },
                           ),
                           const SizedBox(height: 18),
-                          _fieldLabel('Password'),
+                          _fieldLabel(AppStrings.get(lang, 'password')),
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.newPassword],
-                            style: const TextStyle(fontSize: 15, color: AppColors.dark),
+                            style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface),
                             decoration: _decoration(
                               hint: 'At least 6 characters',
                               icon: Icons.lock_outline_rounded,
@@ -333,7 +338,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty)
-                                return 'Password is required.';
+                                return AppStrings.get(lang, 'password_required');
                               if (value.length < 6)
                                 return 'Password must contain at least 6 characters.';
                               return null;
@@ -346,7 +351,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             obscureText: _obscureConfirmPassword,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _createAccount(),
-                            style: const TextStyle(fontSize: 15, color: AppColors.dark),
+                            style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface),
                             decoration: _decoration(
                               hint: 'Re-enter your password',
                               icon: Icons.lock_reset_outlined,
@@ -413,19 +418,19 @@ class _SignupScreenState extends State<SignupScreen> {
                                         color: Colors.white,
                                       ),
                                     )
-                                  : const Row(
+                                  : Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
                                         Text(
-                                          'Create Account',
-                                          style: TextStyle(
+                                          AppStrings.get(lang, 'signup'),
+                                          style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                        SizedBox(width: 9),
-                                        Icon(
+                                        const SizedBox(width: 9),
+                                        const Icon(
                                           Icons.arrow_forward_rounded,
                                           size: 20,
                                         ),
@@ -437,10 +442,10 @@ class _SignupScreenState extends State<SignupScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Flexible(
+                              Flexible(
                                 child: Text(
-                                  'Already have an account?',
-                                  style: TextStyle(
+                                  AppStrings.get(lang, 'already_have_account').split('?')[0] + '?',
+                                  style: const TextStyle(
                                     color: AppColors.muted,
                                     fontSize: 13,
                                   ),
@@ -448,9 +453,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               ),
                               TextButton(
                                 onPressed: _loading ? null : _openLogin,
-                                child: const Text(
-                                  'Sign In',
-                                  style: TextStyle(
+                                child: Text(
+                                  AppStrings.get(lang, 'login'),
+                                  style: const TextStyle(
                                     color: AppColors.teal,
                                     fontWeight: FontWeight.w800,
                                     fontSize: 14,

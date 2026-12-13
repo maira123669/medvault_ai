@@ -1,3 +1,5 @@
+import 'package:crypto/crypto.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -23,6 +25,15 @@ class OcrResult {
   });
 }
 
+class DuplicateReportException implements Exception {
+  final String existingFileName;
+
+  const DuplicateReportException(this.existingFileName);
+
+  @override
+  String toString() => 'This report already exists: $existingFileName';
+}
+
 class ReportService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -36,6 +47,31 @@ class ReportService {
     }
 
     return _firestore.collection('users').doc(user.uid).collection('reports');
+  }
+
+  Future<String> _getContentHash(File source) async {
+    final digest = await sha256.bind(source.openRead()).first;
+    return digest.toString();
+  }
+
+  Future<String?> findDuplicate(File source) async {
+    if (!await source.exists()) {
+      throw Exception('Selected file could not be found.');
+    }
+
+    final contentHash = await _getContentHash(source);
+    print('DUPLICATE CHECK HASH: $contentHash');
+    print('DUPLICATE CHECK USER: ${_auth.currentUser?.uid}');
+
+    final result = await _reports
+        .where('contentHash', isEqualTo: contentHash)
+        .limit(1)
+        .get();
+
+    print('DUPLICATE QUERY MATCHES: ${result.docs.length}');
+    if (result.docs.isEmpty) return null;
+
+    return result.docs.first.data()['fileName'] as String? ?? 'Existing report';
   }
 
   Future<File?> pickReportFile() async {
@@ -53,6 +89,7 @@ class ReportService {
 
     return File(path);
   }
+
   Future<File?> pickImageFile(ImageSource source) async {
     final image = await _imagePicker.pickImage(source: source);
     if (image == null) return null;
@@ -275,6 +312,21 @@ class ReportService {
       throw Exception('Selected file could not be found.');
     }
 
+    final contentHash = await _getContentHash(source);
+
+    final duplicate = await _reports
+        .where('contentHash', isEqualTo: contentHash)
+        .limit(1)
+        .get();
+
+    if (duplicate.docs.isNotEmpty) {
+      final existingName =
+          duplicate.docs.first.data()['fileName'] as String? ??
+          'Existing report';
+
+      throw DuplicateReportException(existingName);
+    }
+
     final appDirectory = await getApplicationDocumentsDirectory();
     final directory = Directory(
       '${appDirectory.path}/medvault_reports/${user.uid}',
@@ -287,10 +339,7 @@ class ReportService {
         ? originalName.split('.').last.toLowerCase()
         : 'unknown';
 
-    final safeName = originalName.replaceAll(
-      RegExp(r'[^a-zA-Z0-9._-]'),
-      '_',
-    );
+    final safeName = originalName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
 
     final destination = File('${directory.path}/${id}_$safeName');
     await source.copy(destination.path);
@@ -301,8 +350,8 @@ class ReportService {
 
     final fileSize = await destination.length();
 
-    unawaited(
-      _reports.doc(id).set({
+    try {
+      await _reports.doc(id).set({
         'reportId': id,
         'fileName': originalName,
         'fileType': extension,
@@ -313,13 +362,22 @@ class ReportService {
         'extractedText': safeExtractedText,
         'ocrStatus': ocrStatus,
         'ocrEngine': 'Google ML Kit - Latin',
+        'contentHash': contentHash,
         'createdAt': Timestamp.now(),
         'storageType': 'local',
         'status': 'saved',
-      }).catchError((Object error, StackTrace stackTrace) {
-        print('MedVault report sync needs attention: $error');
-      }),
-    );
+      });
+    } catch (error) {
+      try {
+        if (await destination.exists()) {
+          await destination.delete();
+        }
+      } catch (_) {
+        // Preserve the original Firestore error.
+      }
+
+      rethrow;
+    }
 
     return id;
   }

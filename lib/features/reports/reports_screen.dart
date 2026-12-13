@@ -11,6 +11,7 @@ import '../../core/services/report_service.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
 import 'report_viewer_screen.dart';
 import 'upload_screen.dart';
+import 'health_trends_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -667,6 +668,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   if (documents.isEmpty) {
                     return Column(
                       children: [
+                        _buildHealthTrendsButton(),
                         _buildFilters(),
                         Expanded(child: _buildEmptyState()),
                       ],
@@ -678,6 +680,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                   return Column(
                     children: [
                       _buildSummary(documents.length),
+                      _buildHealthTrendsButton(),
                       _buildFilters(),
                       Expanded(
                         child: reports.isEmpty
@@ -858,6 +861,64 @@ REPORT ASSISTANCE INSTRUCTIONS:
               size: 18,
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHealthTrendsButton() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const HealthTrendsScreen()),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: AppColors.pale,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.show_chart_rounded,
+                color: AppColors.teal,
+                size: 27,
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Health Trends',
+                      style: TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'View your Hb, HbA1c and cholesterol history',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppColors.teal,
+                size: 16,
+              ),
+            ],
+          ),
         ),
       ),
     );

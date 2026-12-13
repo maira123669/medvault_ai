@@ -71,6 +71,19 @@ class _UploadScreenState extends State<UploadScreen> {
         return;
       }
 
+      // Check for duplicate content before starting OCR.
+      final existingReport = await _reportService.findDuplicate(file);
+
+      if (!mounted) return;
+
+      if (existingReport != null) {
+        _showMessage(
+          'This report is already saved: $existingReport',
+          isError: true,
+        );
+        return;
+      }
+
       _showMessage('Reading your report...');
 
       OcrResult ocrResult;
@@ -120,10 +133,17 @@ class _UploadScreenState extends State<UploadScreen> {
       debugPrintStack(stackTrace: stackTrace);
 
       if (mounted) {
-        _showMessage(
-          'Unable to save the report. Please try again.',
-          isError: true,
-        );
+        if (error is DuplicateReportException) {
+          _showMessage(
+            'This report is already saved: ${error.existingFileName}',
+            isError: true,
+          );
+        } else {
+          _showMessage(
+            'Unable to save the report. Please try again.',
+            isError: true,
+          );
+        }
       }
     } finally {
       if (mounted) {
@@ -224,7 +244,11 @@ class _UploadScreenState extends State<UploadScreen> {
                     maxLines: 14,
                     maxLength: 40000,
                     textCapitalization: TextCapitalization.sentences,
-                    style: const TextStyle(fontSize: 13, color: AppColors.dark, height: 1.5),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.dark,
+                      height: 1.5,
+                    ),
                     decoration: InputDecoration(
                       hintText: 'Extracted text will appear here...',
                       filled: true,
@@ -265,7 +289,11 @@ class _UploadScreenState extends State<UploadScreen> {
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text(
                 'Cancel',
-                style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             FilledButton(
@@ -276,7 +304,10 @@ class _UploadScreenState extends State<UploadScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, controller.text.trim());
               },
-              child: const Text('Save Report', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Save Report',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -430,7 +461,11 @@ class _UploadScreenState extends State<UploadScreen> {
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _selectedCategory,
-              style: const TextStyle(fontSize: 15, color: AppColors.dark, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 15,
+                color: AppColors.dark,
+                fontWeight: FontWeight.w600,
+              ),
               decoration: const InputDecoration(
                 prefixIcon: Icon(
                   Icons.category_outlined,
@@ -476,7 +511,11 @@ class _UploadScreenState extends State<UploadScreen> {
             const SizedBox(height: 6),
             const Text(
               'Take a photo, choose an image, or select a PDF report.',
-              style: TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 14),
             _buildUploadOption(
@@ -511,7 +550,11 @@ class _UploadScreenState extends State<UploadScreen> {
                   SizedBox(height: 10),
                   Text(
                     'Processing your report...',
-                    style: TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -556,7 +599,11 @@ class _UploadScreenState extends State<UploadScreen> {
           SizedBox(height: 6),
           Text(
             'Scan or pick a medical report for your vault',
-            style: TextStyle(color: AppColors.muted, fontSize: 14, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),

@@ -37,6 +37,7 @@ dependencies:
   geolocator: ^14.0.2
   timezone: ^0.11.2
   pdf: ^3.13.1
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

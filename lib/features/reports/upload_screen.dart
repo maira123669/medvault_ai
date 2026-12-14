@@ -6,8 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/services/preferences_service.dart';
-import 'report_service.dart';
-
+import '../../core/services/report_service.dart';
 class UploadScreen extends StatefulWidget {
   const UploadScreen({super.key});
 

@@ -747,3 +747,23 @@ class MedVaultV55Engine {
     );
   }
 }
+
+// Background-isolate entry point. Only send and return isolate-safe data.
+Map<String, dynamic> medVaultV55BackgroundAsk(
+  Map<String, String> payload,
+) {
+  final decoded =
+      jsonDecode(payload['modelJson']!) as Map<String, dynamic>;
+
+  final engine = MedVaultV55Engine._(decoded);
+  engine._validate();
+
+  final result = engine.ask(payload['input']!);
+
+  return {
+    'accepted': result.accepted,
+    'answer': result.answer,
+    'score': result.score,
+    'margin': result.margin,
+  };
+}

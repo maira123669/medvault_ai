@@ -7,8 +7,8 @@
                                         "mri",
                                         "magnetic resonance imaging",
                                         "mri scan",
-                                        "Ù…ÛŒØ§ Ø¢Ø± Ø¢Ø¦ÛŒ",
-                                        "Ø§ÛŒÙ… Ø¢Ø± Ø¢Ø¦ÛŒ"
+                                        "Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â± ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™",
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â¦ ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â± ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "MRI (Magnetic Resonance Imaging) is a medical imaging procedure that uses a strong magnetic field and radio waves to generate detailed 3D views of organs and internal body structures. Always discuss scan findings with your radiologist or physician.",
@@ -22,7 +22,7 @@
                                         "ct scan",
                                         "computed tomography",
                                         "cat scan",
-                                        "Ø³ÛŒ Ù¹ÛŒ Ø§Ø³Ú©ÛŒÙ†"
+                                        "ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â "
                                     ],
                        "answers":  {
                                        "english":  "A CT (Computed Tomography) scan is a diagnostic imaging test combining X-rays and computer processing to display cross-sectional educational views of tissues and bones. Consult your healthcare provider for clinical interpretation.",
@@ -37,7 +37,7 @@
                                         "xray",
                                         "x ray",
                                         "chest x-ray",
-                                        "Ø§ÛŒÚ©Ø³ Ø±Û’"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â³ ÃƒËœÃ‚Â±Ãƒâ€ºÃ¢â‚¬â„¢"
                                     ],
                        "answers":  {
                                        "english":  "An X-ray is an imaging test utilizing low-dose electromagnetic radiation to visualize skeletal structures and chest anatomy. Results should be reviewed by a qualified professional.",
@@ -51,7 +51,7 @@
                                         "ultrasound",
                                         "sonography",
                                         "usg",
-                                        "Ø§Ù„Ù¹Ø±Ø§Ø³Ø§Ø¤Ù†Úˆ"
+                                        "ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â³ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¤Ãƒâ„¢Ã¢â‚¬Â ÃƒÅ¡Ã‹â€ "
                                     ],
                        "answers":  {
                                        "english":  "An ultrasound uses reflected high-frequency sound waves for educational visualization of soft internal organs and fetal development during pregnancy.",
@@ -66,7 +66,7 @@
                                         "ekg",
                                         "electrocardiogram",
                                         "heart trace",
-                                        "Ø§ÛŒ Ø³ÛŒ Ø¬ÛŒ"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¬Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "An ECG (Electrocardiogram) records electrical waveforms produced by the heart during each beat, helping physicians evaluate cardiac rhythm and electrical patterns. It does not provide a standalone diagnosis.",
@@ -81,7 +81,7 @@
                                         "complete blood count",
                                         "cbc test",
                                         "blood count",
-                                        "Ø³ÛŒ Ø¨ÛŒ Ø³ÛŒ"
+                                        "ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "A CBC (Complete Blood Count) is a laboratory blood test measuring cellular components including red blood cells, white blood cells, and platelets for educational health tracking.",
@@ -96,7 +96,7 @@
                                         "liver function test",
                                         "liver tests",
                                         "lft report",
-                                        "Ø§ÛŒÙ„ Ø§ÛŒÙ Ù¹ÛŒ"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "LFT (Liver Function Tests) measure blood markers such as enzymes and bilirubin to assess hepatic health. Always consult your physician for evaluation.",
@@ -112,7 +112,7 @@
                                         "kidney test",
                                         "creatinine",
                                         "urea",
-                                        "Ú©Û’ Ø§ÛŒÙ Ù¹ÛŒ"
+                                        "ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "KFT (Kidney Function Tests) evaluate renal status by measuring indicators like serum creatinine and blood urea nitrogen (BUN).",
@@ -127,7 +127,7 @@
                                         "glycated hemoglobin",
                                         "a1c test",
                                         "sugar test 3 months",
-                                        "Ø§ÛŒÚ† Ø¨ÛŒ Ø§Û’ ÙˆÙ† Ø³ÛŒ"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã¢â‚¬Â  ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ¢â‚¬â„¢ Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "HbA1c is a laboratory test reflecting average blood glucose concentrations over the preceding 2 to 3 months.",
@@ -142,7 +142,7 @@
                                         "bp",
                                         "hypertension",
                                         "high blood pressure",
-                                        "Ø¨Ù„Úˆ Ù¾Ø±ÛŒØ´Ø±"
+                                        "ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Å¾ÃƒÅ¡Ã‹â€  Ãƒâ„¢Ã‚Â¾ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â´ÃƒËœÃ‚Â±"
                                     ],
                        "answers":  {
                                        "english":  "Blood pressure represents the measurement of circulating blood force against arterial walls. Standard reference ranges are typically below 120/80 mmHg, though individual targets vary under physician guidance.",
@@ -157,8 +157,8 @@
                                         "ziyabetis",
                                         "high sugar",
                                         "blood sugar",
-                                        "Ø´ÙˆÚ¯Ø±",
-                                        "Ø°ÛŒØ§Ø¨ÛŒØ·Ø³"
+                                        "ÃƒËœÃ‚Â´Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯ÃƒËœÃ‚Â±",
+                                        "ÃƒËœÃ‚Â°Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â·ÃƒËœÃ‚Â³"
                                     ],
                        "answers":  {
                                        "english":  "Diabetes is a medical condition involving impaired glucose regulation requiring professional clinical management and monitoring.",
@@ -173,7 +173,7 @@
                                         "kmi-e-khoon",
                                         "low hemoglobin",
                                         "low hb",
-                                        "Ø®ÙˆÙ† Ú©ÛŒ Ú©Ù…ÛŒ"
+                                        "ÃƒËœÃ‚Â®Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "Anemia is a term for reduced hemoglobin or red blood cell count, which can be evaluated by a healthcare professional.",
@@ -188,7 +188,7 @@
                                         "damah",
                                         "breathing difficulty",
                                         "wheezing",
-                                        "Ø¯Ù…Û"
+                                        "ÃƒËœÃ‚Â¯Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ‚Â"
                                     ],
                        "answers":  {
                                        "english":  "Asthma is a chronic respiratory condition marked by airway hypersensitivity and inflammation, managed under medical supervision.",
@@ -203,7 +203,7 @@
                                         "tsh",
                                         "hypothyroidism",
                                         "hyperthyroidism",
-                                        "ØªÚ¾Ø§Ø¦ÛŒØ±Ø§Ø¦Úˆ"
+                                        "ÃƒËœÃ‚ÂªÃƒÅ¡Ã‚Â¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦ÃƒÅ¡Ã‹â€ "
                                     ],
                        "answers":  {
                                        "english":  "The thyroid gland produces metabolic hormones evaluated through TSH and thyroid panel blood tests interpreted by a clinician.",
@@ -233,8 +233,8 @@
                                         "hb count",
                                         "low hb",
                                         "high hb",
-                                        "ÛÛŒÙ…ÙˆÚ¯Ù„ÙˆØ¨Ù†",
-                                        "Ø®ÙˆÙ† Ú©Ø§ Ø±Ù†Ú¯"
+                                        "Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Â ",
+                                        "ÃƒËœÃ‚Â®Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ ÃƒËœÃ‚Â±Ãƒâ„¢Ã¢â‚¬Â ÃƒÅ¡Ã‚Â¯"
                                     ],
                        "answers":  {
                                        "english":  "Hemoglobin is a protein in red blood cells that carries oxygen. A hemoglobin result is interpreted using the laboratory\u0027s reference range and factors such as age and sex. A clinician can explain what your result means.",
@@ -250,8 +250,8 @@
                                         "low platelets",
                                         "high platelets",
                                         "thrombocytes",
-                                        "Ù¾Ù„ÛŒÙ¹Ù„ÛŒÙ¹Ø³",
-                                        "Ø®ÙˆÙ† Ø¬Ù…Ø§Ù†Û’ ÙˆØ§Ù„Û’ Ø®Ù„ÛŒØ§Øª"
+                                        "Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â¹Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â³",
+                                        "ÃƒËœÃ‚Â®Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â¬Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ¢â‚¬â„¢ Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â®Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ÃƒËœÃ‚Âª"
                                     ],
                        "answers":  {
                                        "english":  "Platelets are small blood components that help blood clot and stop bleeding. A platelet count is usually included in a CBC. High or low results need interpretation alongside symptoms and other test results.",
@@ -266,8 +266,8 @@
                                         "red blood cells",
                                         "red blood cell count",
                                         "erythrocytes",
-                                        "Ø¢Ø± Ø¨ÛŒ Ø³ÛŒ",
-                                        "Ø³Ø±Ø® Ø®ÙˆÙ† Ú©Û’ Ø®Ù„ÛŒØ§Øª"
+                                        "ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â± ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™",
+                                        "ÃƒËœÃ‚Â³ÃƒËœÃ‚Â±ÃƒËœÃ‚Â® ÃƒËœÃ‚Â®Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â®Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ÃƒËœÃ‚Âª"
                                     ],
                        "answers":  {
                                        "english":  "Red blood cells carry oxygen from the lungs to the body\u0027s tissues. Their count is part of a CBC and is interpreted with hemoglobin, hematocrit, and the laboratory\u0027s reference range.",
@@ -283,8 +283,8 @@
                                         "white cell count",
                                         "leukocytes",
                                         "tlc count",
-                                        "ÚˆØ¨Ù„ÛŒÙˆ Ø¨ÛŒ Ø³ÛŒ",
-                                        "Ø³ÙÛŒØ¯ Ø®ÙˆÙ† Ú©Û’ Ø®Ù„ÛŒØ§Øª"
+                                        "ÃƒÅ¡Ã‹â€ ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‹â€  ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™",
+                                        "ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚ÂÃƒâ€ºÃ…â€™ÃƒËœÃ‚Â¯ ÃƒËœÃ‚Â®Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â®Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§ÃƒËœÃ‚Âª"
                                     ],
                        "answers":  {
                                        "english":  "White blood cells are part of the immune system and help the body respond to infections and other challenges. A WBC count is one part of a CBC; the result alone cannot identify a specific illness.",
@@ -300,7 +300,7 @@
                                         "hct",
                                         "pcv",
                                         "packed cell volume",
-                                        "ÛÛŒÙ…ÛŒÙ¹ÙˆÚ©Ø±Ù¹"
+                                        "Ãƒâ€ºÃ‚ÂÃƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â¹Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹"
                                     ],
                        "answers":  {
                                        "english":  "Hematocrit (HCT or PCV) is the proportion of blood volume made up of red blood cells. It is commonly reported in a CBC and should be interpreted with hemoglobin and other CBC measurements.",
@@ -315,7 +315,7 @@
                                         "serum creatinine",
                                         "creatinine level",
                                         "creatinin",
-                                        "Ú©Ø±ÛŒÙ¹ÛŒÙ†Ø§Ø¦Ù†"
+                                        "ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ„¢Ã¢â‚¬Â "
                                     ],
                        "answers":  {
                                        "english":  "Creatinine is a waste product produced by muscles and removed from the blood by the kidneys. Blood creatinine is used, along with other information, to estimate kidney filtration. One result alone does not establish a diagnosis.",
@@ -330,7 +330,7 @@
                                         "estimated glomerular filtration rate",
                                         "kidney filtration rate",
                                         "glomerular filtration",
-                                        "Ø§ÛŒ Ø¬ÛŒ Ø§ÛŒÙ Ø¢Ø±"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¬Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â±"
                                     ],
                        "answers":  {
                                        "english":  "eGFR is an estimate of how well the kidneys filter blood. It is calculated using blood creatinine and other factors. Clinicians interpret it with urine tests, previous results, and overall health.",
@@ -346,8 +346,8 @@
                                         "bun",
                                         "blood urea nitrogen",
                                         "urea level",
-                                        "ÛŒÙˆØ±ÛŒØ§",
-                                        "Ø¨ÛŒ ÛŒÙˆ Ø§ÛŒÙ†"
+                                        "Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â§",
+                                        "ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‹â€  ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â "
                                     ],
                        "answers":  {
                                        "english":  "Urea is a waste product formed when the body processes protein. Blood urea or BUN may be included in kidney-related testing. Hydration, diet, and other health factors can affect the result.",
@@ -365,9 +365,9 @@
                                         "sgot",
                                         "aspartate aminotransferase",
                                         "liver enzymes",
-                                        "Ø§Û’ Ø§ÛŒÙ„ Ù¹ÛŒ",
-                                        "Ø§ÛŒØ³ Ø¬ÛŒ Ù¾ÛŒ Ù¹ÛŒ",
-                                        "Ø§ÛŒØ³ Ø¬ÛŒ Ø§Ùˆ Ù¹ÛŒ"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ¢â‚¬â„¢ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾ Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™",
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³ ÃƒËœÃ‚Â¬Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã‚Â¾Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™",
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³ ÃƒËœÃ‚Â¬Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€  Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "ALT and AST are enzymes measured in blood tests. They can rise when liver cells or, in some situations, other tissues are affected. A clinician interprets them with other liver tests, history, and symptoms.",
@@ -383,7 +383,7 @@
                                         "direct bilirubin",
                                         "indirect bilirubin",
                                         "serum bilirubin",
-                                        "Ø¨Ù„ÛŒØ±ÙˆØ¨Ù†"
+                                        "ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Â "
                                     ],
                        "answers":  {
                                        "english":  "Bilirubin is a yellow substance produced when old red blood cells are broken down. The liver processes it. Bilirubin is measured in some liver and blood evaluations and needs interpretation with other findings.",
@@ -399,8 +399,8 @@
                                         "lipid test",
                                         "hdl ldl triglycerides",
                                         "cholesterol panel",
-                                        "Ù„Ù¾Úˆ Ù¾Ø±ÙˆÙØ§Ø¦Ù„",
-                                        "Ú©ÙˆÙ„ÛŒØ³Ù¹Ø±ÙˆÙ„ Ù¹ÛŒØ³Ù¹"
+                                        "Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã‚Â¾ÃƒÅ¡Ã‹â€  Ãƒâ„¢Ã‚Â¾ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã‚ÂÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ„¢Ã¢â‚¬Å¾",
+                                        "ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Å¾ Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹"
                                     ],
                        "answers":  {
                                        "english":  "A lipid profile measures blood fats, commonly total cholesterol, LDL, HDL, and triglycerides. It helps clinicians assess cardiovascular risk alongside other factors such as blood pressure, age, and medical history.",
@@ -414,8 +414,8 @@
                                         "hdl",
                                         "good cholesterol",
                                         "high density lipoprotein",
-                                        "Ø§ÛŒÚ† ÚˆÛŒ Ø§ÛŒÙ„",
-                                        "Ø§Ú†Ú¾Ø§ Ú©ÙˆÙ„ÛŒØ³Ù¹Ø±ÙˆÙ„"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã¢â‚¬Â  ÃƒÅ¡Ã‹â€ Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾",
+                                        "ÃƒËœÃ‚Â§ÃƒÅ¡Ã¢â‚¬Â ÃƒÅ¡Ã‚Â¾ÃƒËœÃ‚Â§ ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Å¾"
                                     ],
                        "answers":  {
                                        "english":  "HDL is often called \u0027good cholesterol\u0027 because it helps carry cholesterol away from tissues toward the liver. Its meaning is considered as part of the complete lipid profile and overall health picture.",
@@ -429,8 +429,8 @@
                                         "ldl",
                                         "bad cholesterol",
                                         "low density lipoprotein",
-                                        "Ø§ÛŒÙ„ ÚˆÛŒ Ø§ÛŒÙ„",
-                                        "Ø¨Ø±Ø§ Ú©ÙˆÙ„ÛŒØ³Ù¹Ø±ÙˆÙ„"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾ ÃƒÅ¡Ã‹â€ Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Å¾",
+                                        "ÃƒËœÃ‚Â¨ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã¢â‚¬Å¾"
                                     ],
                        "answers":  {
                                        "english":  "LDL carries cholesterol in the blood and is often called \u0027bad cholesterol\u0027 because higher levels can contribute to plaque in arteries. A clinician interprets LDL according to a person\u0027s overall risk.",
@@ -444,8 +444,8 @@
                                         "triglycerides",
                                         "triglyceride",
                                         "tg level",
-                                        "Ù¹Ø±Ø§Ø¦ÛŒ Ú¯Ù„ÛŒØ³Ø±Ø§Ø¦ÛŒÚˆØ²",
-                                        "Ù¹Ø±Ø§Ø¦Ú¯Ù„Ø³Ø±Ø§Ø¦ÛŒÚˆ"
+                                        "Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ ÃƒÅ¡Ã‚Â¯Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‹â€ ÃƒËœÃ‚Â²",
+                                        "Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦ÃƒÅ¡Ã‚Â¯Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â³ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‹â€ "
                                     ],
                        "answers":  {
                                        "english":  "Triglycerides are a type of fat in the blood used for energy storage. Their level is measured in a lipid profile and can be influenced by meals, health conditions, and other factors.",
@@ -460,8 +460,8 @@
                                         "thyroid stimulating hormone",
                                         "thyroid test",
                                         "tsh test",
-                                        "Ù¹ÛŒ Ø§ÛŒØ³ Ø§ÛŒÚ†",
-                                        "ØªÚ¾Ø§Ø¦ÛŒØ±Ø§Ø¦Úˆ Ù¹ÛŒØ³Ù¹"
+                                        "Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã¢â‚¬Â ",
+                                        "ÃƒËœÃ‚ÂªÃƒÅ¡Ã‚Â¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â±ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦ÃƒÅ¡Ã‹â€  Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹"
                                     ],
                        "answers":  {
                                        "english":  "TSH is a hormone that signals the thyroid gland. A TSH blood test is commonly used to assess thyroid function. It is often interpreted with free T4 and the person\u0027s symptoms and medical history.",
@@ -476,8 +476,8 @@
                                         "vit d",
                                         "25 oh vitamin d",
                                         "vitamin d test",
-                                        "ÙˆÙ¹Ø§Ù…Ù† ÚˆÛŒ",
-                                        "ÙˆÙ¹Ø§Ù…Ù† ÚˆÛŒ Ù¹ÛŒØ³Ù¹"
+                                        "Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‹â€ Ãƒâ€ºÃ…â€™",
+                                        "Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â  ÃƒÅ¡Ã‹â€ Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹"
                                     ],
                        "answers":  {
                                        "english":  "Vitamin D helps the body absorb calcium and supports bone and muscle health. A blood test may measure 25-hydroxyvitamin D. A clinician can interpret the result and advise whether any follow-up is needed.",
@@ -492,8 +492,8 @@
                                         "b12",
                                         "cobalamin",
                                         "b12 test",
-                                        "ÙˆÙ¹Ø§Ù…Ù† Ø¨ÛŒ 12",
-                                        "ÙˆÙ¹Ø§Ù…Ù† Ø¨ÛŒ Ø¨Ø§Ø±Û"
+                                        "Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ 12",
+                                        "Ãƒâ„¢Ã‹â€ Ãƒâ„¢Ã‚Â¹ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¨ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±Ãƒâ€ºÃ‚Â"
                                     ],
                        "answers":  {
                                        "english":  "Vitamin B12 supports healthy nerve function and the formation of red blood cells. A blood test may be used when deficiency is suspected. Results are interpreted with symptoms and other tests.",
@@ -509,8 +509,8 @@
                                         "iron test",
                                         "iron studies",
                                         "iron level",
-                                        "ÙÛŒØ±Ù¹ÛŒÙ†",
-                                        "Ø¢Ø¦Ø±Ù† Ù¹ÛŒØ³Ù¹"
+                                        "Ãƒâ„¢Ã‚ÂÃƒâ€ºÃ…â€™ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ",
+                                        "ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â¦ÃƒËœÃ‚Â±Ãƒâ„¢Ã¢â‚¬Â  Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹"
                                     ],
                        "answers":  {
                                        "english":  "Ferritin is a protein that stores iron. A ferritin blood test can help assess the body\u0027s iron stores, but inflammation and other conditions can affect the result. It is interpreted with blood count and other iron tests.",
@@ -526,8 +526,8 @@
                                         "urine routine",
                                         "urine r/e",
                                         "urine examination",
-                                        "Ù¾ÛŒØ´Ø§Ø¨ Ú©Ø§ Ù¹ÛŒØ³Ù¹",
-                                        "ÛŒÙˆØ±ÛŒÙ† Ù¹ÛŒØ³Ù¹"
+                                        "Ãƒâ„¢Ã‚Â¾Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â´ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨ ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§ Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹",
+                                        "Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â  Ãƒâ„¢Ã‚Â¹Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹"
                                     ],
                        "answers":  {
                                        "english":  "A urinalysis examines a urine sample for features such as colour, concentration, cells, protein, glucose, and other substances. It can provide useful information, but findings must be interpreted in context.",
@@ -543,8 +543,8 @@
                                         "crp",
                                         "c reactive protein",
                                         "inflammation test",
-                                        "Ø§ÛŒ Ø§ÛŒØ³ Ø¢Ø±",
-                                        "Ø³ÛŒ Ø¢Ø± Ù¾ÛŒ"
+                                        "ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³ ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â±",
+                                        "ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â± Ãƒâ„¢Ã‚Â¾Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "ESR and CRP are blood markers that can rise with inflammation. They are non-specific: they do not identify the cause on their own. Clinicians interpret them with symptoms, examination, and other tests.",
@@ -559,8 +559,8 @@
                                         "fasting glucose",
                                         "fbs test",
                                         "fasting sugar",
-                                        "Ø®Ø§Ù„ÛŒ Ù¾ÛŒÙ¹ Ø´ÙˆÚ¯Ø±",
-                                        "ÙØ§Ø³Ù¹Ù†Ú¯ Ø´ÙˆÚ¯Ø±"
+                                        "ÃƒËœÃ‚Â®ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã‚Â¾Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã‚Â¹ ÃƒËœÃ‚Â´Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯ÃƒËœÃ‚Â±",
+                                        "Ãƒâ„¢Ã‚ÂÃƒËœÃ‚Â§ÃƒËœÃ‚Â³Ãƒâ„¢Ã‚Â¹Ãƒâ„¢Ã¢â‚¬Â ÃƒÅ¡Ã‚Â¯ ÃƒËœÃ‚Â´Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯ÃƒËœÃ‚Â±"
                                     ],
                        "answers":  {
                                        "english":  "A fasting blood glucose test measures blood sugar after a period without eating, according to the laboratory\u0027s instructions. Interpretation depends on the test conditions and clinical guidance; one result may need confirmation.",
@@ -575,8 +575,8 @@
                                         "rbs",
                                         "random glucose",
                                         "random sugar test",
-                                        "Ø±ÛŒÙ†ÚˆÙ… Ø´ÙˆÚ¯Ø±",
-                                        "Ø¢Ø± Ø¨ÛŒ Ø§ÛŒØ³"
+                                        "ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ÃƒÅ¡Ã‹â€ Ãƒâ„¢Ã¢â‚¬Â¦ ÃƒËœÃ‚Â´Ãƒâ„¢Ã‹â€ ÃƒÅ¡Ã‚Â¯ÃƒËœÃ‚Â±",
+                                        "ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â± ÃƒËœÃ‚Â¨Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â§Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Â³"
                                     ],
                        "answers":  {
                                        "english":  "A random blood glucose test measures blood sugar at the time the sample is taken, without requiring a fasting period. Meals, timing, symptoms, and other factors affect interpretation.",
@@ -591,8 +591,8 @@
                                         "high temperature",
                                         "bukhar",
                                         "temperature",
-                                        "Ø¨Ø®Ø§Ø±",
-                                        "ØªÛŒØ² Ø¨Ø®Ø§Ø±"
+                                        "ÃƒËœÃ‚Â¨ÃƒËœÃ‚Â®ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±",
+                                        "ÃƒËœÃ‚ÂªÃƒâ€ºÃ…â€™ÃƒËœÃ‚Â² ÃƒËœÃ‚Â¨ÃƒËœÃ‚Â®ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±"
                                     ],
                        "answers":  {
                                        "english":  "Fever is a temporary rise in body temperature and can occur with infections and other conditions. Rest and fluids may help comfort, but persistent, severe, or worrying symptoms should be assessed by a healthcare professional. Seek urgent help for difficulty breathing, confusion, or a seizure.",
@@ -609,8 +609,8 @@
                                         "sneezing",
                                         "nazla",
                                         "zukam",
-                                        "Ù†Ø²Ù„Û",
-                                        "Ø²Ú©Ø§Ù…"
+                                        "Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â²Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ‚Â",
+                                        "ÃƒËœÃ‚Â²ÃƒÅ¡Ã‚Â©ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â¦"
                                     ],
                        "answers":  {
                                        "english":  "The common cold is usually a mild viral infection affecting the nose and throat. Symptoms can include a runny nose, sneezing, and sore throat. Seek medical advice if symptoms are severe, prolonged, or breathing becomes difficult.",
@@ -625,8 +625,8 @@
                                         "dehydrated",
                                         "water loss",
                                         "pani ki kami",
-                                        "Ù¾Ø§Ù†ÛŒ Ú©ÛŒ Ú©Ù…ÛŒ",
-                                        "Ø¬Ø³Ù… Ù…ÛŒÚº Ù¾Ø§Ù†ÛŒ Ú©ÛŒ Ú©Ù…ÛŒ"
+                                        "Ãƒâ„¢Ã‚Â¾ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ…â€™ ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™",
+                                        "ÃƒËœÃ‚Â¬ÃƒËœÃ‚Â³Ãƒâ„¢Ã¢â‚¬Â¦ Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™ÃƒÅ¡Ã‚Âº Ãƒâ„¢Ã‚Â¾ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ…â€™ ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™ ÃƒÅ¡Ã‚Â©Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ€ºÃ…â€™"
                                     ],
                        "answers":  {
                                        "english":  "Dehydration occurs when the body loses more fluid than it takes in. Thirst, dark urine, and reduced urination can be signs. Severe weakness, confusion, fainting, or inability to keep fluids down needs prompt medical attention.",
@@ -642,8 +642,8 @@
                                         "healthy sleep",
                                         "neend",
                                         "sleep routine",
-                                        "Ù†ÛŒÙ†Ø¯",
-                                        "Ø§Ú†Ú¾ÛŒ Ù†ÛŒÙ†Ø¯"
+                                        "Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â¯",
+                                        "ÃƒËœÃ‚Â§ÃƒÅ¡Ã¢â‚¬Â ÃƒÅ¡Ã‚Â¾Ãƒâ€ºÃ…â€™ Ãƒâ„¢Ã¢â‚¬Â Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â¯"
                                     ],
                        "answers":  {
                                        "english":  "Healthy sleep supports learning, mood, and general wellbeing. A regular sleep schedule, a calm bedtime routine, and limiting late caffeine and screens may help. Ongoing sleep problems can be discussed with a healthcare professional.",
@@ -658,8 +658,8 @@
                                         "healthy diet",
                                         "nutrition",
                                         "balanced nutrition",
-                                        "ØºØ°Ø§Ø¦ÛŒØª",
-                                        "Ù…ØªÙˆØ§Ø²Ù† ØºØ°Ø§"
+                                        "ÃƒËœÃ‚ÂºÃƒËœÃ‚Â°ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¦Ãƒâ€ºÃ…â€™ÃƒËœÃ‚Âª",
+                                        "Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â²Ãƒâ„¢Ã¢â‚¬Â  ÃƒËœÃ‚ÂºÃƒËœÃ‚Â°ÃƒËœÃ‚Â§"
                                     ],
                        "answers":  {
                                        "english":  "Balanced nutrition means eating a variety of foods that provide energy and nutrients, including vegetables, fruits, grains, protein sources, and adequate fluids. Individual needs vary; avoid extreme diets and seek qualified advice for special health needs.",
@@ -676,8 +676,8 @@
                                         "normal values",
                                         "high low flag",
                                         "reference values",
-                                        "Ù†Ø§Ø±Ù…Ù„ Ø±ÛŒÙ†Ø¬",
-                                        "Ø­ÙˆØ§Ù„Û Ø¬Ø§ØªÛŒ Ø­Ø¯"
+                                        "Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â§ÃƒËœÃ‚Â±Ãƒâ„¢Ã¢â‚¬Â¦Ãƒâ„¢Ã¢â‚¬Å¾ ÃƒËœÃ‚Â±Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â¬",
+                                        "ÃƒËœÃ‚Â­Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ€ºÃ‚Â ÃƒËœÃ‚Â¬ÃƒËœÃ‚Â§ÃƒËœÃ‚ÂªÃƒâ€ºÃ…â€™ ÃƒËœÃ‚Â­ÃƒËœÃ‚Â¯"
                                     ],
                        "answers":  {
                                        "english":  "A laboratory reference range is a guide based on the methods and population used by that lab. Ranges can differ between laboratories and people. A result outside the range does not automatically mean disease; discuss it with a clinician.",
@@ -693,8 +693,8 @@
                                         "wrong report reading",
                                         "image report reading",
                                         "scanned report",
-                                        "Ø±Ù¾ÙˆØ±Ù¹ Ø§Ø³Ú©ÛŒÙ†",
-                                        "Ø§Ùˆ Ø³ÛŒ Ø¢Ø±"
+                                        "ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¾Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â±Ãƒâ„¢Ã‚Â¹ ÃƒËœÃ‚Â§ÃƒËœÃ‚Â³ÃƒÅ¡Ã‚Â©Ãƒâ€ºÃ…â€™Ãƒâ„¢Ã¢â‚¬Â ",
+                                        "ÃƒËœÃ‚Â§Ãƒâ„¢Ã‹â€  ÃƒËœÃ‚Â³Ãƒâ€ºÃ…â€™ ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â±"
                                     ],
                        "answers":  {
                                        "english":  "OCR is software that converts text in an image or scanned document into editable text. It can misread numbers, decimal points, units, and table columns. Always compare extracted values with the original report before relying on them.",

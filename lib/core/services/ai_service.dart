@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../ai/kb/medvault_medical_kb.dart';
@@ -43,7 +44,7 @@ class ChatMessage {
 }
 
 class AIService {
-  static final Future<MedVaultV55Engine> _engine = MedVaultV55Engine.load();
+  static final Future<String> _modelJson = rootBundle.loadString('assets/ai/medvault_v55.json');
 
   // Optional Qwen backend running on your laptop over local Wi-Fi LAN.
   static const String _backendUrl = 'http://192.168.1.2:8000/chat';
@@ -134,33 +135,42 @@ class AIService {
       return _answerFromReport(cleanPrompt, reportContext);
     }
 
-    // Load engine first to detect response language (instance method call on engine)
-    final engine = await _engine;
-    final lang = engine.detectResponseLanguage(cleanPrompt);
+    // Detect language and search the Medical KB before loading V5.5.
+    final lang = MedVaultV55Engine.detectLanguage(cleanPrompt);
 
-    // 2. Check MedVault Medical KB for common educational medical topics (MRI, CT, Blood Pressure, Diabetes, etc.)
+    debugPrint('MedVault AI | Detected language: $lang');
+
     try {
       final kb = await MedVaultMedicalKB.load();
       final kbAnswer = kb.search(cleanPrompt, language: lang);
+
       if (kbAnswer != null) {
         debugPrint('MedVault Medical KB match found ($lang).');
         return kbAnswer;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('MedVault Medical KB search error: $e');
+      debugPrintStack(stackTrace: stackTrace);
     }
 
-    // 3. Fallback to existing V5.5 local engine
-    final result = engine.ask(cleanPrompt);
+    // Load the larger engine only when the KB has no matching topic.
+    // Run V5.5 processing away from the Flutter UI isolate.
+    final result = await compute<Map<String, String>, Map<String, dynamic>>(
+      medVaultV55BackgroundAsk,
+      {
+        'modelJson': await _modelJson,
+        'input': cleanPrompt,
+      },
+    );
 
     debugPrint(
       'MedVault V5.5 LOCAL | '
-      'accepted: ${result.accepted} | '
-      'score: ${result.score} | '
-      'margin: ${result.margin}',
+      'accepted: ${result['accepted']} | '
+      'score: ${result['score']} | '
+      'margin: ${result['margin']}',
     );
 
-    return result.answer;
+    return result['answer'] as String;
   }
 
   /// Attempts to get an answer from the optional Qwen backend.
@@ -286,11 +296,11 @@ class AIService {
       }
 
       if (lowerQuestion.contains('urdu mein jawab')) {
-        return 'رپورٹ کا خلاصہ:\n\n'
-            'OCR سے ${overviewLines.length} متنی سطریں حاصل ہوئی ہیں۔\n\n'
-            'اہم لیبارٹری معلومات:\n$findings\n\n'
-            'یہ معلومات OCR پر مبنی ہیں۔ ہر نتیجے، یونٹ اور ریفرنس رینج '
-            'کو اصل رپورٹ سے ضرور ملائیں۔ یہ تشخیص نہیں ہے۔';
+        return 'Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ ÃšÂ©Ã˜Â§ Ã˜Â®Ã™â€žÃ˜Â§Ã˜ÂµÃ›Â:\n\n'
+            'OCR Ã˜Â³Ã›â€™ ${overviewLines.length} Ã™â€¦Ã˜ÂªÃ™â€ Ã›Å’ Ã˜Â³Ã˜Â·Ã˜Â±Ã›Å’ÃšÂº Ã˜Â­Ã˜Â§Ã˜ÂµÃ™â€ž Ã›ÂÃ™Ë†Ã˜Â¦Ã›Å’ Ã›ÂÃ›Å’ÃšÂºÃ›â€\n\n'
+            'Ã˜Â§Ã›ÂÃ™â€¦ Ã™â€žÃ›Å’Ã˜Â¨Ã˜Â§Ã˜Â±Ã™Â¹Ã˜Â±Ã›Å’ Ã™â€¦Ã˜Â¹Ã™â€žÃ™Ë†Ã™â€¦Ã˜Â§Ã˜Âª:\n$findings\n\n'
+            'Ã›Å’Ã›Â Ã™â€¦Ã˜Â¹Ã™â€žÃ™Ë†Ã™â€¦Ã˜Â§Ã˜Âª OCR Ã™Â¾Ã˜Â± Ã™â€¦Ã˜Â¨Ã™â€ Ã›Å’ Ã›ÂÃ›Å’ÃšÂºÃ›â€ Ã›ÂÃ˜Â± Ã™â€ Ã˜ÂªÃ›Å’Ã˜Â¬Ã›â€™Ã˜Å’ Ã›Å’Ã™Ë†Ã™â€ Ã™Â¹ Ã˜Â§Ã™Ë†Ã˜Â± Ã˜Â±Ã›Å’Ã™ÂÃ˜Â±Ã™â€ Ã˜Â³ Ã˜Â±Ã›Å’Ã™â€ Ã˜Â¬ '
+            'ÃšÂ©Ã™Ë† Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã˜Â³Ã›â€™ Ã˜Â¶Ã˜Â±Ã™Ë†Ã˜Â± Ã™â€¦Ã™â€žÃ˜Â§Ã˜Â¦Ã›Å’ÃšÂºÃ›â€ Ã›Å’Ã›Â Ã˜ÂªÃ˜Â´Ã˜Â®Ã›Å’Ã˜Âµ Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã›ÂÃ›â€™Ã›â€';
       }
 
       return 'Medical Report Overview\n\n'
@@ -378,7 +388,7 @@ class AIService {
 
         if (numbers.isEmpty) continue;
 
-        final isRange = RegExp(r'\d\s*[-–—]\s*\d').hasMatch(candidate);
+        final isRange = RegExp(r'\d\s*[-Ã¢â‚¬â€œÃ¢â‚¬â€]\s*\d').hasMatch(candidate);
 
         if (isRange) continue;
 
@@ -394,8 +404,8 @@ class AIService {
           );
         } else if (isUrdu) {
           matchingRows.add(
-            'ممکنہ نتیجہ: $possibleResult\n'
-            'OCR کی مکمل سطر: $line',
+            'Ã™â€¦Ã™â€¦ÃšÂ©Ã™â€ Ã›Â Ã™â€ Ã˜ÂªÃ›Å’Ã˜Â¬Ã›Â: $possibleResult\n'
+            'OCR ÃšÂ©Ã›Å’ Ã™â€¦ÃšÂ©Ã™â€¦Ã™â€ž Ã˜Â³Ã˜Â·Ã˜Â±: $line',
           );
         } else {
           matchingRows.add(
@@ -410,7 +420,7 @@ class AIService {
           );
         } else if (isUrdu) {
           matchingRows.add(
-            'ٹیسٹ مل گیا، لیکن اسی سطر میں عددی نتیجے کی واضح شناخت نہیں ہو سکی:\n$line',
+            'Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹ Ã™â€¦Ã™â€ž ÃšÂ¯Ã›Å’Ã˜Â§Ã˜Å’ Ã™â€žÃ›Å’ÃšÂ©Ã™â€  Ã˜Â§Ã˜Â³Ã›Å’ Ã˜Â³Ã˜Â·Ã˜Â± Ã™â€¦Ã›Å’ÃšÂº Ã˜Â¹Ã˜Â¯Ã˜Â¯Ã›Å’ Ã™â€ Ã˜ÂªÃ›Å’Ã˜Â¬Ã›â€™ ÃšÂ©Ã›Å’ Ã™Ë†Ã˜Â§Ã˜Â¶Ã˜Â­ Ã˜Â´Ã™â€ Ã˜Â§Ã˜Â®Ã˜Âª Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã›ÂÃ™Ë† Ã˜Â³ÃšÂ©Ã›Å’:\n$line',
           );
         } else {
           matchingRows.add(
@@ -425,7 +435,7 @@ class AIService {
         return '"$testName" report mein nahi mila. Bara-e-karam asal report check karein.';
       }
       if (isUrdu) {
-        return '"$testName" نکالی گئی رپورٹ میں نہیں ملا۔ براہِ کرم اصل رپورٹ چیک کریں۔';
+        return '"$testName" Ã™â€ ÃšÂ©Ã˜Â§Ã™â€žÃ›Å’ ÃšÂ¯Ã˜Â¦Ã›Å’ Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã™â€¦Ã›Å’ÃšÂº Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã™â€¦Ã™â€žÃ˜Â§Ã›â€ Ã˜Â¨Ã˜Â±Ã˜Â§Ã›ÂÃ™Â ÃšÂ©Ã˜Â±Ã™â€¦ Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ãšâ€ Ã›Å’ÃšÂ© ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€';
       }
       return 'I could not find "$testName" in the extracted report. Please check the original document.';
     }
@@ -439,9 +449,9 @@ class AIService {
     }
 
     if (isUrdu) {
-      return '**$testName کے لیے OCR سے حاصل شدہ معلومات:**\n\n'
+      return '**$testName ÃšÂ©Ã›â€™ Ã™â€žÃ›Å’Ã›â€™ OCR Ã˜Â³Ã›â€™ Ã˜Â­Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â´Ã˜Â¯Ã›Â Ã™â€¦Ã˜Â¹Ã™â€žÃ™Ë†Ã™â€¦Ã˜Â§Ã˜Âª:**\n\n'
           '$findings\n\n'
-          '**اہم وضاحت:** ممکنہ نتیجہ OCR کالم کی شناخت پر مبنی ہے، طبی طور پر تصدیق شدہ نہیں۔ نتیجہ، یونٹ اور ریفرنس رینج اصل رپورٹ سے ملائیں۔ یہ تشخیص نہیں ہے۔';
+          '**Ã˜Â§Ã›ÂÃ™â€¦ Ã™Ë†Ã˜Â¶Ã˜Â§Ã˜Â­Ã˜Âª:** Ã™â€¦Ã™â€¦ÃšÂ©Ã™â€ Ã›Â Ã™â€ Ã˜ÂªÃ›Å’Ã˜Â¬Ã›Â OCR ÃšÂ©Ã˜Â§Ã™â€žÃ™â€¦ ÃšÂ©Ã›Å’ Ã˜Â´Ã™â€ Ã˜Â§Ã˜Â®Ã˜Âª Ã™Â¾Ã˜Â± Ã™â€¦Ã˜Â¨Ã™â€ Ã›Å’ Ã›ÂÃ›â€™Ã˜Å’ Ã˜Â·Ã˜Â¨Ã›Å’ Ã˜Â·Ã™Ë†Ã˜Â± Ã™Â¾Ã˜Â± Ã˜ÂªÃ˜ÂµÃ˜Â¯Ã›Å’Ã™â€š Ã˜Â´Ã˜Â¯Ã›Â Ã™â€ Ã›ÂÃ›Å’ÃšÂºÃ›â€ Ã™â€ Ã˜ÂªÃ›Å’Ã˜Â¬Ã›ÂÃ˜Å’ Ã›Å’Ã™Ë†Ã™â€ Ã™Â¹ Ã˜Â§Ã™Ë†Ã˜Â± Ã˜Â±Ã›Å’Ã™ÂÃ˜Â±Ã™â€ Ã˜Â³ Ã˜Â±Ã›Å’Ã™â€ Ã˜Â¬ Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã˜Â³Ã›â€™ Ã™â€¦Ã™â€žÃ˜Â§Ã˜Â¦Ã›Å’ÃšÂºÃ›â€ Ã›Å’Ã›Â Ã˜ÂªÃ˜Â´Ã˜Â®Ã›Å’Ã˜Âµ Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã›ÂÃ›â€™Ã›â€';
     }
 
     return '**OCR findings for $testName:**\n\n'
@@ -523,7 +533,7 @@ class AIService {
         return 'Bara-e-karam report mein kisi khaas test, value, unit ya alfaaz ke bare mein poochein.';
       }
       if (isUrdu) {
-        return 'براہِ کرم رپورٹ میں کسی مخصوص ٹیسٹ، قدر، یونٹ یا عبارت کے بارے میں سوال کریں۔';
+        return 'Ã˜Â¨Ã˜Â±Ã˜Â§Ã›ÂÃ™Â ÃšÂ©Ã˜Â±Ã™â€¦ Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã™â€¦Ã›Å’ÃšÂº ÃšÂ©Ã˜Â³Ã›Å’ Ã™â€¦Ã˜Â®Ã˜ÂµÃ™Ë†Ã˜Âµ Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹Ã˜Å’ Ã™â€šÃ˜Â¯Ã˜Â±Ã˜Å’ Ã›Å’Ã™Ë†Ã™â€ Ã™Â¹ Ã›Å’Ã˜Â§ Ã˜Â¹Ã˜Â¨Ã˜Â§Ã˜Â±Ã˜Âª ÃšÂ©Ã›â€™ Ã˜Â¨Ã˜Â§Ã˜Â±Ã›â€™ Ã™â€¦Ã›Å’ÃšÂº Ã˜Â³Ã™Ë†Ã˜Â§Ã™â€ž ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€';
       }
       return 'Please ask about a specific test name, value, unit, or phrase in your report.';
     }
@@ -543,7 +553,7 @@ class AIService {
         return 'Report mein mutaliqa alfaaz nahi mile. Report mein likhe hue bilkul wohi alfaaz istemal karke dobara poochein.';
       }
       if (isUrdu) {
-        return 'رپورٹ میں متعلقہ عبارت نہیں ملی۔ دوبارہ سوال کرتے وقت رپورٹ میں درج اصل الفاظ استعمال کریں۔';
+        return 'Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã™â€¦Ã›Å’ÃšÂº Ã™â€¦Ã˜ÂªÃ˜Â¹Ã™â€žÃ™â€šÃ›Â Ã˜Â¹Ã˜Â¨Ã˜Â§Ã˜Â±Ã˜Âª Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã™â€¦Ã™â€žÃ›Å’Ã›â€ Ã˜Â¯Ã™Ë†Ã˜Â¨Ã˜Â§Ã˜Â±Ã›Â Ã˜Â³Ã™Ë†Ã˜Â§Ã™â€ž ÃšÂ©Ã˜Â±Ã˜ÂªÃ›â€™ Ã™Ë†Ã™â€šÃ˜Âª Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã™â€¦Ã›Å’ÃšÂº Ã˜Â¯Ã˜Â±Ã˜Â¬ Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â§Ã™â€žÃ™ÂÃ˜Â§Ã˜Â¸ Ã˜Â§Ã˜Â³Ã˜ÂªÃ˜Â¹Ã™â€¦Ã˜Â§Ã™â€ž ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€';
       }
       return 'I could not find a clear matching phrase in your report. Try using the exact wording printed in the document.';
     }
@@ -577,9 +587,9 @@ class AIService {
     }
 
     if (isUrdu) {
-      return '**آپ کی رپورٹ میں ملنے والی عبارت:**\n\n'
+      return '**Ã˜Â¢Ã™Â¾ ÃšÂ©Ã›Å’ Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã™â€¦Ã›Å’ÃšÂº Ã™â€¦Ã™â€žÃ™â€ Ã›â€™ Ã™Ë†Ã˜Â§Ã™â€žÃ›Å’ Ã˜Â¹Ã˜Â¨Ã˜Â§Ã˜Â±Ã˜Âª:**\n\n'
           '$safeResult\n\n'
-          '**اہم:** یہ OCR سے حاصل شدہ سطریں ہیں، تصدیق شدہ طبی تشریح نہیں۔ درستگی کے لیے اصل رپورٹ چیک کریں۔ یہ تشخیص نہیں ہے۔';
+          '**Ã˜Â§Ã›ÂÃ™â€¦:** Ã›Å’Ã›Â OCR Ã˜Â³Ã›â€™ Ã˜Â­Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â´Ã˜Â¯Ã›Â Ã˜Â³Ã˜Â·Ã˜Â±Ã›Å’ÃšÂº Ã›ÂÃ›Å’ÃšÂºÃ˜Å’ Ã˜ÂªÃ˜ÂµÃ˜Â¯Ã›Å’Ã™â€š Ã˜Â´Ã˜Â¯Ã›Â Ã˜Â·Ã˜Â¨Ã›Å’ Ã˜ÂªÃ˜Â´Ã˜Â±Ã›Å’Ã˜Â­ Ã™â€ Ã›ÂÃ›Å’ÃšÂºÃ›â€ Ã˜Â¯Ã˜Â±Ã˜Â³Ã˜ÂªÃšÂ¯Ã›Å’ ÃšÂ©Ã›â€™ Ã™â€žÃ›Å’Ã›â€™ Ã˜Â§Ã˜ÂµÃ™â€ž Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ãšâ€ Ã›Å’ÃšÂ© ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€ Ã›Å’Ã›Â Ã˜ÂªÃ˜Â´Ã˜Â®Ã›Å’Ã˜Âµ Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã›ÂÃ›â€™Ã›â€';
     }
 
     return '**Matching text found in your report:**\n\n'

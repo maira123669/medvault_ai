@@ -613,28 +613,77 @@ class _AIAssistantScreenState extends State<AIAssistantScreen>
 
   Widget _buildModeSelectorBar(String lang) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       color: Theme.of(context).cardColor,
-      child: Row(
-        children: [
-          const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.teal),
-          const SizedBox(width: 8),
-          const Text('AI Mode:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.muted)),
-          const SizedBox(width: 10),
-          SegmentedButton<AiMode>(
-            segments: [
-              ButtonSegment(value: AiMode.automatic, label: Text(AppStrings.get(lang, 'auto_mode'), style: const TextStyle(fontSize: 11))),
-              ButtonSegment(value: AiMode.online, label: Text(AppStrings.get(lang, 'online_mode'), style: const TextStyle(fontSize: 11))),
-              ButtonSegment(value: AiMode.offline, label: Text(AppStrings.get(lang, 'offline_mode'), style: const TextStyle(fontSize: 11))),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 420;
+
+          return Row(
+            children: [
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 16,
+                color: AppColors.teal,
+              ),
+              const SizedBox(width: 6),
+              if (!compact) ...[
+                const Text(
+                  'AI Mode:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.muted,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: SegmentedButton<AiMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: AiMode.automatic,
+                      label: Text(
+                        AppStrings.get(lang, 'auto_mode'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: AiMode.online,
+                      label: Text(
+                        AppStrings.get(lang, 'online_mode'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: AiMode.offline,
+                      label: Text(
+                        AppStrings.get(lang, 'offline_mode'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ],
+                  selected: {_currentAiMode},
+                  onSelectionChanged: (value) {
+                    setState(() => _currentAiMode = value.first);
+                  },
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ),
             ],
-            selected: {_currentAiMode},
-            onSelectionChanged: (val) => setState(() => _currentAiMode = val.first),
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

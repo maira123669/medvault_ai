@@ -1,4 +1,4 @@
-import '../care_assist/care_assist_screen.dart';
+﻿import '../care_assist/care_assist_screen.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -17,6 +17,7 @@ import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
 import '../services/health_services_screen.dart';
 import '../settings/settings_screen.dart';
+import '../notifications/notification_center_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
@@ -347,6 +348,27 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: 'Notifications',
+            onPressed: () => _open(context, const NotificationCenterScreen()),
+            icon: Container(
+              height: 42,
+              width: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).cardColor,
+                border: Border.all(color: AppColors.border),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.notifications_none_rounded,
+                color: Theme.of(context).colorScheme.onSurface,
+                size: 20,
+              ),
+            ),
+          ),
+          const SizedBox(width: 2),
+          IconButton(
+            tooltip: 'Settings',
             onPressed: () => _open(context, const SettingsScreen()),
             icon: Container(
               height: 42,
@@ -1072,7 +1094,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              '${_formatDate(date)} â€¢ ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1182,7 +1204,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '$category • ${_formatDate(date)}',
+                      '$category â€¢ ${_formatDate(date)}',
                       style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                     trailing: const Icon(
@@ -1443,3 +1465,4 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+

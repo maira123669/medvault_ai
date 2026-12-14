@@ -39,6 +39,7 @@ class _HealthServicesScreenState extends State<HealthServicesScreen>
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -190,6 +191,7 @@ class _NearbyHospitalsTabState extends State<_NearbyHospitalsTab> {
     }
   }
 
+  @override
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -673,6 +675,7 @@ class _HomeNursingTabState extends State<_HomeNursingTab> {
     }
   }
 
+  @override
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -1532,6 +1535,33 @@ class _MedicineRemindersTabState extends State<_MedicineRemindersTab> {
     }
   }
 
+  Widget _adherenceStat(
+    String label,
+    int value,
+    Color color, {
+    String suffix = '',
+  }) {
+    return Column(
+      children: [
+        Text(
+          '$value$suffix',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 10,
+            color: AppColors.muted,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_user == null) {
@@ -1548,6 +1578,82 @@ class _MedicineRemindersTabState extends State<_MedicineRemindersTab> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
           children: [
+              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: _doseCollection
+                    .where('scheduledDate', isEqualTo: _todayKey())
+                    .snapshots(),
+                builder: (context, doseSnapshot) {
+                  final doseDocs = doseSnapshot.data?.docs ?? [];
+                  final medicineIds = docs.map((doc) => doc.id).toSet();
+
+                  final matchingDoses = doseDocs
+                      .where((dose) => medicineIds.contains(
+                            dose.data()['medicineId']?.toString(),
+                          ))
+                      .toList();
+
+                  final takenCount = matchingDoses
+                      .where((dose) => dose.data()['status'] == 'taken')
+                      .length;
+
+                  final skippedCount = matchingDoses
+                      .where((dose) => dose.data()['status'] == 'skipped')
+                      .length;
+
+                  final totalCount = docs.length;
+                  final pendingCount =
+                      (totalCount - takenCount - skippedCount).clamp(0, totalCount);
+
+                  final adherence = totalCount == 0
+                      ? 0
+                      : ((takenCount / totalCount) * 100).round();
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 18),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "TODAY'S ADHERENCE",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _adherenceStat('Taken', takenCount, AppColors.teal),
+                            _adherenceStat('Skipped', skippedCount, Colors.red),
+                            _adherenceStat('Pending', pendingCount, Colors.orange),
+                            _adherenceStat('Adherence', adherence, Colors.green,
+                                suffix: '%'),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: LinearProgressIndicator(
+                            value: totalCount == 0 ? 0 : takenCount / totalCount,
+                            minHeight: 8,
+                            backgroundColor: AppColors.border,
+                            color: AppColors.teal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1745,6 +1851,7 @@ class _EmergencyRescueTab extends StatelessWidget {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -1821,6 +1928,7 @@ class _EmergencyRescueTab extends StatelessWidget {
     );
   }
 }
+
 
 
 

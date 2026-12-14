@@ -1217,8 +1217,9 @@ class _MedicineRemindersTabState extends State<_MedicineRemindersTab> {
     required String status,
   }) async {
     if (_user == null) return;
-
     if (status != 'taken' && status != 'skipped') return;
+
+    final medicineName = medicine['name']?.toString() ?? 'Medicine';
 
     try {
       final date = _todayKey();
@@ -1226,11 +1227,30 @@ class _MedicineRemindersTabState extends State<_MedicineRemindersTab> {
 
       await _doseCollection.doc(recordId).set({
         'medicineId': medicineId,
-        'medicineName': medicine['name']?.toString() ?? 'Medicine',
+        'medicineName': medicineName,
         'status': status,
         'scheduledDate': date,
         'recordedAt': FieldValue.serverTimestamp(),
       });
+
+      try {
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(_user!.uid)
+            .collection('notifications')
+            .add({
+          'title': status == 'taken'
+              ? 'Dose marked as taken'
+              : 'Dose marked as skipped',
+          'body': '$medicineName dose was marked as $status.',
+          'type': 'medicine_dose',
+          'relatedId': medicineId,
+          'createdAt': FieldValue.serverTimestamp(),
+          'read': false,
+        });
+      } catch (historyError) {
+        debugPrint('Dose history notification error: $historyError');
+      }
 
       if (!mounted) return;
 
@@ -1250,7 +1270,6 @@ class _MedicineRemindersTabState extends State<_MedicineRemindersTab> {
       );
     }
   }
-
   Future<void> _addOrEditMedicine({
     String? docId,
     Map<String, dynamic>? oldData,

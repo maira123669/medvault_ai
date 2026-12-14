@@ -347,24 +347,48 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () => _open(context, const NotificationCenterScreen()),
-            icon: Container(
-              height: 42,
-              width: 42,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Theme.of(context).cardColor,
-                border: Border.all(color: AppColors.border),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.notifications_none_rounded,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 20,
-              ),
-            ),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .collection('notifications')
+                .where('read', isEqualTo: false)
+                .snapshots(),
+            builder: (context, snapshot) {
+              final count = snapshot.data?.docs.length ?? 0;
+              return IconButton(
+                tooltip: count > 0 ? '$count unread notifications' : 'Notifications',
+                onPressed: () => _open(context, const NotificationCenterScreen()),
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      height: 42,
+                      width: 42,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Theme.of(context).cardColor,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(Icons.notifications_none_rounded, color: Theme.of(context).colorScheme.onSurface, size: 20),
+                    ),
+                    if (count > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+                          alignment: Alignment.center,
+                          child: Text(count > 99 ? '99+' : '$count', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(width: 2),
           IconButton(
@@ -510,8 +534,6 @@ class HomeScreen extends StatelessWidget {
         final reports = reportSnapshot.data?.docs ?? [];
         final total = reports.length;
         final parsed = reports.where((doc) => _isParsed(doc.data())).length;
-        final normal = reports.where((doc) => _isNormal(doc.data())).length;
-        final attention = reports.where((doc) => _needsAttention(doc.data())).length;
 
         return GridView.count(
           crossAxisCount: 2,
@@ -537,28 +559,11 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.document_scanner_rounded,
               iconColor: AppColors.darkTeal,
             ),
-            _appleMetricTile(
-              context,
-              title: AppStrings.get(PreferencesService.instance.language, 'normal_results'),
-              value: '$normal',
-              unit: 'verified',
-              icon: Icons.check_circle_rounded,
-              iconColor: const Color(0xFF10B981),
-            ),
-            _appleMetricTile(
-              context,
-              title: AppStrings.get(PreferencesService.instance.language, 'attention_needed'),
-              value: '$attention',
-              unit: 'flagged',
-              icon: Icons.error_rounded,
-              iconColor: const Color(0xFFF59E0B),
-            ),
           ],
         );
       },
     );
   }
-
   Widget _appleMetricTile(
     BuildContext context, {
     required String title,
@@ -1094,7 +1099,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} â€¢ ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1204,7 +1209,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '$category â€¢ ${_formatDate(date)}',
+                      '$category • ${_formatDate(date)}',
                       style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                     trailing: const Icon(
@@ -1465,4 +1470,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+
+
 

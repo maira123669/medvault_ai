@@ -66,7 +66,8 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
-    if (!PreferencesService.instance.notificationsEnabled) {
+    final prefs = PreferencesService.instance;
+    if (!prefs.notificationsEnabled || !prefs.medicineNotificationsEnabled) {
       await cancelReminder(id);
       return false;
     }
@@ -130,6 +131,54 @@ class NotificationService {
     }
   }
 
+  static Future<bool> scheduleAppointmentReminder({
+    required int id,
+    required String doctorName,
+    required String specialty,
+    required DateTime appointmentTime,
+  }) async {
+    final prefs = PreferencesService.instance;
+    if (!prefs.notificationsEnabled || !prefs.appointmentRemindersEnabled) {
+      await cancelReminder(id);
+      return false;
+    }
+
+    try {
+      await initialize();
+      if (!_initialized) return false;
+
+      final tzAppointment = tz.TZDateTime.from(appointmentTime, tz.local);
+      final now = tz.TZDateTime.now(tz.local);
+
+      if (!tzAppointment.isAfter(now)) return false;
+
+      const details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'appointment_reminders',
+          'Appointment Reminders',
+          channelDescription: 'Scheduled doctor appointment reminders',
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+      );
+
+      await _plugin.zonedSchedule(
+        id: id,
+        title: 'Appointment: Dr. $doctorName',
+        body: 'Upcoming consultation ($specialty) scheduled at ${appointmentTime.hour}:${appointmentTime.minute.toString().padLeft(2, '0')}',
+        scheduledDate: tzAppointment,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint('Error scheduling appointment reminder: $e');
+      return false;
+    }
+  }
+
   static Future<void> cancelReminder(int id) async {
     try {
       await _plugin.cancel(id: id);
@@ -138,6 +187,31 @@ class NotificationService {
     }
   }
 
+  static Future<void> cancelMedicineReminders() async {
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final request in pending) {
+        if (request.title?.startsWith('Medicine Reminder:') ?? false) {
+          await _plugin.cancel(id: request.id);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error cancelling medicine reminders: $e');
+    }
+  }
+
+  static Future<void> cancelAppointmentReminders() async {
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final request in pending) {
+        if (request.title?.startsWith('Appointment:') ?? false) {
+          await _plugin.cancel(id: request.id);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error cancelling appointment reminders: $e');
+    }
+  }
   static Future<void> cancelAllReminders() async {
     try {
       await _plugin.cancelAll();
@@ -146,3 +220,4 @@ class NotificationService {
     }
   }
 }
+

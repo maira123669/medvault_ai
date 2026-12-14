@@ -7,20 +7,12 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/services/preferences_service.dart';
 import '../../core/services/hospital_finder_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/nursing_service.dart';
 
 String _healthText(String english, String romanUrdu, String urdu) {
-  switch (PreferencesService.instance.language) {
-    case 'urdu':
-      return urdu;
-    case 'roman_urdu':
-      return romanUrdu;
-    default:
-      return english;
-  }
+  return english;
 }
 
 class HealthServicesScreen extends StatefulWidget {
@@ -1749,4 +1741,7 @@ class _EmergencyRescueTab extends StatelessWidget {
     );
   }
 }
+
+
+
 

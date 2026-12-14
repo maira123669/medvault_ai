@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -32,14 +32,7 @@ class _UploadScreenState extends State<UploadScreen> {
   ];
 
   String _uploadText(String en, String roman, String urdu) {
-    switch (PreferencesService.instance.language) {
-      case 'urdu':
-        return urdu;
-      case 'roman_urdu':
-        return roman;
-      default:
-        return en;
-    }
+    return en;
   }
 
   String _categoryText(String category) {
@@ -868,3 +861,4 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 }
+

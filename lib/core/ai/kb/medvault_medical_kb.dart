@@ -166,34 +166,81 @@ class MedVaultMedicalKB {
     final cleanQuery = query.toLowerCase().trim();
     if (cleanQuery.isEmpty) return null;
 
+    final normalizedQuery = cleanQuery
+        .replaceAll(
+          RegExp(r'[^\p{L}\p{N}]+', unicode: true),
+          ' ',
+        )
+        .trim();
+
+    final queryWords = normalizedQuery
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .toSet();
+
+    if (queryWords.isEmpty) return null;
+
+    Map<String, dynamic>? bestTopic;
+    int bestScore = 0;
+
     for (final topic in _topics) {
       if (topic is! Map<String, dynamic>) continue;
+
       final keywords = List<String>.from(topic['keywords'] ?? []);
-      final answers = Map<String, dynamic>.from(topic['answers'] ?? {});
+      int topicScore = 0;
 
-      final matched = keywords.any((kw) {
-        final kwLower = kw.toLowerCase().trim();
-        if (kwLower.isEmpty) return false;
+      for (final keyword in keywords) {
+        final normalizedKeyword = keyword
+            .toLowerCase()
+            .trim()
+            .replaceAll(
+              RegExp(r'[^\p{L}\p{N}]+', unicode: true),
+              ' ',
+            )
+            .trim();
 
-        if (kwLower.length <= 3) {
-          final regex = RegExp(r'\b' + RegExp.escape(kwLower) + r'\b', caseSensitive: false);
-          return regex.hasMatch(cleanQuery);
+        if (normalizedKeyword.isEmpty) continue;
+
+        final keywordWords = normalizedKeyword
+            .split(RegExp(r'\s+'))
+            .where((word) => word.isNotEmpty)
+            .toSet();
+
+        if (keywordWords.isEmpty) continue;
+
+        if (normalizedQuery.contains(normalizedKeyword)) {
+          if (topicScore < 100) topicScore = 100;
+          continue;
         }
 
-        return cleanQuery.contains(kwLower);
-      });
+        if (keywordWords.every(queryWords.contains)) {
+          final score = 50 + keywordWords.length;
+          if (score > topicScore) topicScore = score;
+        }
+      }
 
-      if (matched) {
-        if (language == 'urdu' && answers.containsKey('urdu')) {
-          return answers['urdu'].toString();
-        }
-        if (language == 'roman_urdu' && answers.containsKey('roman_urdu')) {
-          return answers['roman_urdu'].toString();
-        }
-        return answers['english']?.toString() ?? answers.values.first.toString();
+      if (topicScore > bestScore) {
+        bestScore = topicScore;
+        bestTopic = topic;
       }
     }
 
-    return null;
+    if (bestTopic == null || bestScore < 51) return null;
+
+    final answers =
+        Map<String, dynamic>.from(bestTopic['answers'] ?? {});
+
+    final selectedLanguage = language.toLowerCase().trim();
+
+    if (selectedLanguage == 'urdu' && answers['urdu'] != null) {
+      return answers['urdu'].toString();
+    }
+
+    if (selectedLanguage == 'roman_urdu' &&
+        answers['roman_urdu'] != null) {
+      return answers['roman_urdu'].toString();
+    }
+
+    return answers['english']?.toString();
   }
 }

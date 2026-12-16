@@ -131,6 +131,95 @@ class ReportService {
   }
 
   // ---------------------------------------------------------
+  // FILE RESOLUTION (SHARED BY OPEN & SHARE)
+  // ---------------------------------------------------------
+
+  Future<File?> resolveReportFile(
+    Map<String, dynamic> data,
+    String reportId,
+  ) async {
+    final fileName = (data['fileName'] ?? 'Medical report').toString();
+    var localPath = (data['localPath'] ?? '').toString();
+
+    File? file;
+
+    // 1. Check supplied localPath
+    if (localPath.isNotEmpty) {
+      final localFile = File(localPath);
+      if (await localFile.exists()) {
+        file = localFile;
+      }
+    }
+
+    // 2. Check LocalReportStorage by reportId using authenticated user UID
+    if (file == null) {
+      final user = _auth.currentUser;
+      if (user != null) {
+        try {
+          final locals = await getLocalReports(user.uid);
+          final match = locals.firstWhere(
+            (item) =>
+                (item['reportId'] ?? item['report_id'] ?? '').toString() ==
+                reportId,
+            orElse: () => {},
+          );
+          if (match.isNotEmpty) {
+            final p = (match['localPath'] ?? '').toString();
+            if (p.isNotEmpty && await File(p).exists()) {
+              file = File(p);
+              if (match['structuredData'] != null &&
+                  data['structuredData'] == null) {
+                data['structuredData'] = match['structuredData'];
+              }
+            }
+          }
+        } catch (e) {
+          debugPrint('Local report resolution error: $e');
+        }
+      }
+    }
+
+    // 3. Fallback to storage directory check if localPath wasn't valid
+    if (file == null) {
+      final user = _auth.currentUser;
+      if (user != null) {
+        try {
+          final dir = await _getReportDirectory(user.uid);
+          final safeName = _safeFileName(fileName);
+          final fallbackFile = File('${dir.path}/${reportId}_$safeName');
+          if (await fallbackFile.exists()) {
+            file = fallbackFile;
+          }
+        } catch (_) {}
+      }
+    }
+
+    // 4. Cloud download fallback if downloadUrl exists
+    if (file == null) {
+      final downloadUrl = (data['downloadUrl'] ?? '').toString();
+      if (downloadUrl.isNotEmpty) {
+        try {
+          final temporaryDirectory = await getTemporaryDirectory();
+          final safeName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
+          final downloadedFile = File(
+            '${temporaryDirectory.path}/${reportId}_$safeName',
+          );
+          await FirebaseStorage.instance
+              .refFromURL(downloadUrl)
+              .writeToFile(downloadedFile);
+          if (await downloadedFile.exists()) {
+            file = downloadedFile;
+          }
+        } catch (e) {
+          debugPrint('Cloud download fallback error: $e');
+        }
+      }
+    }
+
+    return file;
+  }
+
+  // ---------------------------------------------------------
   // FILE PICKERS
   // ---------------------------------------------------------
 
@@ -714,30 +803,50 @@ class ReportService {
   // ---------------------------------------------------------
 
   Future<void> deleteReport(
-      String reportId,
-      String localPath, {
-        String? downloadUrl,
-      }) async {
-    // Delete older cloud files when a URL exists.
+    String uid,
+    String reportId,
+    String localPath, {
+    String? downloadUrl,
+  }) async {
+    // 1. Delete encrypted SQLite metadata first
+    if (uid.isNotEmpty) {
+      try {
+        await LocalReportStorage.instance.deleteReport(
+          uid: uid,
+          reportId: reportId,
+        );
+      } catch (error) {
+        debugPrint('Local SQLite metadata deletion error: $error');
+      }
+    }
+
+    // 2. Delete local file copy if exists
+    if (localPath.isNotEmpty) {
+      try {
+        final file = File(localPath);
+        if (await file.exists()) {
+          await file.delete();
+        }
+      } catch (error) {
+        debugPrint('Local file deletion error: $error');
+      }
+    }
+
+    // 3. Delete cloud file if downloadUrl exists (best effort, unblock offline deletion)
     if (downloadUrl != null && downloadUrl.isNotEmpty) {
       try {
         await _storage.refFromURL(downloadUrl).delete();
       } catch (error) {
-        debugPrint('Old cloud file deletion skipped: $error');
+        debugPrint('Cloud storage deletion skipped/offline: $error');
       }
     }
 
-    // Delete local copy.
-    if (localPath.isNotEmpty) {
-      final file = File(localPath);
-
-      if (await file.exists()) {
-        await file.delete();
-      }
+    // 4. Delete Firestore metadata (best effort, unblock offline deletion)
+    try {
+      await _reports.doc(reportId).delete();
+    } catch (error) {
+      debugPrint('Firestore metadata deletion skipped/offline: $error');
     }
-
-    // Delete Firestore metadata.
-    await _reports.doc(reportId).delete();
   }
 }
 

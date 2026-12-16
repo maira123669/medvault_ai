@@ -1,107 +1,610 @@
 {
-  "version": "1.2",
-  "topics": [
-    {
-      "id": "mri",
-      "keywords": [
-        "mri",
-        "magnetic resonance imaging",
-        "mri scan",
-        "ایم آر آئی"
-      ],
-      "answers": {
-        "english": "MRI (Magnetic Resonance Imaging) is a medical imaging procedure that uses a strong magnetic field and radio waves to generate detailed 3D views of organs and internal body structures. Always discuss scan findings with your radiologist or physician.",
-        "roman_urdu": "MRI aik aisi imaging procedure hai jo strong magnetic field aur radio waves ka istemal kar ke jism ke andar ke organs aur tissues ki tafseeli tasweerein banati hai. Iske results ko apne doctor ke sath discuss karein.",
-        "urdu": "MRI (میگنیٹک ریزوننس امیجنگ) ایک طبی جانچ ہے جو جسم کے اندرونی اعضاء کی تفصیلی تصاویر فراہم کرتی ہے۔ اس کی رپورٹ پر ہمیشہ اپنے معالج سے مشورہ کریں۔"
-      }
-    },
-    {
-      "id": "ct_scan",
-      "keywords": [
-        "ct scan",
-        "computed tomography",
-        "cat scan",
-        "سی ٹی اسکین"
-      ],
-      "answers": {
-        "english": "A CT (Computed Tomography) scan is a diagnostic imaging test combining X-rays and computer processing to display cross-sectional educational views of tissues and bones. Consult your healthcare provider for clinical interpretation.",
-        "roman_urdu": "CT scan aik diagnostic imaging test hai jo X-rays aur computer processing ke zariye bones aur tissues ki cross-sectional views deta hai. Isay doctor ki guidance ke mutabiq samjhain.",
-        "urdu": "سی ٹی اسکین ایک تشخیصی ٹیسٹ ہے جو ہڈیوں اور بافتوں کی تفصیلی تراشی ہوئی تصاویر فراہم کرتا ہے۔ طبی تشریح کے لیے اپنے ڈاکٹر سے رجوع کریں۔"
-      }
-    },
-    {
-      "id": "xray",
-      "keywords": [
-        "x-ray",
-        "xray",
-        "x ray",
-        "chest x-ray",
-        "ایکس رے"
-      ],
-      "answers": {
-        "english": "An X-ray is an imaging test utilizing low-dose electromagnetic radiation to visualize skeletal structures and chest anatomy. Results should be reviewed by a qualified professional.",
-        "roman_urdu": "X-ray aik imaging test hai jo hiddiyon aur chest ki anatomy ko dekhne ke liye use hota hai. Iski report ko doctor se check karwayein.",
-        "urdu": "ایکس رے ہڈیوں اور سینے کی ساخت کا جائزہ لینے کا ایک ٹیسٹ ہے۔ اس کے نتائج کو کسی مستند ڈاکٹر سے لازمی دکھائیں۔"
-      }
-    },
-    {
-      "id": "ultrasound",
-      "keywords": [
-        "ultrasound",
-        "sonography",
-        "usg",
-        "الٹراساؤنڈ"
-      ],
-      "answers": {
-        "english": "An ultrasound uses reflected high-frequency sound waves for educational visualization of soft internal organs and fetal development during pregnancy.",
-        "roman_urdu": "Ultrasound sound waves ka istemal kar ke soft internal organs aur pregnancy ke doran checkup ke liye images banata hai.",
-        "urdu": "الٹراساؤنڈ آواز کی لہروں کا استعمال کرکے اندرونی اعضاء اور حمل کے دوران جائزے کے لیے تصاویر بناتا ہے۔"
-      }
-    },
-    {
-      "id": "ecg",
-      "keywords": [
-        "ecg",
-        "ekg",
-        "electrocardiogram",
-        "heart trace",
-        "ای سی جی"
-      ],
-      "answers": {
-        "english": "An ECG (Electrocardiogram) records electrical waveforms produced by the heart during each beat, helping physicians evaluate cardiac rhythm and electrical patterns. It does not provide a standalone diagnosis.",
-        "roman_urdu": "ECG dil ki electrical activity ko record karta hai taake doctor dil ki rhythm aur electrical patterns ka andaza laga sakein. Yeh aik standalone diagnosis nahi hai.",
-        "urdu": "ای سی جی (الیکٹرو کارڈیوگرام) دل کی برقی سرگرمی کو ریکارڈ کرتا ہے تاکہ معالج دل کی تال کا جائزہ لے سکیں۔ یہ اکیلے میں کوئی حتمی تشخیص نہیں ہے۔"
-      }
-    },
-    {
-      "id": "cbc",
-      "keywords": [
-        "cbc",
-        "complete blood count",
-        "cbc test",
-        "blood count",
-        "سی بی سی"
-      ],
-      "answers": {
-        "english": "A CBC (Complete Blood Count) is a laboratory blood test measuring cellular components including red blood cells, white blood cells, and platelets for educational health tracking.",
-        "roman_urdu": "CBC aik lab test hai jo red blood cells, white blood cells aur platelets ko measure karta hai. Isay doctor ki salah se interpret karein.",
-        "urdu": "سی بی سی خون کا ایک لیبارٹری ٹیسٹ ہے جو سرخ اور سفید خلیات اور پلیٹلیٹس کی پیمائش کرتا ہے۔"
-      }
-    },
-    {
-      "id": "blood_pressure",
-      "keywords": [
-        "blood pressure",
-        "bp",
-        "hypertension",
-        "high blood pressure",
-        "بلڈ پریشر"
-      ],
-      "answers": {
-        "english": "Blood pressure represents the measurement of circulating blood force against arterial walls. Standard reference ranges are typically below 120/80 mmHg, though individual targets vary under physician guidance.",
-        "roman_urdu": "Blood pressure (BP) khoon ke dabao ki measurement hai jo arteries par lagta hai. Standard reference range 120/80 mmHg se kam hoti hai, lekin doctor ki guidance zaroori hai.",
-        "urdu": "بلڈ پریشر شریانوں پر خون کے دباؤ کی پیمائش ہے۔ عام حوالہ جاتی حد 120/80 ملی میٹر مرکری سے کم ہوتی ہے، تاہم ڈاکٹر کی ہدایت اہم ہے۔"
-      }
-    }
-  ]
+    "version":  "1.2",
+    "topics":  [
+                   {
+                       "id":  "mri",
+                       "keywords":  [
+                                        "mri",
+                                        "magnetic resonance imaging",
+                                        "mri scan",
+                                        "ایم آر آئی"
+                                    ],
+                       "answers":  {
+                                       "english":  "MRI (Magnetic Resonance Imaging) is a medical imaging procedure that uses a strong magnetic field and radio waves to generate detailed 3D views of organs and internal body structures. Always discuss scan findings with your radiologist or physician.",
+                                       "roman_urdu":  "MRI aik aisi imaging procedure hai jo strong magnetic field aur radio waves ka istemal kar ke jism ke andar ke organs aur tissues ki tafseeli tasweerein banati hai. Iske results ko apne doctor ke sath discuss karein.",
+                                       "urdu":  "MRI (میگنیٹک ریزوننس امیجنگ) ایک طبی جانچ ہے جو جسم کے اندرونی اعضاء کی تفصیلی تصاویر فراہم کرتی ہے۔ اس کی رپورٹ پر ہمیشہ اپنے معالج سے مشورہ کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "ct_scan",
+                       "keywords":  [
+                                        "ct scan",
+                                        "computed tomography",
+                                        "cat scan",
+                                        "سی ٹی اسکین"
+                                    ],
+                       "answers":  {
+                                       "english":  "A CT (Computed Tomography) scan is a diagnostic imaging test combining X-rays and computer processing to display cross-sectional educational views of tissues and bones. Consult your healthcare provider for clinical interpretation.",
+                                       "roman_urdu":  "CT scan aik diagnostic imaging test hai jo X-rays aur computer processing ke zariye bones aur tissues ki cross-sectional views deta hai. Isay doctor ki guidance ke mutabiq samjhain.",
+                                       "urdu":  "سی ٹی اسکین ایک تشخیصی ٹیسٹ ہے جو ہڈیوں اور بافتوں کی تفصیلی تراشی ہوئی تصاویر فراہم کرتا ہے۔ طبی تشریح کے لیے اپنے ڈاکٹر سے رجوع کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "xray",
+                       "keywords":  [
+                                        "x-ray",
+                                        "xray",
+                                        "x ray",
+                                        "chest x-ray",
+                                        "ایکس رے"
+                                    ],
+                       "answers":  {
+                                       "english":  "An X-ray is an imaging test utilizing low-dose electromagnetic radiation to visualize skeletal structures and chest anatomy. Results should be reviewed by a qualified professional.",
+                                       "roman_urdu":  "X-ray aik imaging test hai jo hiddiyon aur chest ki anatomy ko dekhne ke liye use hota hai. Iski report ko doctor se check karwayein.",
+                                       "urdu":  "ایکس رے ہڈیوں اور سینے کی ساخت کا جائزہ لینے کا ایک ٹیسٹ ہے۔ اس کے نتائج کو کسی مستند ڈاکٹر سے لازمی دکھائیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "ultrasound",
+                       "keywords":  [
+                                        "ultrasound",
+                                        "sonography",
+                                        "usg",
+                                        "الٹراساؤنڈ"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ultrasound uses reflected high-frequency sound waves for educational visualization of soft internal organs and fetal development during pregnancy.",
+                                       "roman_urdu":  "Ultrasound sound waves ka istemal kar ke soft internal organs aur pregnancy ke doran checkup ke liye images banata hai.",
+                                       "urdu":  "الٹراساؤنڈ آواز کی لہروں کا استعمال کرکے اندرونی اعضاء اور حمل کے دوران جائزے کے لیے تصاویر بناتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "ecg",
+                       "keywords":  [
+                                        "ecg",
+                                        "ekg",
+                                        "electrocardiogram",
+                                        "heart trace",
+                                        "ای سی جی"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ECG (Electrocardiogram) records electrical waveforms produced by the heart during each beat, helping physicians evaluate cardiac rhythm and electrical patterns. It does not provide a standalone diagnosis.",
+                                       "roman_urdu":  "ECG dil ki electrical activity ko record karta hai taake doctor dil ki rhythm aur electrical patterns ka andaza laga sakein. Yeh aik standalone diagnosis nahi hai.",
+                                       "urdu":  "ای سی جی (الیکٹرو کارڈیوگرام) دل کی برقی سرگرمی کو ریکارڈ کرتا ہے تاکہ معالج دل کی تال کا جائزہ لے سکیں۔ یہ اکیلے میں کوئی حتمی تشخیص نہیں ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "cbc",
+                       "keywords":  [
+                                        "cbc",
+                                        "complete blood count",
+                                        "cbc test",
+                                        "blood count",
+                                        "سی بی سی"
+                                    ],
+                       "answers":  {
+                                       "english":  "A CBC (Complete Blood Count) is a laboratory blood test measuring cellular components including red blood cells, white blood cells, and platelets for educational health tracking.",
+                                       "roman_urdu":  "CBC aik lab test hai jo red blood cells, white blood cells aur platelets ko measure karta hai. Isay doctor ki salah se interpret karein.",
+                                       "urdu":  "سی بی سی خون کا ایک لیبارٹری ٹیسٹ ہے جو سرخ اور سفید خلیات اور پلیٹلیٹس کی پیمائش کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "blood_pressure",
+                       "keywords":  [
+                                        "blood pressure",
+                                        "bp",
+                                        "hypertension",
+                                        "high blood pressure",
+                                        "بلڈ پریشر"
+                                    ],
+                       "answers":  {
+                                       "english":  "Blood pressure represents the measurement of circulating blood force against arterial walls. Standard reference ranges are typically below 120/80 mmHg, though individual targets vary under physician guidance.",
+                                       "roman_urdu":  "Blood pressure (BP) khoon ke dabao ki measurement hai jo arteries par lagta hai. Standard reference range 120/80 mmHg se kam hoti hai, lekin doctor ki guidance zaroori hai.",
+                                       "urdu":  "بلڈ پریشر شریانوں پر خون کے دباؤ کی پیمائش ہے۔ عام حوالہ جاتی حد 120/80 ملی میٹر مرکری سے کم ہوتی ہے، تاہم ڈاکٹر کی ہدایت اہم ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "anemia",
+                       "keywords":  [
+                                        "anemia",
+                                        "anaemia",
+                                        "iron deficiency anemia",
+                                        "low hemoglobin"
+                                    ],
+                       "answers":  {
+                                       "english":  "Anaemia is a condition in which the blood has insufficient healthy red blood cells or haemoglobin to carry oxygen effectively. Possible causes include iron, vitamin B12 or folate deficiency.",
+                                       "roman_urdu":  "Anaemia aik condition hai jismein khoon mein healthy red blood cells ya haemoglobin ki kami hoti hai. Iski mumkin wajah iron, vitamin B12 ya folate ki kami ho sakti hai.",
+                                       "urdu":  "خون کی کمی ایسی کیفیت ہے جس میں خون میں صحت مند سرخ خلیات یا ہیموگلوبن کم ہو جاتا ہے۔ اس کی ممکنہ وجوہات میں آئرن، وٹامن بی 12 یا فولیٹ کی کمی شامل ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "hemoglobin",
+                       "keywords":  [
+                                        "hemoglobin",
+                                        "haemoglobin",
+                                        "hb test",
+                                        "hb level"
+                                    ],
+                       "answers":  {
+                                       "english":  "Hemoglobin is a protein in red blood cells that carries oxygen from the lungs to the body. An Hb test measures its amount in blood.",
+                                       "roman_urdu":  "Hemoglobin red blood cells mein mojood protein hai jo lungs se oxygen jism tak pohanchata hai. Hb test khoon mein iski miktar measure karta hai.",
+                                       "urdu":  "ہیموگلوبن سرخ خون کے خلیات میں موجود ایک پروٹین ہے جو پھیپھڑوں سے آکسیجن جسم تک پہنچاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "rbc",
+                       "keywords":  [
+                                        "rbc",
+                                        "red blood cells",
+                                        "red blood cell count"
+                                    ],
+                       "answers":  {
+                                       "english":  "Red blood cells (RBCs) carry oxygen from the lungs to body tissues using haemoglobin. RBC count is part of a CBC test.",
+                                       "roman_urdu":  "RBC yani red blood cells khoon ke surkh cells hain jo haemoglobin ki madad se oxygen jism ke tissues tak le jate hain. RBC count CBC test ka hissa hai.",
+                                       "urdu":  "سرخ خون کے خلیات (RBCs) ہیموگلوبن کی مدد سے آکسیجن جسم کے مختلف حصوں تک پہنچاتے ہیں۔ ان کی گنتی CBC ٹیسٹ کا حصہ ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "wbc",
+                       "keywords":  [
+                                        "wbc",
+                                        "white blood cells",
+                                        "white blood cell count",
+                                        "leukocytes"
+                                    ],
+                       "answers":  {
+                                       "english":  "White blood cells (WBCs) are part of the immune system and help the body respond to infections and other threats.",
+                                       "roman_urdu":  "WBC yani white blood cells immune system ka hissa hain. Ye jism ko infections aur doosre harmful factors ke khilaf response dene mein madad karte hain.",
+                                       "urdu":  "سفید خون کے خلیات (WBCs) مدافعتی نظام کا حصہ ہیں اور جسم کو انفیکشن اور دیگر خطرات کے خلاف ردعمل دینے میں مدد کرتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "platelets",
+                       "keywords":  [
+                                        "platelets",
+                                        "platelet count",
+                                        "thrombocytes"
+                                    ],
+                       "answers":  {
+                                       "english":  "Platelets are small blood components that help form clots and control bleeding. A platelet count measures their number.",
+                                       "roman_urdu":  "Platelets khoon ke chotay components hain jo clot banane aur bleeding control karne mein madad dete hain. Platelet count inki tadaad measure karta hai.",
+                                       "urdu":  "پلیٹ لیٹس خون کے چھوٹے اجزاء ہیں جو خون جمنے اور خون بہنے کو روکنے میں مدد دیتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "hba1c",
+                       "keywords":  [
+                                        "hba1c",
+                                        "a1c",
+                                        "glycated hemoglobin"
+                                    ],
+                       "answers":  {
+                                       "english":  "HbA1c estimates average blood glucose over approximately the previous two to three months. It is commonly used to screen for and monitor diabetes.",
+                                       "roman_urdu":  "HbA1c taqreeban pichlay do se teen mahino ki average blood glucose ka andaza deta hai. Isay diabetes ki screening aur monitoring mein use kiya jata hai.",
+                                       "urdu":  "HbA1c تقریباً گزشتہ دو سے تین ماہ میں خون میں گلوکوز کی اوسط مقدار کا اندازہ دیتا ہے۔ اسے ذیابیطس کی جانچ اور نگرانی میں استعمال کیا جاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "diabetes",
+                       "keywords":  [
+                                        "diabetes",
+                                        "diabetes mellitus",
+                                        "sugar disease",
+                                        "blood sugar disease"
+                                    ],
+                       "answers":  {
+                                       "english":  "Diabetes is a long-term condition in which blood glucose remains higher than expected because the body does not make enough insulin or cannot use it effectively. Diagnosis requires appropriate medical testing.",
+                                       "roman_urdu":  "Diabetes aik long-term condition hai jismein blood glucose zyada reh sakta hai kyun ke jism insulin kam banata hai ya usay theek tarah use nahi kar pata.",
+                                       "urdu":  "ذیابیطس ایک طویل مدتی بیماری ہے جس میں خون میں گلوکوز زیادہ رہ سکتا ہے کیونکہ جسم انسولین مناسب مقدار میں نہیں بناتا یا اسے مؤثر طریقے سے استعمال نہیں کر پاتا۔"
+                                   }
+                   },
+                   {
+                       "id":  "glucose",
+                       "keywords":  [
+                                        "glucose",
+                                        "blood glucose",
+                                        "blood sugar",
+                                        "fasting blood sugar",
+                                        "fbs"
+                                    ],
+                       "answers":  {
+                                       "english":  "Glucose is a type of sugar that provides energy to the body\u0027s cells. Blood glucose tests measure the amount of glucose in the blood.",
+                                       "roman_urdu":  "Glucose aik qisam ki sugar hai jo cells ko energy deti hai. Blood glucose test khoon mein glucose ki miktar measure karta hai.",
+                                       "urdu":  "گلوکوز ایک قسم کی شکر ہے جو جسم کے خلیات کو توانائی فراہم کرتی ہے۔ بلڈ گلوکوز ٹیسٹ خون میں اس کی مقدار معلوم کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "cholesterol",
+                       "keywords":  [
+                                        "cholesterol",
+                                        "total cholesterol",
+                                        "lipid profile"
+                                    ],
+                       "answers":  {
+                                       "english":  "Cholesterol is a waxy substance used by the body to build cells and make certain hormones. A lipid profile measures cholesterol and other blood fats.",
+                                       "roman_urdu":  "Cholesterol aik wax jaisa madah hai jo cells aur kuch hormones banane mein use hota hai. Lipid profile cholesterol aur blood fats ko measure karta hai.",
+                                       "urdu":  "کولیسٹرول ایک چکنائی جیسا مادہ ہے جو جسم خلیات اور بعض ہارمونز بنانے کے لیے استعمال کرتا ہے۔ لپڈ پروفائل خون میں چکنائیوں کی پیمائش کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "hdl",
+                       "keywords":  [
+                                        "hdl",
+                                        "high density lipoprotein",
+                                        "good cholesterol"
+                                    ],
+                       "answers":  {
+                                       "english":  "HDL stands for high-density lipoprotein. It helps transport cholesterol from tissues toward the liver. It is one component of a lipid profile.",
+                                       "roman_urdu":  "HDL ka matlab high-density lipoprotein hai. Ye cholesterol ko tissues se liver ki taraf le jane mein madad karta hai.",
+                                       "urdu":  "HDL کا مطلب ہائی ڈینسٹی لائپوپروٹین ہے۔ یہ کولیسٹرول کو جسم کے ٹشوز سے جگر کی طرف منتقل کرنے میں مدد دیتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "ldl",
+                       "keywords":  [
+                                        "ldl",
+                                        "low density lipoprotein",
+                                        "bad cholesterol"
+                                    ],
+                       "answers":  {
+                                       "english":  "LDL stands for low-density lipoprotein. Higher LDL levels can contribute to cholesterol buildup in artery walls. Its significance depends on overall cardiovascular risk.",
+                                       "roman_urdu":  "LDL ka matlab low-density lipoprotein hai. Iski zyada miktar arteries ki deewaron mein cholesterol jama hone mein hissa le sakti hai.",
+                                       "urdu":  "LDL کا مطلب لو ڈینسٹی لائپوپروٹین ہے۔ اس کی زیادہ مقدار شریانوں کی دیواروں میں کولیسٹرول جمع ہونے میں کردار ادا کر سکتی ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "triglycerides",
+                       "keywords":  [
+                                        "triglycerides",
+                                        "triglyceride",
+                                        "tg level"
+                                    ],
+                       "answers":  {
+                                       "english":  "Triglycerides are a type of fat in the blood that the body uses for energy. They are measured in a lipid profile.",
+                                       "roman_urdu":  "Triglycerides khoon mein mojood aik qisam ki charbi hain jo jism energy ke liye use karta hai. Inhein lipid profile mein measure kiya jata hai.",
+                                       "urdu":  "ٹرائی گلیسرائیڈز خون میں موجود چکنائی کی ایک قسم ہیں جنہیں جسم توانائی کے لیے استعمال کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "kidneys",
+                       "keywords":  [
+                                        "kidney",
+                                        "kidneys",
+                                        "renal function",
+                                        "kidney function"
+                                    ],
+                       "answers":  {
+                                       "english":  "The kidneys filter waste and extra fluid from the blood, help balance electrolytes, and contribute to blood pressure regulation. Tests such as creatinine help assess kidney function.",
+                                       "roman_urdu":  "Kidneys khoon se waste aur extra pani filter karti hain, electrolytes ka balance rakhti hain aur blood pressure control mein bhi kirdar ada karti hain.",
+                                       "urdu":  "گردے خون سے فاضل مادے اور اضافی پانی خارج کرتے ہیں، نمکیات کا توازن برقرار رکھتے ہیں اور بلڈ پریشر کے نظام میں کردار ادا کرتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "liver",
+                       "keywords":  [
+                                        "liver",
+                                        "liver function",
+                                        "lft",
+                                        "liver function test"
+                                    ],
+                       "answers":  {
+                                       "english":  "The liver processes nutrients, helps remove harmful substances, produces bile, and makes important proteins. Liver function tests measure certain enzymes and proteins.",
+                                       "roman_urdu":  "Liver ghiza ke ajza process karta hai, harmful substances ko remove karne mein madad deta hai, bile banata hai aur important proteins tayar karta hai.",
+                                       "urdu":  "جگر غذا کے اجزاء کو پراسیس کرتا ہے، نقصان دہ مادوں کو خارج کرنے میں مدد دیتا ہے، صفرا بناتا ہے اور اہم پروٹین تیار کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "heart",
+                       "keywords":  [
+                                        "heart",
+                                        "human heart",
+                                        "heart function"
+                                    ],
+                       "answers":  {
+                                       "english":  "The heart is a muscular organ that pumps blood through the circulatory system, delivering oxygen and nutrients to tissues.",
+                                       "roman_urdu":  "Heart aik muscular organ hai jo khoon ko poore jism mein pump karta hai aur tissues tak oxygen aur nutrients pohanchata hai.",
+                                       "urdu":  "دل ایک عضلاتی عضو ہے جو پورے جسم میں خون پمپ کرتا ہے اور خلیات تک آکسیجن اور غذائی اجزاء پہنچاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "lungs",
+                       "keywords":  [
+                                        "lungs",
+                                        "lung function",
+                                        "respiratory system"
+                                    ],
+                       "answers":  {
+                                       "english":  "The lungs are organs of the respiratory system. They bring oxygen into the blood and remove carbon dioxide when we breathe.",
+                                       "roman_urdu":  "Lungs respiratory system ke organs hain. Ye saans ke zariye oxygen khoon mein pohanchate aur carbon dioxide bahar nikalte hain.",
+                                       "urdu":  "پھیپھڑے نظامِ تنفس کے اہم اعضاء ہیں۔ یہ سانس کے ذریعے آکسیجن خون میں پہنچاتے اور کاربن ڈائی آکسائیڈ خارج کرتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "fever",
+                       "keywords":  [
+                                        "fever",
+                                        "high temperature",
+                                        "bukhar"
+                                    ],
+                       "answers":  {
+                                       "english":  "Fever is a temporary rise in body temperature, often associated with infection or inflammation. Temperature alone cannot identify its cause.",
+                                       "roman_urdu":  "Bukhar jism ke temperature mein aarzi izafa hai jo aksar infection ya inflammation ke sath hota hai. Sirf temperature se asal wajah maloom nahi hoti.",
+                                       "urdu":  "بخار جسم کے درجہ حرارت میں عارضی اضافہ ہے جو اکثر انفیکشن یا سوزش کے ساتھ ہوتا ہے۔ صرف بخار سے اس کی اصل وجہ معلوم نہیں ہوتی۔"
+                                   }
+                   },
+                   {
+                       "id":  "infection",
+                       "keywords":  [
+                                        "infection",
+                                        "bacterial infection",
+                                        "viral infection"
+                                    ],
+                       "answers":  {
+                                       "english":  "An infection occurs when microorganisms such as bacteria, viruses, fungi, or parasites enter and multiply in the body. Treatment depends on the organism and medical assessment.",
+                                       "roman_urdu":  "Infection tab hota hai jab bacteria, viruses, fungi ya parasites jism mein dakhil ho kar barhne lagte hain. Treatment infection ki type par depend karta hai.",
+                                       "urdu":  "انفیکشن اس وقت ہوتا ہے جب بیکٹیریا، وائرس، فنگس یا دوسرے جراثیم جسم میں داخل ہو کر بڑھنے لگتے ہیں۔ علاج انفیکشن کی قسم پر منحصر ہوتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "inflammation",
+                       "keywords":  [
+                                        "inflammation",
+                                        "inflammatory response",
+                                        "soojan"
+                                    ],
+                       "answers":  {
+                                       "english":  "Inflammation is the body\u0027s response to injury, irritation, or infection. It may involve redness, warmth, swelling, or pain. It is not itself a specific diagnosis.",
+                                       "roman_urdu":  "Inflammation jism ka injury, irritation ya infection ke khilaf response hai. Is mein redness, warmth, swelling ya pain ho sakta hai.",
+                                       "urdu":  "سوزش جسم کا چوٹ، جلن یا انفیکشن کے خلاف قدرتی ردعمل ہے۔ اس میں سرخی، گرمی، سوجن یا درد شامل ہو سکتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "dehydration",
+                       "keywords":  [
+                                        "dehydration",
+                                        "lack of water",
+                                        "fluid loss"
+                                    ],
+                       "answers":  {
+                                       "english":  "Dehydration occurs when the body loses more fluid than it takes in. Possible signs include thirst, dry mouth, and reduced urination. Severe symptoms need prompt medical attention.",
+                                       "roman_urdu":  "Dehydration tab hoti hai jab jism se nikalne wala pani liye gaye pani se zyada ho. Pyaas, munh ka khushk hona aur peshab kam ana mumkin signs hain.",
+                                       "urdu":  "جسم میں پانی کی کمی اس وقت ہوتی ہے جب جسم سے خارج ہونے والا پانی حاصل کیے گئے پانی سے زیادہ ہو جائے۔ شدید علامات میں فوری طبی مدد ضروری ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "allergy",
+                       "keywords":  [
+                                        "allergy",
+                                        "allergic reaction",
+                                        "allergen"
+                                    ],
+                       "answers":  {
+                                       "english":  "An allergy is an immune system reaction to a substance that is usually harmless, such as pollen, dust, or certain foods. Symptoms vary. Severe or rapidly worsening reactions need urgent medical attention.",
+                                       "roman_urdu":  "Allergy immune system ka reaction hota hai jo aam tor par harmless cheezon, jaise pollen, dust ya kuch foods, ki wajah se hota hai. Symptoms mukhtalif ho sakte hain. Severe reaction mein foran medical help leni chahiye.",
+                                       "urdu":  "الرجی مدافعتی نظام کا ردعمل ہے جو عموماً بے ضرر چیزوں مثلاً پولن، گردوغبار یا بعض غذاؤں سے ہو سکتا ہے۔ علامات مختلف ہو سکتی ہیں۔ شدید ردعمل کی صورت میں فوری طبی مدد لینی چاہیے۔"
+                                   }
+                   },
+                   {
+                       "id":  "immunity",
+                       "keywords":  [
+                                        "immunity",
+                                        "immune system",
+                                        "body defense"
+                                    ],
+                       "answers":  {
+                                       "english":  "The immune system is the body\u0027s defense network. It helps recognize and fight germs and other harmful substances. Sleep, balanced nutrition, hygiene, and recommended vaccinations support general health.",
+                                       "roman_urdu":  "Immune system jism ka defense system hai. Ye germs aur harmful substances ko pehchanne aur un se bachao mein madad karta hai. Neend, balanced diet, safai aur recommended vaccines sehat ko support karte hain.",
+                                       "urdu":  "مدافعتی نظام جسم کا دفاعی نظام ہے۔ یہ جراثیم اور نقصان دہ مادوں کو پہچاننے اور ان سے بچاؤ میں مدد دیتا ہے۔ مناسب نیند، متوازن غذا، صفائی اور تجویز کردہ ویکسین صحت کے لیے مفید ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "asthma",
+                       "keywords":  [
+                                        "asthma",
+                                        "wheezing",
+                                        "airways"
+                                    ],
+                       "answers":  {
+                                       "english":  "Asthma is a long-term condition in which the airways can become inflamed and narrowed. It may cause coughing, wheezing, chest tightness, or breathing difficulty. A healthcare professional can assess symptoms and create a management plan.",
+                                       "roman_urdu":  "Asthma aik long-term condition hai jis mein saans ki naliyon mein soozish ya tangi ho sakti hai. Is se khansi, wheezing, seene mein jakran ya saans lene mein mushkil ho sakti hai. Doctor is ka assessment aur management plan bana sakta hai.",
+                                       "urdu":  "دمہ ایک طویل مدتی کیفیت ہے جس میں سانس کی نالیوں میں سوزش یا تنگی ہو سکتی ہے۔ اس سے کھانسی، سانس میں سیٹی کی آواز، سینے میں جکڑن یا سانس لینے میں دشواری ہو سکتی ہے۔ ڈاکٹر اس کا جائزہ لے کر علاج کا منصوبہ بنا سکتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "thyroid",
+                       "keywords":  [
+                                        "thyroid",
+                                        "tsh",
+                                        "thyroid gland",
+                                        "t3",
+                                        "t4"
+                                    ],
+                       "answers":  {
+                                       "english":  "The thyroid is a gland in the neck that produces hormones involved in metabolism, energy use, and body functions. TSH, T3, and T4 tests help assess thyroid function. Results should be interpreted with the laboratory reference range and clinical context.",
+                                       "roman_urdu":  "Thyroid gardan mein aik gland hai jo hormones banati hai. Ye metabolism aur energy use ko control karne mein role ada karti hai. TSH, T3 aur T4 tests thyroid function check karne mein madad dete hain. Results ko lab range aur medical context ke sath samajhna chahiye.",
+                                       "urdu":  "تھائیرائڈ گردن میں موجود ایک غدود ہے جو ایسے ہارمون بناتا ہے جو میٹابولزم اور توانائی کے استعمال میں کردار ادا کرتے ہیں۔ TSH، T3 اور T4 ٹیسٹ اس کی کارکردگی جانچنے میں مدد دیتے ہیں۔ نتائج کو لیبارٹری کی حدود اور طبی صورتحال کے مطابق سمجھنا چاہیے۔"
+                                   }
+                   },
+                   {
+                       "id":  "creatinine",
+                       "keywords":  [
+                                        "creatinine",
+                                        "kidney function test",
+                                        "serum creatinine",
+                                        "egfr"
+                                    ],
+                       "answers":  {
+                                       "english":  "Creatinine is a waste product produced by normal muscle activity and removed from the blood by the kidneys. A blood creatinine test helps assess kidney function. Interpretation may also consider eGFR, age, and other clinical information.",
+                                       "roman_urdu":  "Creatinine aik waste product hai jo muscles ki normal activity se banta hai aur kidneys ise blood se filter karti hain. Blood creatinine test kidney function samajhne mein madad deta hai. Doctor eGFR aur doosri information bhi dekhta hai.",
+                                       "urdu":  "کریٹینین ایک فاضل مادہ ہے جو پٹھوں کی معمول کی سرگرمی سے بنتا ہے اور گردے اسے خون سے خارج کرتے ہیں۔ خون میں کریٹینین کا ٹیسٹ گردوں کی کارکردگی جانچنے میں مدد دیتا ہے۔ ڈاکٹر eGFR اور دیگر معلومات کو بھی مدنظر رکھتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "urine_test",
+                       "keywords":  [
+                                        "urine test",
+                                        "urinalysis",
+                                        "urine analysis",
+                                        "urine report"
+                                    ],
+                       "answers":  {
+                                       "english":  "A urinalysis examines a urine sample for features such as color, concentration, protein, glucose, blood, and signs of infection. The exact tests depend on the laboratory request. Results need to be interpreted alongside symptoms and medical history.",
+                                       "roman_urdu":  "Urine test mein peshab ka sample check kiya jata hai. Is mein color, concentration, protein, glucose, blood aur infection ke signs dekhe ja sakte hain. Results ko symptoms aur medical history ke sath samajhna chahiye.",
+                                       "urdu":  "پیشاب کے ٹیسٹ میں نمونے کا رنگ، گاڑھا پن، پروٹین، گلوکوز، خون اور انفیکشن کی ممکنہ علامات دیکھی جا سکتی ہیں۔ ٹیسٹ کی تفصیل لیبارٹری کی درخواست پر منحصر ہوتی ہے۔ نتائج کو علامات اور طبی تاریخ کے ساتھ سمجھنا چاہیے۔"
+                                   }
+                   },
+                   {
+                       "id":  "reference_range",
+                       "keywords":  [
+                                        "reference range",
+                                        "normal range",
+                                        "lab range",
+                                        "normal values"
+                                    ],
+                       "answers":  {
+                                       "english":  "A reference range is a range of values commonly found in a defined healthy reference group. Ranges can differ between laboratories, methods, and patient groups. A value outside the range does not by itself establish a diagnosis.",
+                                       "roman_urdu":  "Reference range woh values hoti hain jo aik defined healthy group mein aam tor par dekhi jati hain. Different labs aur testing methods ki ranges mukhtalif ho sakti hain. Range se bahar value akeli kisi disease ki diagnosis nahi karti.",
+                                       "urdu":  "ریفرنس رینج وہ حدود ہیں جو ایک متعین صحت مند گروہ میں عام طور پر دیکھی جاتی ہیں۔ مختلف لیبارٹریوں اور طریقوں کی حدود مختلف ہو سکتی ہیں۔ حد سے باہر نتیجہ اکیلا کسی بیماری کی تشخیص نہیں کرتا۔"
+                                   }
+                   },
+                   {
+                       "id":  "symptom_diagnosis",
+                       "keywords":  [
+                                        "symptom",
+                                        "diagnosis",
+                                        "symptoms vs diagnosis",
+                                        "medical diagnosis"
+                                    ],
+                       "answers":  {
+                                       "english":  "A symptom is something a person experiences, such as pain or tiredness. A diagnosis is a clinical conclusion made by a qualified healthcare professional using history, examination, and sometimes tests. One symptom or one report value is not enough to confirm many conditions.",
+                                       "roman_urdu":  "Symptom woh alamat hai jo insan mehsoos karta hai, jaise dard ya thakan. Diagnosis doctor medical history, examination aur zaroorat par tests dekh kar karta hai. Aik symptom ya report ki aik value se aksar disease confirm nahi hoti.",
+                                       "urdu":  "علامت وہ کیفیت ہے جسے انسان خود محسوس کرتا ہے، مثلاً درد یا تھکن۔ تشخیص طبی تاریخ، معائنے اور ضرورت پڑنے پر ٹیسٹوں کی مدد سے مستند ڈاکٹر کرتا ہے۔ صرف ایک علامت یا رپورٹ کی ایک قدر سے اکثر بیماری کی تصدیق نہیں ہوتی۔"
+                                   }
+                   },
+                   {
+                       "id":  "prescription",
+                       "keywords":  [
+                                        "prescription",
+                                        "medicine prescription",
+                                        "doctor prescription"
+                                    ],
+                       "answers":  {
+                                       "english":  "A prescription is an instruction from an authorized healthcare professional describing medicine and its intended use. It may include the medicine name, strength, dose, route, and duration. Follow the prescriber\u0027s instructions and ask a pharmacist or clinician if anything is unclear.",
+                                       "roman_urdu":  "Prescription authorized doctor ya healthcare professional ki hidayat hoti hai jisme medicine aur us ka istemal likha hota hai. Is mein medicine ka naam, strength, dose aur duration ho sakti hai. Koi baat unclear ho to doctor ya pharmacist se poochain.",
+                                       "urdu":  "نسخہ مستند طبی ماہر کی ہدایت ہوتی ہے جس میں دوا اور اس کے استعمال کی تفصیل درج ہوتی ہے۔ اس میں دوا کا نام، طاقت، خوراک اور مدت شامل ہو سکتی ہے۔ کوئی بات واضح نہ ہو تو ڈاکٹر یا فارماسسٹ سے پوچھیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "antibiotics",
+                       "keywords":  [
+                                        "antibiotics",
+                                        "antibiotic",
+                                        "antibiotic resistance",
+                                        "bacterial infection"
+                                    ],
+                       "answers":  {
+                                       "english":  "Antibiotics are medicines used to treat certain bacterial infections. They do not treat viral illnesses such as common colds. Use antibiotics only when prescribed by an authorized healthcare professional, and follow the given instructions.",
+                                       "roman_urdu":  "Antibiotics kuch bacterial infections ke treatment ke liye medicines hoti hain. Ye common cold jaisi viral illnesses ka ilaj nahi kartin. Antibiotics sirf authorized healthcare professional ke prescription par istemal karein aur un ki hidayat follow karein.",
+                                       "urdu":  "اینٹی بایوٹکس بعض بیکٹیریا سے ہونے والے انفیکشن کے علاج کے لیے استعمال ہوتی ہیں۔ یہ عام نزلہ زکام جیسی وائرل بیماریوں کا علاج نہیں کرتیں۔ انہیں صرف مستند طبی ماہر کے مشورے سے استعمال کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "ocr",
+                       "keywords":  [
+                                        "ocr",
+                                        "optical character recognition",
+                                        "text extraction",
+                                        "scan report"
+                                    ],
+                       "answers":  {
+                                       "english":  "OCR stands for Optical Character Recognition. It is a technology that detects and converts text in images or scanned documents into machine-readable text. In MedVault, OCR can help extract text from medical reports, but users should verify extracted values against the original document.",
+                                       "roman_urdu":  "OCR ka matlab Optical Character Recognition hai. Ye images ya scanned documents mein mojood text ko pehchan kar machine-readable text mein convert karta hai. MedVault mein OCR medical reports se text nikalne mein madad karta hai, lekin extracted values ko original report se verify karna zaroori hai.",
+                                       "urdu":  "OCR کا مطلب Optical Character Recognition ہے۔ یہ تصاویر یا اسکین شدہ دستاویزات میں موجود متن کو پہچان کر قابلِ مطالعہ ڈیجیٹل متن میں تبدیل کرتا ہے۔ MedVault میں یہ میڈیکل رپورٹس سے متن حاصل کرنے میں مدد دیتا ہے، لیکن حاصل شدہ معلومات کو اصل رپورٹ سے ملانا ضروری ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "medical_report",
+                       "keywords":  [
+                                        "medical report",
+                                        "lab report",
+                                        "test report",
+                                        "report interpretation"
+                                    ],
+                       "answers":  {
+                                       "english":  "A medical report contains information from laboratory tests, imaging, or other medical examinations. It may include test names, measured values, units, and reference ranges. Results should be reviewed with the original report and interpreted by a qualified healthcare professional.",
+                                       "roman_urdu":  "Medical report mein laboratory tests, imaging ya doosre medical examinations ki information hoti hai. Is mein test names, measured values, units aur reference ranges ho sakti hain. Report ko original document ke sath check karein aur doctor se samajhein.",
+                                       "urdu":  "میڈیکل رپورٹ میں لیبارٹری ٹیسٹ، امیجنگ یا دیگر طبی معائنوں کی معلومات ہوتی ہیں۔ اس میں ٹیسٹ کے نام، نتائج، اکائیاں اور ریفرنس رینج شامل ہو سکتی ہیں۔ اصل رپورٹ کو محفوظ رکھیں اور نتائج مستند طبی ماہر سے سمجھیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "vitamin_d",
+                       "keywords":  [
+                                        "vitamin d",
+                                        "25 oh vitamin d",
+                                        "vitamin d test",
+                                        "vitamin deficiency"
+                                    ],
+                       "answers":  {
+                                       "english":  "Vitamin D helps the body absorb calcium and supports bone and muscle health. A 25-hydroxy vitamin D blood test is commonly used to assess vitamin D status. Results should be interpreted using the laboratory\u0027s reference range and clinical context.",
+                                       "roman_urdu":  "Vitamin D jism ko calcium absorb karne mein madad deta hai aur bones aur muscles ki health support karta hai. 25-hydroxy vitamin D blood test is ki level check karne ke liye use hota hai. Result ko lab range aur medical context ke sath samajhna chahiye.",
+                                       "urdu":  "وٹامن ڈی جسم کو کیلشیم جذب کرنے میں مدد دیتا ہے اور ہڈیوں اور پٹھوں کی صحت کے لیے اہم ہے۔ 25-hydroxy وٹامن ڈی کا خون کا ٹیسٹ اس کی سطح جانچنے کے لیے استعمال ہوتا ہے۔ نتیجہ لیبارٹری کی ریفرنس رینج کے مطابق سمجھنا چاہیے۔"
+                                   }
+                   },
+                   {
+                       "id":  "nutrition",
+                       "keywords":  [
+                                        "nutrition",
+                                        "balanced diet",
+                                        "healthy diet",
+                                        "nutrients"
+                                    ],
+                       "answers":  {
+                                       "english":  "Nutrition is the process of obtaining nutrients from food for energy, growth, and normal body functions. A balanced diet generally includes fruits, vegetables, whole grains, protein sources, and adequate fluids. Individual needs can vary.",
+                                       "roman_urdu":  "Nutrition ka matlab food se nutrients hasil karna hai jo energy, growth aur body functions ke liye zaroori hain. Balanced diet mein fruits, vegetables, whole grains, protein sources aur munasib fluids shamil hote hain. Har insan ki zarooriyat mukhtalif ho sakti hain.",
+                                       "urdu":  "غذائیت سے مراد خوراک سے ایسے اجزاء حاصل کرنا ہے جو توانائی، نشوونما اور جسمانی افعال کے لیے ضروری ہیں۔ متوازن غذا میں پھل، سبزیاں، مکمل اناج، پروٹین کے ذرائع اور مناسب مقدار میں پانی شامل ہوتا ہے۔ ضروریات ہر فرد میں مختلف ہو سکتی ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "ecg_explained",
+                       "keywords":  [
+                                        "ecg explained",
+                                        "electrocardiogram",
+                                        "heart electrical activity",
+                                        "ecg test"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ECG, or electrocardiogram, records the electrical activity of the heart using sensors placed on the skin. It can help healthcare professionals assess heart rate and rhythm. An ECG result should be interpreted by a qualified professional alongside symptoms and other information.",
+                                       "roman_urdu":  "ECG ya electrocardiogram sensors ki madad se heart ki electrical activity record karta hai. Is se heart rate aur rhythm assess karne mein madad milti hai. ECG result ko symptoms aur doosri information ke sath qualified professional ko interpret karna chahiye.",
+                                       "urdu":  "ECG یا الیکٹروکارڈیوگرام جلد پر لگائے گئے سینسرز کے ذریعے دل کی برقی سرگرمی ریکارڈ کرتا ہے۔ اس سے دل کی رفتار اور دھڑکن کی ترتیب کا جائزہ لینے میں مدد ملتی ہے۔ نتیجے کی تشریح مستند طبی ماہر کو کرنی چاہیے۔"
+                                   }
+                   },
+                   {
+                       "id":  "xray_explained",
+                       "keywords":  [
+                                        "xray explained",
+                                        "x ray imaging",
+                                        "radiograph",
+                                        "x ray test"
+                                    ],
+                       "answers":  {
+                                       "english":  "An X-ray is an imaging test that uses a small amount of radiation to create pictures of structures inside the body. It is commonly used to examine bones and some chest conditions. A radiologist or qualified clinician interprets the images.",
+                                       "roman_urdu":  "X-ray aik imaging test hai jo radiation ki choti miktar use karke body ke andar ki tasveer banata hai. Ye aksar bones aur chest ke kuch conditions check karne ke liye use hota hai. Images ko radiologist ya qualified doctor interpret karta hai.",
+                                       "urdu":  "ایکس رے ایک امیجنگ ٹیسٹ ہے جو شعاعوں کی کم مقدار استعمال کرکے جسم کے اندرونی حصوں کی تصاویر بناتا ہے۔ یہ عموماً ہڈیوں اور سینے کی بعض کیفیات کا جائزہ لینے کے لیے استعمال ہوتا ہے۔ تصاویر کی تشریح ریڈیولوجسٹ یا مستند ڈاکٹر کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "ultrasound_explained",
+                       "keywords":  [
+                                        "ultrasound explained",
+                                        "sonography",
+                                        "ultrasound scan",
+                                        "sound wave imaging"
+                                    ],
+                       "answers":  {
+                                       "english":  "Ultrasound imaging uses high-frequency sound waves to create pictures of structures inside the body. It does not use ionizing radiation. It is used for different examinations, and the appropriate scan depends on the clinical question.",
+                                       "roman_urdu":  "Ultrasound imaging high-frequency sound waves se body ke andar ki tasveer banati hai. Is mein ionizing radiation use nahi hoti. Ye mukhtalif medical examinations ke liye use hota hai aur scan ka intikhab medical zaroorat par depend karta hai.",
+                                       "urdu":  "الٹراساؤنڈ امیجنگ میں زیادہ فریکوئنسی والی صوتی لہریں استعمال کرکے جسم کے اندرونی حصوں کی تصاویر بنائی جاتی ہیں۔ اس میں آئنائزنگ شعاعیں استعمال نہیں ہوتیں۔ اس کا انتخاب طبی ضرورت کے مطابق کیا جاتا ہے۔"
+                                   }
+                   }
+               ]
 }

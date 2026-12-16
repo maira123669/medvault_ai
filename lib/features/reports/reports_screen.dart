@@ -2,9 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -92,7 +90,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         final path = (r['localPath'] ?? '').toString();
         final name = r['fileName'];
         final exists = path.isNotEmpty ? File(path).existsSync() : false;
-        debugPrint('Diagnostic: report id present: ${id != null}, hasLocalPath: ${path.isNotEmpty}, fileName present: ${name != null}, fileExists: $exists');
+        debugPrint('Diagnostic: name=$name | id=$id | path=$path | exists=$exists');
       }
       return reports;
     } catch (e, st) {
@@ -165,74 +163,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
       final reportId = (data['reportId'] ?? documentId).toString();
       final fileName = (data['fileName'] ?? 'Medical report').toString();
       final fileType = (data['fileType'] ?? '').toString();
-      var localPath = (data['localPath'] ?? '').toString();
 
-      File? file;
+      final file = await _reportService.resolveReportFile(data, reportId);
 
-      if (localPath.isNotEmpty) {
-        final localFile = File(localPath);
-        if (await localFile.exists()) {
-          file = localFile;
-        }
-      }
-
-      if (file == null) {
-        final user = FirebaseAuth.instance.currentUser;
-        if (user != null) {
-          try {
-            final locals = await _reportService.getLocalReports(user.uid);
-            final match = locals.firstWhere(
-              (item) => (item['reportId'] ?? '').toString() == reportId,
-              orElse: () => {},
-            );
-            if (match.isNotEmpty) {
-              final p = (match['localPath'] ?? '').toString();
-              if (p.isNotEmpty && await File(p).exists()) {
-                file = File(p);
-                localPath = p;
-                if (match['structuredData'] != null && data['structuredData'] == null) {
-                  data['structuredData'] = match['structuredData'];
-                }
-              }
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (file == null) {
-        final downloadUrl = (data['downloadUrl'] ?? '').toString();
-
-        if (downloadUrl.isEmpty) {
-          _showMessage(
-            'This report is not available on this device or cloud.',
-            error: true,
-          );
-          return;
-        }
-
-        final temporaryDirectory = await getTemporaryDirectory();
-        final safeName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
-
-        final downloadedFile = File(
-          '${temporaryDirectory.path}/${reportId}_$safeName',
+      if (file == null || !await file.exists()) {
+        _showMessage(
+          'This report is not available on this device or cloud.',
+          error: true,
         );
-
-        await FirebaseStorage.instance
-            .refFromURL(downloadUrl)
-            .writeToFile(downloadedFile);
-
-        file = downloadedFile;
+        return;
       }
 
       if (!mounted) return;
-
-      final resolvedFile = file;
 
       await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ReportViewerScreen(
-            filePath: resolvedFile.path,
+            filePath: file.path,
             fileName: fileName,
             fileType: fileType,
             structuredData: data['structuredData'] is Map<String, dynamic>
@@ -261,26 +209,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
   ) async {
     try {
       _showMessage('Preparing report for sharing...');
-      final localPath = (data['localPath'] ?? '').toString();
-      File? file;
-
-      if (localPath.isNotEmpty && await File(localPath).exists()) {
-        file = File(localPath);
-      } else {
-        final downloadUrl = (data['downloadUrl'] ?? '').toString();
-        if (downloadUrl.isNotEmpty) {
-          final temp = await getTemporaryDirectory();
-          final fileName = (data['fileName'] ?? 'report').toString().replaceAll(
-            RegExp(r'[<>:"/\\|?*]'),
-            '_',
-          );
-          final tempFile = File('${temp.path}/${documentId}_$fileName');
-          await FirebaseStorage.instance
-              .refFromURL(downloadUrl)
-              .writeToFile(tempFile);
-          file = tempFile;
-        }
-      }
+      final reportId = (data['reportId'] ?? documentId).toString();
+      final file = await _reportService.resolveReportFile(data, reportId);
 
       if (file != null && await file.exists()) {
         await SharePlus.instance.share(
@@ -351,8 +281,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
       final reportId = (data['reportId'] ?? documentId).toString();
       final localPath = (data['localPath'] ?? '').toString();
       final downloadUrl = (data['downloadUrl'] ?? '').toString();
+      final user = FirebaseAuth.instance.currentUser;
+      final uid = user?.uid ?? '';
 
       await _reportService.deleteReport(
+        uid,
         reportId,
         localPath,
         downloadUrl: downloadUrl.isEmpty ? null : downloadUrl,
@@ -867,7 +800,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           icon: const Icon(Icons.add_rounded),
           label: Text(
-            _localLabel('Add Report', 'Report add karein', 'رپورٹ شامل کریں'),
+            _localLabel('Add Report', 'Report add karein', 'Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã˜Â´Ã˜Â§Ã™â€¦Ã™â€ž ÃšÂ©Ã˜Â±Ã›Å’ÃšÂº'),
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
         ),
@@ -971,7 +904,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
     final label = _localLabel(
       count == 1 ? 'saved report in vault' : 'saved reports in vault',
       count == 1 ? 'report vault mein mehfooz' : 'reports vault mein mehfooz',
-      count == 1 ? 'رپورٹ والٹ میں محفوظ ہے' : 'رپورٹس والٹ میں محفوظ ہیں',
+      count == 1 ? 'Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã™Ë†Ã˜Â§Ã™â€žÃ™Â¹ Ã™â€¦Ã›Å’ÃšÂº Ã™â€¦Ã˜Â­Ã™ÂÃ™Ë†Ã˜Â¸ Ã›ÂÃ›â€™' : 'Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹Ã˜Â³ Ã™Ë†Ã˜Â§Ã™â€žÃ™Â¹ Ã™â€¦Ã›Å’ÃšÂº Ã™â€¦Ã˜Â­Ã™ÂÃ™Ë†Ã˜Â¸ Ã›ÂÃ›Å’ÃšÂº',
     );
 
     return Padding(
@@ -1058,7 +991,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       _localLabel(
                         'View your Hb, HbA1c and cholesterol history',
                         'Apni Hb, HbA1c aur cholesterol ki history dekhein',
-                        'اپنی Hb، HbA1c اور کولیسٹرول کی تاریخ دیکھیں',
+                        'Ã˜Â§Ã™Â¾Ã™â€ Ã›Å’ HbÃ˜Å’ HbA1c Ã˜Â§Ã™Ë†Ã˜Â± ÃšÂ©Ã™Ë†Ã™â€žÃ›Å’Ã˜Â³Ã™Â¹Ã˜Â±Ã™Ë†Ã™â€ž ÃšÂ©Ã›Å’ Ã˜ÂªÃ˜Â§Ã˜Â±Ã›Å’Ã˜Â® Ã˜Â¯Ã›Å’ÃšÂ©ÃšÂ¾Ã›Å’ÃšÂº',
                       ),
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
@@ -1086,25 +1019,25 @@ REPORT ASSISTANCE INSTRUCTIONS:
     String filterLabel(String filter) {
       switch (filter) {
         case 'All':
-          return _localLabel('All', 'Sab', 'تمام');
+          return _localLabel('All', 'Sab', 'Ã˜ÂªÃ™â€¦Ã˜Â§Ã™â€¦');
         case 'Lab Result':
-          return _localLabel('Lab Result', 'Lab Report', 'لیب رپورٹ');
+          return _localLabel('Lab Result', 'Lab Report', 'Ã™â€žÃ›Å’Ã˜Â¨ Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹');
         case 'Prescription':
-          return _localLabel('Prescription', 'Nuskha', 'نسخہ');
+          return _localLabel('Prescription', 'Nuskha', 'Ã™â€ Ã˜Â³Ã˜Â®Ã›Â');
         case 'Imaging / X-Ray':
           return _localLabel(
             'Imaging / X-Ray',
             'Imaging / X-Ray',
-            'امیجنگ / ایکسرے',
+            'Ã˜Â§Ã™â€¦Ã›Å’Ã˜Â¬Ã™â€ ÃšÂ¯ / Ã˜Â§Ã›Å’ÃšÂ©Ã˜Â³Ã˜Â±Ã›â€™',
           );
         case 'Discharge Summary':
           return _localLabel(
             'Discharge Summary',
             'Discharge Summary',
-            'ڈسچارج سمری',
+            'ÃšË†Ã˜Â³Ãšâ€ Ã˜Â§Ã˜Â±Ã˜Â¬ Ã˜Â³Ã™â€¦Ã˜Â±Ã›Å’',
           );
         case 'General':
-          return _localLabel('General', 'Aam', 'عام');
+          return _localLabel('General', 'Aam', 'Ã˜Â¹Ã˜Â§Ã™â€¦');
         default:
           return filter;
       }
@@ -1165,11 +1098,11 @@ REPORT ASSISTANCE INSTRUCTIONS:
     String sortLabel(String value) {
       switch (value) {
         case 'Newest first':
-          return _localLabel('Newest first', 'Nayi pehle', 'نئے پہلے');
+          return _localLabel('Newest first', 'Nayi pehle', 'Ã™â€ Ã˜Â¦Ã›â€™ Ã™Â¾Ã›ÂÃ™â€žÃ›â€™');
         case 'Oldest first':
-          return _localLabel('Oldest first', 'Purani pehle', 'پرانے پہلے');
+          return _localLabel('Oldest first', 'Purani pehle', 'Ã™Â¾Ã˜Â±Ã˜Â§Ã™â€ Ã›â€™ Ã™Â¾Ã›ÂÃ™â€žÃ›â€™');
         case 'Name A-Z':
-          return _localLabel('Name A-Z', 'Naam A-Z', 'نام الف سے ی');
+          return _localLabel('Name A-Z', 'Naam A-Z', 'Ã™â€ Ã˜Â§Ã™â€¦ Ã˜Â§Ã™â€žÃ™Â Ã˜Â³Ã›â€™ Ã›Å’');
         default:
           return value;
       }
@@ -1181,7 +1114,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Text(
-            _localLabel('Sort by', 'Tarteeb', 'ترتیب دیں'),
+            _localLabel('Sort by', 'Tarteeb', 'Ã˜ÂªÃ˜Â±Ã˜ÂªÃ›Å’Ã˜Â¨ Ã˜Â¯Ã›Å’ÃšÂº'),
             style: TextStyle(
               color: colors.onSurfaceVariant,
               fontSize: 12,
@@ -1239,7 +1172,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
         boxShadow: [
@@ -1272,8 +1205,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface,
+                      style: const TextStyle(
+                        color: AppColors.dark,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1571,7 +1504,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
               _localLabel(
                 'Try another search term or category.',
                 'Koi aur search ya category azmaein.',
-                'کوئی دوسرا لفظ یا زمرہ تلاش کریں۔',
+                'ÃšÂ©Ã™Ë†Ã˜Â¦Ã›Å’ Ã˜Â¯Ã™Ë†Ã˜Â³Ã˜Â±Ã˜Â§ Ã™â€žÃ™ÂÃ˜Â¸ Ã›Å’Ã˜Â§ Ã˜Â²Ã™â€¦Ã˜Â±Ã›Â Ã˜ÂªÃ™â€žÃ˜Â§Ã˜Â´ ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€',
               ),
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
@@ -1618,7 +1551,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
               _localLabel(
                 'Unable to load reports',
                 'Reports load nahi ho sakin',
-                'رپورٹس لوڈ نہیں ہو سکیں',
+                'Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹Ã˜Â³ Ã™â€žÃ™Ë†ÃšË† Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã›ÂÃ™Ë† Ã˜Â³ÃšÂ©Ã›Å’ÃšÂº',
               ),
               style: TextStyle(
                 color: colors.onSurface,
@@ -1631,7 +1564,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
               _localLabel(
                 'Please check your connection and try again.',
                 'Internet check karein aur dobara koshish karein.',
-                'براہ کرم کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
+                'Ã˜Â¨Ã˜Â±Ã˜Â§Ã›Â ÃšÂ©Ã˜Â±Ã™â€¦ ÃšÂ©Ã™â€ ÃšÂ©Ã˜Â´Ã™â€  Ãšâ€ Ã›Å’ÃšÂ© ÃšÂ©Ã˜Â±Ã›Å’ÃšÂº Ã˜Â§Ã™Ë†Ã˜Â± Ã˜Â¯Ã™Ë†Ã˜Â¨Ã˜Â§Ã˜Â±Ã›Â ÃšÂ©Ã™Ë†Ã˜Â´Ã˜Â´ ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€',
               ),
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
@@ -1644,7 +1577,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
                 _localLabel(
                   'Retry Connection',
                   'Dobara koshish karein',
-                  'دوبارہ کوشش کریں',
+                  'Ã˜Â¯Ã™Ë†Ã˜Â¨Ã˜Â§Ã˜Â±Ã›Â ÃšÂ©Ã™Ë†Ã˜Â´Ã˜Â´ ÃšÂ©Ã˜Â±Ã›Å’ÃšÂº',
                 ),
                 style: const TextStyle(
                   fontSize: 14,
@@ -1658,3 +1591,6 @@ REPORT ASSISTANCE INSTRUCTIONS:
     );
   }
 }
+
+
+

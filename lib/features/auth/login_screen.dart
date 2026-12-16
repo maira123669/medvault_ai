@@ -8,6 +8,8 @@ import '../../core/services/preferences_service.dart';
 import '../../core/widgets/app_logo.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
+import '../offline/pin_access_screen.dart';
+import '../offline/offline_workspace_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -102,6 +104,32 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+
+  void _openPinLogin() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (pinContext) => PinUnlockScreen(
+          onUnlocked: (account) {
+            Navigator.pushReplacement(
+              pinContext,
+              MaterialPageRoute(
+                builder: (workspaceContext) => OfflineWorkspaceScreen(
+                  account: account,
+                  onReturnToLogin: () {
+                    Navigator.pop(workspaceContext);
+                  },
+                ),
+              ),
+            );
+          },
+          onLoginWithAnotherAccount: () {
+            Navigator.pop(pinContext);
+          },
+        ),
+      ),
+    );
+  }
   InputDecoration _inputDecoration({
     required String hint,
     required IconData icon,
@@ -209,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 9),
                             const Text(
-                              'صحت کا ساتھی',
+                              '\u0635\u062D\u062A \u06A9\u0627 \u0633\u0627\u062A\u06BE\u06CC',
                               textDirection: TextDirection.rtl,
                               style: TextStyle(
                                 color: Color(0xFFE2F5F1),
@@ -481,6 +509,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                 ),
                               ),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 52,
+                                child: TextButton.icon(
+                                  onPressed: (_loading || _googleLoading)
+                                      ? null
+                                      : _openPinLogin,
+                                  icon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                    color: AppColors.teal,
+                                  ),
+                                  label: const Text(
+                                    'Sign in with PIN',
+                                    style: TextStyle(
+                                      color: AppColors.teal,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
                               const SizedBox(height: 21),
                               Center(
                                 child: Wrap(
@@ -543,3 +592,5 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+
+

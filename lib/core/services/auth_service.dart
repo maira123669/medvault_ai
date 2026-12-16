@@ -1,7 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
+﻿import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
+import 'offline_pin_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -58,6 +59,19 @@ class AuthService {
     }
   }
 
+  Future<void> _trySaveOfflineAccount(User user) async {
+    try {
+      await OfflinePinService.instance.saveAccount(
+        uid: user.uid,
+        email: user.email ?? '',
+        displayName: user.displayName?.trim().isNotEmpty == true
+            ? user.displayName!.trim()
+            : (user.email?.split('@').first ?? 'User'),
+      );
+    } catch (e) {
+      debugPrint('MedVault offline account save failed: $e');
+    }
+  }
   // EMAIL SIGN UP
   Future<UserCredential> signUp({
     required String name,
@@ -82,6 +96,7 @@ class AuthService {
       }
 
       await _trySaveUserProfile(user, preferredName: cleanName);
+      await _trySaveOfflineAccount(user);
     }
 
     return credential;
@@ -101,6 +116,7 @@ class AuthService {
 
     if (user != null) {
       await _trySaveUserProfile(user);
+      await _trySaveOfflineAccount(user);
     }
 
     return credential;
@@ -130,6 +146,7 @@ class AuthService {
 
     if (user != null) {
       await _trySaveUserProfile(user, preferredName: user.displayName);
+      await _trySaveOfflineAccount(user);
     }
 
     return userCredential;
@@ -145,3 +162,4 @@ class AuthService {
     await _auth.signOut();
   }
 }
+

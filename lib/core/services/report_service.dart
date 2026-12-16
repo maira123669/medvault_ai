@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:uuid/uuid.dart';
+import 'local_report_storage.dart';
 
 class OcrResult {
   final String text;
@@ -78,6 +79,23 @@ class ReportService {
   Future<String> _getContentHash(File source) async {
     final digest = await sha256.bind(source.openRead()).first;
     return digest.toString();
+  }
+  Future<void> _saveLocalMetadata(
+    String uid,
+    Map<String, dynamic> data,
+  ) async {
+    final localData = Map<String, dynamic>.from(data);
+
+    final createdAt = localData['createdAt'];
+    if (createdAt is Timestamp) {
+      localData['createdAt'] =
+          createdAt.toDate().toIso8601String();
+    }
+
+    await LocalReportStorage.instance.saveReport(
+      uid: uid,
+      report: localData,
+    );
   }
 
   Future<String?> _findDuplicateByHash(String contentHash) async {
@@ -417,8 +435,8 @@ class ReportService {
 
     final fileSize = await destination.length();
 
-    try {
-      await _reports.doc(id).set({
+        final reportData = <String, dynamic>{
+
         'reportId': id,
         'fileName': originalName,
         'fileType': extension,
@@ -434,17 +452,14 @@ class ReportService {
         'createdAt': Timestamp.now(),
         'storageType': 'local',
         'status': 'saved',
-      });
-    } catch (error) {
-      try {
-        if (await destination.exists()) {
-          await destination.delete();
-        }
-      } catch (_) {
-        // Preserve the original Firestore error.
-      }
+    };
 
-      rethrow;
+    await _saveLocalMetadata(user.uid, reportData);
+
+    try {
+      await _reports.doc(id).set(reportData);
+    } catch (error) {
+      debugPrint('Firebase report sync pending: $error');
     }
 
     return id;
@@ -539,8 +554,8 @@ class ReportService {
 
     await source.copy(destination.path);
 
-    try {
-      await _reports.doc(id).set({
+        final reportData = <String, dynamic>{
+
         'reportId': id,
         'fileName': originalName,
         'fileType': extension.toLowerCase(),
@@ -553,19 +568,17 @@ class ReportService {
         'contentHash': contentHash,
         'storageType': 'local',
         'status': 'saved',
-      });
+    };
+
+    await _saveLocalMetadata(user.uid, reportData);
+
+    try {
+      await _reports.doc(id).set(reportData);
 
       return id;
     } catch (error) {
-      try {
-        if (await destination.exists()) {
-          await destination.delete();
-        }
-      } catch (_) {
-        // Preserve the original Firestore error.
-      }
-
-      rethrow;
+      debugPrint('Firebase report sync pending: $error');
+      return id;
     }
   }
 
@@ -594,8 +607,8 @@ class ReportService {
 
     await destination.writeAsBytes(bytes, flush: true);
 
-    try {
-      await _reports.doc(id).set({
+        final reportData = <String, dynamic>{
+
         'reportId': id,
         'fileName': fileName,
         'fileType': 'pdf',
@@ -607,19 +620,17 @@ class ReportService {
         'createdAt': Timestamp.now(),
         'storageType': 'local',
         'status': 'saved',
-      });
+    };
+
+    await _saveLocalMetadata(user.uid, reportData);
+
+    try {
+      await _reports.doc(id).set(reportData);
 
       return id;
     } catch (error) {
-      try {
-        if (await destination.exists()) {
-          await destination.delete();
-        }
-      } catch (_) {
-        // Preserve the original Firestore error.
-      }
-
-      rethrow;
+      debugPrint('Firebase report sync pending: $error');
+      return id;
     }
   }
 
@@ -651,6 +662,9 @@ class ReportService {
   // GET REPORTS
   // ---------------------------------------------------------
 
+  Future<List<Map<String, dynamic>>> getLocalReports(String uid) {
+    return LocalReportStorage.instance.getReports(uid);
+  }
   Stream<QuerySnapshot<Map<String, dynamic>>> getReports() {
     return _reports.orderBy(
       'createdAt',

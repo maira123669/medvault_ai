@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+﻿import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +6,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/preferences_service.dart';
+import '../../core/services/offline_pin_service.dart';
+import '../offline/pin_access_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -371,12 +373,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _buildAccountCard(email, lang),
                         const SizedBox(height: 30),
 
+                        _buildOfflinePinButton(),
+                        const SizedBox(height: 12),
                         _buildLogoutButton(lang),
                         const SizedBox(height: 22),
 
                         const Center(
                           child: Text(
-                            'MedVault AI • Encrypted Personal Health Vault System',
+                            'MedVault AI â€¢ Encrypted Personal Health Vault System',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: AppColors.muted,
@@ -935,6 +939,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+
+  Future<void> _manageOfflinePin() async {
+    if (_isLoggingOut || _isSaving) return;
+
+    var completed = false;
+
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (pinContext) => PinSetupScreen(
+          onComplete: () {
+            completed = true;
+            Navigator.pop(pinContext);
+          },
+        ),
+      ),
+    );
+
+    if (mounted && completed) {
+      _message('Offline PIN saved successfully.');
+    }
+  }
+
+  Widget _buildOfflinePinButton() {
+    return SizedBox(
+      height: 54,
+      child: OutlinedButton.icon(
+        onPressed: (_isLoggingOut || _isSaving)
+            ? null
+            : _manageOfflinePin,
+        icon: const Icon(
+          Icons.phonelink_lock_rounded,
+          size: 20,
+        ),
+        label: const Text('Set / Change Offline PIN'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.teal,
+          side: const BorderSide(
+            color: AppColors.teal,
+            width: 1.2,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
+        ),
+      ),
+    );
+  }
   Widget _buildLogoutButton(String lang) {
     return SizedBox(
       height: 54,
@@ -974,3 +1030,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
+

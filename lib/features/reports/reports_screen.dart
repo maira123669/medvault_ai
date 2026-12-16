@@ -1,6 +1,7 @@
 ﻿import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -48,7 +49,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
-
   final List<String> _filters = [
     'All',
     'Lab Result',
@@ -79,12 +79,32 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterReports(
-    List<QueryDocumentSnapshot<Map<String, dynamic>>> documents,
-  ) {
-    final results = documents.where((document) {
-      final data = document.data();
+  Future<List<Map<String, dynamic>>> _loadLocalReports() async {
+    final user = FirebaseAuth.instance.currentUser;
+    debugPrint('Diagnostic: user is null: ${user == null}');
+    if (user == null) return [];
+    debugPrint('Diagnostic: user UID prefix: ${user.uid.length >= 6 ? user.uid.substring(0, 6) : user.uid}...');
+    try {
+      final reports = await _reportService.getLocalReports(user.uid);
+      debugPrint('Diagnostic: local reports count: ${reports.length}');
+      for (final r in reports) {
+        final id = r['reportId'] ?? r['report_id'];
+        final path = (r['localPath'] ?? '').toString();
+        final name = r['fileName'];
+        final exists = path.isNotEmpty ? File(path).existsSync() : false;
+        debugPrint('Diagnostic: report id present: ${id != null}, hasLocalPath: ${path.isNotEmpty}, fileName present: ${name != null}, fileExists: $exists');
+      }
+      return reports;
+    } catch (e, st) {
+      debugPrint('Diagnostic: error loading local reports: $e\n$st');
+      return [];
+    }
+  }
 
+  List<Map<String, dynamic>> _filterReportsList(
+    List<Map<String, dynamic>> documents,
+  ) {
+    final results = documents.where((data) {
       final name = (data['fileName'] ?? '').toString().toLowerCase();
       final category = (data['category'] ?? 'General').toString();
       final description = (data['description'] ?? '').toString().toLowerCase();
@@ -121,12 +141,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     results.sort((a, b) {
       if (_sortOrder == 'Name A-Z') {
-        final nameA = (a.data()['fileName'] ?? '').toString().toLowerCase();
-        final nameB = (b.data()['fileName'] ?? '').toString().toLowerCase();
+        final nameA = (a['fileName'] ?? '').toString().toLowerCase();
+        final nameB = (b['fileName'] ?? '').toString().toLowerCase();
         return nameA.compareTo(nameB);
       }
 
-      final comparison = reportDate(a.data()).compareTo(reportDate(b.data()));
+      final comparison = reportDate(a).compareTo(reportDate(b));
 
       return _sortOrder == 'Oldest first' ? comparison : -comparison;
     });
@@ -142,9 +162,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     setState(() => _openingReportId = documentId);
 
     try {
+      final reportId = (data['reportId'] ?? documentId).toString();
       final fileName = (data['fileName'] ?? 'Medical report').toString();
       final fileType = (data['fileType'] ?? '').toString();
-      final localPath = (data['localPath'] ?? '').toString();
+      var localPath = (data['localPath'] ?? '').toString();
 
       File? file;
 
@@ -152,6 +173,29 @@ class _ReportsScreenState extends State<ReportsScreen> {
         final localFile = File(localPath);
         if (await localFile.exists()) {
           file = localFile;
+        }
+      }
+
+      if (file == null) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          try {
+            final locals = await _reportService.getLocalReports(user.uid);
+            final match = locals.firstWhere(
+              (item) => (item['reportId'] ?? '').toString() == reportId,
+              orElse: () => {},
+            );
+            if (match.isNotEmpty) {
+              final p = (match['localPath'] ?? '').toString();
+              if (p.isNotEmpty && await File(p).exists()) {
+                file = File(p);
+                localPath = p;
+                if (match['structuredData'] != null && data['structuredData'] == null) {
+                  data['structuredData'] = match['structuredData'];
+                }
+              }
+            }
+          } catch (_) {}
         }
       }
 
@@ -170,7 +214,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         final safeName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
 
         final downloadedFile = File(
-          '${temporaryDirectory.path}/${documentId}_$safeName',
+          '${temporaryDirectory.path}/${reportId}_$safeName',
         );
 
         await FirebaseStorage.instance
@@ -264,11 +308,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: Theme.of(context).cardColor,
+        title: Text(
           'Delete report?',
           style: TextStyle(
-            color: AppColors.dark,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -346,11 +390,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final savedName = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
+        title: Text(
           'Rename report',
-          style: TextStyle(color: AppColors.dark, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
         ),
         content: TextFormField(
           initialValue: initialName,
@@ -431,12 +475,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
+        title: Text(
           'Report Details',
           style: TextStyle(
-            color: AppColors.dark,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
@@ -450,8 +494,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
-                    color: AppColors.dark,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                   ),
@@ -467,7 +511,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const Text(
                     'Description',
                     style: TextStyle(
-                      color: AppColors.dark,
+                      color: AppColors.muted,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -488,7 +532,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 const Text(
                   'Extracted Text (OCR)',
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: AppColors.muted,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -499,7 +543,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   constraints: const BoxConstraints(maxHeight: 260),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: Theme.of(context).scaffoldBackgroundColor,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.border),
                   ),
@@ -508,8 +552,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       extractedText.isEmpty
                           ? 'No text was extracted from this report.'
                           : extractedText,
-                      style: const TextStyle(
-                        color: AppColors.dark,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 13,
                         height: 1.5,
                       ),
@@ -582,8 +626,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                color: AppColors.dark,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -708,63 +752,103 @@ REPORT ASSISTANCE INSTRUCTIONS:
             children: [
               _buildHeader(),
               Expanded(
-                child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                  stream: _reportService.getReports(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: AppColors.teal),
-                      );
-                    }
+                child: FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _loadLocalReports(),
+                  builder: (context, localSnapshot) {
+                    final localReportsList = localSnapshot.data ?? [];
 
-                    if (snapshot.hasError) {
-                      return _buildErrorState();
-                    }
+                    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                      stream: _reportService.getReports(),
+                      builder: (context, snapshot) {
+                        final cloudDocs = snapshot.data?.docs ?? [];
+                        final mergedMap = <String, Map<String, dynamic>>{};
 
-                    final documents = snapshot.data?.docs ?? [];
+                        for (final local in localReportsList) {
+                          final id = (local['reportId'] ?? '').toString();
+                          if (id.isNotEmpty) {
+                            mergedMap[id] = Map<String, dynamic>.from(local);
+                          }
+                        }
 
-                    if (documents.isEmpty) {
-                      return Column(
-                        children: [
-                          _buildHealthTrendsButton(),
-                          _buildFilters(),
-                          _buildSortControl(),
-                          Expanded(child: _buildEmptyState()),
-                        ],
-                      );
-                    }
+                        for (final doc in cloudDocs) {
+                          final data = doc.data();
+                          final id = (data['reportId'] ?? doc.id).toString();
+                          if (mergedMap.containsKey(id)) {
+                            final existing = mergedMap[id]!;
+                            final localPath = (existing['localPath'] ?? '').toString();
+                            if (localPath.isNotEmpty && File(localPath).existsSync()) {
+                              data['localPath'] = localPath;
+                            }
+                            if (existing['structuredData'] != null && data['structuredData'] == null) {
+                              data['structuredData'] = existing['structuredData'];
+                            }
+                            mergedMap[id] = data;
+                          } else {
+                            mergedMap[id] = Map<String, dynamic>.from(data);
+                          }
+                        }
 
-                    final reports = _filterReports(documents);
+                        final allReportsData = mergedMap.values.toList();
 
-                    return Column(
-                      children: [
-                        _buildSummary(documents.length),
-                        _buildHealthTrendsButton(),
-                        _buildFilters(),
-                        _buildSortControl(),
-                        Expanded(
-                          child: reports.isEmpty
-                              ? _buildNoResults()
-                              : ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    20,
-                                    8,
-                                    20,
-                                    110,
-                                  ),
-                                  itemCount: reports.length,
-                                  separatorBuilder: (_, index) =>
-                                      const SizedBox(height: 12),
-                                  itemBuilder: (context, index) {
-                                    final document = reports[index];
-                                    return _buildReportCard(
-                                      document.id,
-                                      document.data(),
-                                    );
-                                  },
-                                ),
-                        ),
-                      ],
+                        if (allReportsData.isEmpty &&
+                            snapshot.hasError &&
+                            localReportsList.isEmpty) {
+                          return _buildErrorState();
+                        }
+
+                        if (allReportsData.isEmpty &&
+                            snapshot.connectionState == ConnectionState.waiting &&
+                            localSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(color: AppColors.teal),
+                          );
+                        }
+
+                        if (allReportsData.isEmpty) {
+                          return Column(
+                            children: [
+                              _buildHealthTrendsButton(),
+                              _buildFilters(),
+                              _buildSortControl(),
+                              Expanded(child: _buildEmptyState()),
+                            ],
+                          );
+                        }
+
+                        final reports = _filterReportsList(allReportsData);
+
+                        return Column(
+                          children: [
+                            _buildSummary(allReportsData.length),
+                            _buildHealthTrendsButton(),
+                            _buildFilters(),
+                            _buildSortControl(),
+                            Expanded(
+                              child: reports.isEmpty
+                                  ? _buildNoResults()
+                                  : ListView.separated(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        20,
+                                        8,
+                                        20,
+                                        110,
+                                      ),
+                                      itemCount: reports.length,
+                                      separatorBuilder: (_, index) =>
+                                          const SizedBox(height: 12),
+                                      itemBuilder: (context, index) {
+                                        final data = reports[index];
+                                        final docId = (data['reportId'] ?? '').toString();
+                                        return _buildReportCard(
+                                          docId,
+                                          data,
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
@@ -1155,7 +1239,7 @@ REPORT ASSISTANCE INSTRUCTIONS:
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
         boxShadow: [
@@ -1188,8 +1272,8 @@ REPORT ASSISTANCE INSTRUCTIONS:
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.dark,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1574,4 +1658,3 @@ REPORT ASSISTANCE INSTRUCTIONS:
     );
   }
 }
-

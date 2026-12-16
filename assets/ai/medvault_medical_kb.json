@@ -605,6 +605,163 @@
                                        "roman_urdu":  "Ultrasound imaging high-frequency sound waves se body ke andar ki tasveer banati hai. Is mein ionizing radiation use nahi hoti. Ye mukhtalif medical examinations ke liye use hota hai aur scan ka intikhab medical zaroorat par depend karta hai.",
                                        "urdu":  "الٹراساؤنڈ امیجنگ میں زیادہ فریکوئنسی والی صوتی لہریں استعمال کرکے جسم کے اندرونی حصوں کی تصاویر بنائی جاتی ہیں۔ اس میں آئنائزنگ شعاعیں استعمال نہیں ہوتیں۔ اس کا انتخاب طبی ضرورت کے مطابق کیا جاتا ہے۔"
                                    }
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A Liver Function Test (LFT) measures substances such as ALT, AST, ALP, bilirubin and albumin to help assess liver health. Abnormal results do not establish a diagnosis and should be interpreted by a clinician.",
+                                       "roman_urdu":  "LFT khoon ka test hai jo ALT, AST, bilirubin aur albumin jaisi cheezen check karta hai. Is se liver ki sehat ka andaza hota hai, lekin abnormal result akela diagnosis nahi hota.",
+                                       "urdu":  "لیور فنکشن ٹیسٹ میں ALT، AST، بلی روبن اور البومن جیسے اجزاء دیکھے جاتے ہیں تاکہ جگر کی صحت کا اندازہ ہو۔ غیر معمولی نتیجہ اکیلا کسی بیماری کی تشخیص نہیں کرتا۔"
+                                   },
+                       "id":  "lft",
+                       "keywords":  [
+                                        "lft",
+                                        "liver function test",
+                                        "sgpt",
+                                        "alt",
+                                        "ast",
+                                        "bilirubin",
+                                        "لیور فنکشن ٹیسٹ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A Kidney Function Test (KFT) commonly checks creatinine, urea and sometimes electrolytes. These results help assess how well the kidneys are working. A clinician interprets them with medical history and other findings.",
+                                       "roman_urdu":  "KFT mein aam tor par creatinine, urea aur kabhi electrolytes check hote hain. Ye kidney ki working ka andaza dete hain. Report ko doctor se samajhna chahiye.",
+                                       "urdu":  "گردوں کے فنکشن ٹیسٹ میں عموماً کریٹینین، یوریا اور بعض اوقات الیکٹرولائٹس دیکھے جاتے ہیں۔ ان نتائج کو طبی تاریخ کے ساتھ ڈاکٹر سمجھتا ہے۔"
+                                   },
+                       "id":  "kft",
+                       "keywords":  [
+                                        "kft",
+                                        "kidney function test",
+                                        "renal function",
+                                        "urea",
+                                        "bun",
+                                        "گردوں کا ٹیسٹ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "An iron profile may include serum iron, ferritin and TIBC. It helps assess the body\u0027s iron stores and iron availability. Results should be interpreted alongside a blood count and clinical history.",
+                                       "roman_urdu":  "Iron profile mein serum iron, ferritin aur TIBC shamil ho sakte hain. Ye jism mein iron ki miqdar aur stores ka andaza deta hai. Doctor isay CBC aur symptoms ke sath dekhta hai.",
+                                       "urdu":  "آئرن پروفائل میں سیرم آئرن، فیریٹن اور TIBC شامل ہو سکتے ہیں۔ یہ جسم میں آئرن کی مقدار اور ذخائر کا اندازہ دیتا ہے۔ نتائج کو CBC اور طبی علامات کے ساتھ سمجھا جاتا ہے۔"
+                                   },
+                       "id":  "iron_profile",
+                       "keywords":  [
+                                        "iron profile",
+                                        "serum iron",
+                                        "ferritin",
+                                        "tibc",
+                                        "iron deficiency",
+                                        "آئرن ٹیسٹ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "Vitamin B12 supports healthy red blood cells and nerve function. A blood test can measure B12 levels. Low levels may be associated with anemia or nerve symptoms, and a clinician can assess the cause.",
+                                       "roman_urdu":  "Vitamin B12 khoon ke red cells aur nerves ke liye zaroori hai. Blood test is ki level check karta hai. Kami ki wajah aur treatment doctor assess karta hai.",
+                                       "urdu":  "وٹامن بی 12 صحت مند سرخ خون کے خلیات اور اعصابی نظام کے لیے ضروری ہے۔ خون کا ٹیسٹ اس کی سطح بتاتا ہے۔ کمی کی وجہ ڈاکٹر معلوم کرتا ہے۔"
+                                   },
+                       "id":  "vitamin_b12",
+                       "keywords":  [
+                                        "vitamin b12",
+                                        "b12 deficiency",
+                                        "cobalamin",
+                                        "vitamin b12 test",
+                                        "وٹامن بی 12"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "Electrolytes such as sodium, potassium and chloride help regulate fluid balance, nerves and muscles. Blood tests measure their levels. Both high and low levels may need medical assessment.",
+                                       "roman_urdu":  "Sodium, potassium aur chloride electrolytes hain jo pani ke balance, nerves aur muscles mein madad karte hain. Blood test in ki levels check karta hai.",
+                                       "urdu":  "سوڈیم، پوٹاشیم اور کلورائیڈ الیکٹرولائٹس ہیں جو جسم میں پانی کے توازن، اعصاب اور پٹھوں کے کام میں مدد دیتے ہیں۔ خون کا ٹیسٹ ان کی سطح بتاتا ہے۔"
+                                   },
+                       "id":  "electrolytes",
+                       "keywords":  [
+                                        "electrolytes",
+                                        "sodium",
+                                        "potassium",
+                                        "chloride",
+                                        "electrolyte test",
+                                        "سوڈیم",
+                                        "پوٹاشیم"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "C-reactive protein (CRP) is a blood marker that can rise with inflammation or infection. It does not identify the exact cause or location. A clinician interprets it with symptoms and other tests.",
+                                       "roman_urdu":  "CRP blood test jism mein inflammation ka marker hai. Ye barh sakta hai, lekin akela infection ki jagah ya asal wajah nahi batata.",
+                                       "urdu":  "سی ری ایکٹو پروٹین (CRP) خون کا ایک ٹیسٹ ہے جو سوزش یا انفیکشن میں بڑھ سکتا ہے۔ یہ اکیلا اصل وجہ یا جگہ نہیں بتاتا۔"
+                                   },
+                       "id":  "crp",
+                       "keywords":  [
+                                        "crp",
+                                        "c reactive protein",
+                                        "inflammation marker",
+                                        "crp test",
+                                        "سی آر پی"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "ESR measures how quickly red blood cells settle in a test tube. It is a nonspecific marker that may rise with inflammation. It cannot diagnose a particular disease by itself.",
+                                       "roman_urdu":  "ESR test dekhta hai ke red blood cells test tube mein kitni tezi se neeche baithte hain. Ye inflammation ka general marker hai, kisi ek disease ki diagnosis nahi.",
+                                       "urdu":  "ESR ٹیسٹ دیکھتا ہے کہ سرخ خون کے خلیات ٹیسٹ ٹیوب میں کتنی تیزی سے نیچے بیٹھتے ہیں۔ یہ سوزش کا عمومی اشارہ ہے، کسی مخصوص بیماری کی تشخیص نہیں۔"
+                                   },
+                       "id":  "esr",
+                       "keywords":  [
+                                        "esr",
+                                        "erythrocyte sedimentation rate",
+                                        "sed rate",
+                                        "esr test",
+                                        "ای ایس آر"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "TSH is a blood test used to assess thyroid function. It is often interpreted with free T4 and sometimes free T3. Reference ranges vary by laboratory and individual circumstances.",
+                                       "roman_urdu":  "TSH blood test thyroid ki working check karne mein madad deta hai. Doctor zaroorat par Free T4 aur Free T3 ke sath result dekhta hai.",
+                                       "urdu":  "TSH خون کا ٹیسٹ تھائیرائیڈ کے کام کا اندازہ لگانے میں مدد دیتا ہے۔ ڈاکٹر ضرورت کے مطابق Free T4 اور Free T3 کے ساتھ نتیجہ دیکھتا ہے۔"
+                                   },
+                       "id":  "tsh",
+                       "keywords":  [
+                                        "tsh",
+                                        "thyroid stimulating hormone",
+                                        "thyroid test",
+                                        "thyroid function test",
+                                        "ٹی ایس ایچ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A uric acid blood test measures urate in the blood. Higher levels can be associated with gout or kidney stone risk, but a high result alone does not confirm gout.",
+                                       "roman_urdu":  "Uric acid test khoon mein urate ki level check karta hai. Zyada level gout se related ho sakti hai, lekin sirf test se gout confirm nahi hota.",
+                                       "urdu":  "یورک ایسڈ ٹیسٹ خون میں یوریٹ کی سطح دیکھتا ہے۔ زیادہ سطح گاؤٹ سے تعلق رکھ سکتی ہے، لیکن صرف اس ٹیسٹ سے گاؤٹ کی تصدیق نہیں ہوتی۔"
+                                   },
+                       "id":  "uric_acid",
+                       "keywords":  [
+                                        "uric acid",
+                                        "urate",
+                                        "uric acid test",
+                                        "gout test",
+                                        "یورک ایسڈ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A blood calcium test measures calcium, which is important for bones, muscles and nerves. Results may be interpreted with albumin, kidney function and other tests.",
+                                       "roman_urdu":  "Calcium blood test khoon mein calcium check karta hai. Calcium haddiyon, muscles aur nerves ke liye zaroori hai. Result ko doosre tests ke sath samjha jata hai.",
+                                       "urdu":  "کیلشیم ٹیسٹ خون میں کیلشیم کی مقدار دیکھتا ہے۔ کیلشیم ہڈیوں، پٹھوں اور اعصاب کے لیے ضروری ہے۔ نتیجہ دوسرے ٹیسٹوں کے ساتھ سمجھا جاتا ہے۔"
+                                   },
+                       "id":  "calcium",
+                       "keywords":  [
+                                        "calcium test",
+                                        "serum calcium",
+                                        "blood calcium",
+                                        "hypocalcemia",
+                                        "hypercalcemia",
+                                        "کیلشیم ٹیسٹ"
+                                    ]
                    }
                ]
 }

@@ -93,11 +93,11 @@ class MedVaultV55Engine {
     var text = input.toLowerCase().trim();
 
     text = text
-        .replaceAll('آ', 'ا')
-        .replaceAll('أ', 'ا')
-        .replaceAll('إ', 'ا')
-        .replaceAll('ؤ', 'و')
-        .replaceAll('ئ', 'ی');
+        .replaceAll('Ã˜Â¢', 'Ã˜Â§')
+        .replaceAll('Ã˜Â£', 'Ã˜Â§')
+        .replaceAll('Ã˜Â¥', 'Ã˜Â§')
+        .replaceAll('Ã˜Â¤', 'Ã™Ë†')
+        .replaceAll('Ã˜Â¦', 'Ã›Å’');
 
     text = text.replaceAll(
       RegExp(r'[^\p{L}\p{N}_\s]', unicode: true),
@@ -203,23 +203,23 @@ class MedVaultV55Engine {
     if (RegExp(
       r'\b(simple english|english mein|angrezi mein)\b',
     ).hasMatch(text) ||
-        text.contains('انگریزی میں') ||
-        text.contains('سادہ انگریزی')) {
+        text.contains('Ã˜Â§Ã™â€ ÃšÂ¯Ã˜Â±Ã›Å’Ã˜Â²Ã›Å’ Ã™â€¦Ã›Å’ÃšÂº') ||
+        text.contains('Ã˜Â³Ã˜Â§Ã˜Â¯Ã›Â Ã˜Â§Ã™â€ ÃšÂ¯Ã˜Â±Ã›Å’Ã˜Â²Ã›Å’')) {
       return 'english';
     }
 
     if (RegExp(
       r'\b(roman urdu|roman mein)\b',
     ).hasMatch(text) ||
-        text.contains('رومن اردو')) {
+        text.contains('Ã˜Â±Ã™Ë†Ã™â€¦Ã™â€  Ã˜Â§Ã˜Â±Ã˜Â¯Ã™Ë†')) {
       return 'roman_urdu';
     }
 
     if (RegExp(
       r'\b(urdu mein|urdu me)\b',
     ).hasMatch(text) ||
-        text.contains('اردو میں') ||
-        text.contains('سادہ اردو')) {
+        text.contains('Ã˜Â§Ã˜Â±Ã˜Â¯Ã™Ë† Ã™â€¦Ã›Å’ÃšÂº') ||
+        text.contains('Ã˜Â³Ã˜Â§Ã˜Â¯Ã›Â Ã˜Â§Ã˜Â±Ã˜Â¯Ã™Ë†')) {
       return 'urdu';
     }
 
@@ -229,7 +229,7 @@ class MedVaultV55Engine {
   String _localizedFallback(String language) {
     switch (language) {
       case 'urdu':
-        return 'مجھے اس سوال کا قابلِ اعتماد جواب نہیں ملا۔ براہِ کرم سوال کو دوسرے انداز میں پوچھیں یا طبی معاملے میں مستند ڈاکٹر سے مشورہ کریں۔';
+        return 'Ã™â€¦Ã˜Â¬ÃšÂ¾Ã›â€™ Ã˜Â§Ã˜Â³ Ã˜Â³Ã™Ë†Ã˜Â§Ã™â€ž ÃšÂ©Ã˜Â§ Ã™â€šÃ˜Â§Ã˜Â¨Ã™â€žÃ™Â Ã˜Â§Ã˜Â¹Ã˜ÂªÃ™â€¦Ã˜Â§Ã˜Â¯ Ã˜Â¬Ã™Ë†Ã˜Â§Ã˜Â¨ Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã™â€¦Ã™â€žÃ˜Â§Ã›â€ Ã˜Â¨Ã˜Â±Ã˜Â§Ã›ÂÃ™Â ÃšÂ©Ã˜Â±Ã™â€¦ Ã˜Â³Ã™Ë†Ã˜Â§Ã™â€ž ÃšÂ©Ã™Ë† Ã˜Â¯Ã™Ë†Ã˜Â³Ã˜Â±Ã›â€™ Ã˜Â§Ã™â€ Ã˜Â¯Ã˜Â§Ã˜Â² Ã™â€¦Ã›Å’ÃšÂº Ã™Â¾Ã™Ë†Ãšâ€ ÃšÂ¾Ã›Å’ÃšÂº Ã›Å’Ã˜Â§ Ã˜Â·Ã˜Â¨Ã›Å’ Ã™â€¦Ã˜Â¹Ã˜Â§Ã™â€¦Ã™â€žÃ›â€™ Ã™â€¦Ã›Å’ÃšÂº Ã™â€¦Ã˜Â³Ã˜ÂªÃ™â€ Ã˜Â¯ ÃšË†Ã˜Â§ÃšÂ©Ã™Â¹Ã˜Â± Ã˜Â³Ã›â€™ Ã™â€¦Ã˜Â´Ã™Ë†Ã˜Â±Ã›Â ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€';
 
       case 'roman_urdu':
         return 'Mujhe is sawal ka bharosemand jawab nahi mila. Barah-e-karam sawal ko doosre andaaz mein poochain ya medical concern ke liye qualified doctor se mashwara karein.';
@@ -431,13 +431,13 @@ class MedVaultV55Engine {
     }
 
     if (RegExp(
-      r'(کیوں.*غلطی|غلطی.*کیوں|کیوں ہو سکتی|کیوں ہوتا ہے)',
+      r'(ÃšÂ©Ã›Å’Ã™Ë†ÃšÂº.*Ã˜ÂºÃ™â€žÃ˜Â·Ã›Å’|Ã˜ÂºÃ™â€žÃ˜Â·Ã›Å’.*ÃšÂ©Ã›Å’Ã™Ë†ÃšÂº|ÃšÂ©Ã›Å’Ã™Ë†ÃšÂº Ã›ÂÃ™Ë† Ã˜Â³ÃšÂ©Ã˜ÂªÃ›Å’|ÃšÂ©Ã›Å’Ã™Ë†ÃšÂº Ã›ÂÃ™Ë†Ã˜ÂªÃ˜Â§ Ã›ÂÃ›â€™)',
     ).hasMatch(text)) {
       return 'problem_cause';
     }
 
     if (RegExp(
-      r'(اردو میں|انگریزی میں|سادہ انگریزی|سادہ اردو)',
+      r'(Ã˜Â§Ã˜Â±Ã˜Â¯Ã™Ë† Ã™â€¦Ã›Å’ÃšÂº|Ã˜Â§Ã™â€ ÃšÂ¯Ã˜Â±Ã›Å’Ã˜Â²Ã›Å’ Ã™â€¦Ã›Å’ÃšÂº|Ã˜Â³Ã˜Â§Ã˜Â¯Ã›Â Ã˜Â§Ã™â€ ÃšÂ¯Ã˜Â±Ã›Å’Ã˜Â²Ã›Å’|Ã˜Â³Ã˜Â§Ã˜Â¯Ã›Â Ã˜Â§Ã˜Â±Ã˜Â¯Ã™Ë†)',
     ).hasMatch(text)) {
       return 'language_preference';
     }
@@ -536,14 +536,11 @@ class MedVaultV55Engine {
       coverage = sharedAll.length / queryConcepts.length;
 
       if (queryConcepts.contains('reading_error')) {
-        if (!questionConcepts.contains('reading_error')) {
-          mismatch = true;
-        } else if (queryConcepts.contains('medical_report')) {
-          mismatch = !sharedQuestion
-              .intersection({'medical_report', 'ocr'})
-              .isNotEmpty;
+        if (queryConcepts.contains('medical_report')) {
+          mismatch = !allCandidateConcepts.contains('ocr');
         } else {
-          mismatch = sharedQuestion.isEmpty;
+          mismatch = !allCandidateConcepts.contains('reading_error') &&
+              !allCandidateConcepts.contains('ocr');
         }
       } else {
         mismatch = sharedQuestion.isEmpty || coverage < 0.75;

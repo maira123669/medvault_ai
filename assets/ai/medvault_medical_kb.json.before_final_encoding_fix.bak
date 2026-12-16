@@ -1,0 +1,706 @@
+{
+    "version":  "1.1",
+    "topics":  [
+                   {
+                       "id":  "mri",
+                       "keywords":  [
+                                        "mri",
+                                        "magnetic resonance imaging",
+                                        "mri scan",
+                                        "Ã™â€¦Ã›Å’Ã˜Â§ Ã˜Â¢Ã˜Â± Ã˜Â¢Ã˜Â¦Ã›Å’",
+                                        "Ã˜Â§Ã›Å’Ã™â€¦ Ã˜Â¢Ã˜Â± Ã˜Â¢Ã˜Â¦Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "MRI (Magnetic Resonance Imaging) is a medical imaging procedure that uses a strong magnetic field and radio waves to generate detailed 3D views of organs and internal body structures. Always discuss scan findings with your radiologist or physician.",
+                                       "roman_urdu":  "MRI aik aisi imaging procedure hai jo strong magnetic field aur radio waves ka istemal kar ke jism ke andar ke organs aur tissues ki tafseeli tasweerein banati hai. Iske results ko apne doctor ke sath discuss karein.",
+                                       "urdu":  "MRI (میگنیٹک ریزوننس امیجنگ) ایک طبی جانچ ہے جو جسم کے اندرونی اعضاء کی تفصیلی تصاویر فراہم کرتی ہے۔ اس کی رپورٹ پر ہمیشہ اپنے معالج سے مشورہ کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "ct_scan",
+                       "keywords":  [
+                                        "ct scan",
+                                        "computed tomography",
+                                        "cat scan",
+                                        "Ã˜Â³Ã›Å’ Ã™Â¹Ã›Å’ Ã˜Â§Ã˜Â³ÃšÂ©Ã›Å’Ã™â€ "
+                                    ],
+                       "answers":  {
+                                       "english":  "A CT (Computed Tomography) scan is a diagnostic imaging test combining X-rays and computer processing to display cross-sectional educational views of tissues and bones. Consult your healthcare provider for clinical interpretation.",
+                                       "roman_urdu":  "CT scan aik diagnostic imaging test hai jo X-rays aur computer processing ke zariye bones aur tissues ki cross-sectional views deta hai. Isay doctor ki guidance ke mutabiq samjhain.",
+                                       "urdu":  "سی ٹی اسکین ایک تشخیصی ٹیسٹ ہے جو ہڈیوں اور بافتوں کی تفصیلی تراشی ہوئی تصاویر فراہم کرتا ہے۔ طبی تشریح کے لیے اپنے ڈاکٹر سے رجوع کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "xray",
+                       "keywords":  [
+                                        "x-ray",
+                                        "xray",
+                                        "x ray",
+                                        "chest x-ray",
+                                        "Ã˜Â§Ã›Å’ÃšÂ©Ã˜Â³ Ã˜Â±Ã›â€™"
+                                    ],
+                       "answers":  {
+                                       "english":  "An X-ray is an imaging test utilizing low-dose electromagnetic radiation to visualize skeletal structures and chest anatomy. Results should be reviewed by a qualified professional.",
+                                       "roman_urdu":  "X-ray aik imaging test hai jo hiddiyon aur chest ki anatomy ko dekhne ke liye use hota hai. Iski report ko doctor se check karwayein.",
+                                       "urdu":  "ایکس رے ہڈیوں اور سینے کی ساخت کا جائزہ لینے کا ایک ٹیسٹ ہے۔ اس کے نتائج کو کسی مستند ڈاکٹر سے لازمی دکھائیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "ultrasound",
+                       "keywords":  [
+                                        "ultrasound",
+                                        "sonography",
+                                        "usg",
+                                        "Ã˜Â§Ã™â€žÃ™Â¹Ã˜Â±Ã˜Â§Ã˜Â³Ã˜Â§Ã˜Â¤Ã™â€ ÃšË†"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ultrasound uses reflected high-frequency sound waves for educational visualization of soft internal organs and fetal development during pregnancy.",
+                                       "roman_urdu":  "Ultrasound sound waves ka istemal kar ke soft internal organs aur pregnancy ke doran checkup ke liye images banata hai.",
+                                       "urdu":  "الٹراساؤنڈ آواز کی لہروں کا استعمال کرکے اندرونی اعضاء اور حمل کے دوران جائزے کے لیے تصاویر بناتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "ecg",
+                       "keywords":  [
+                                        "ecg",
+                                        "ekg",
+                                        "electrocardiogram",
+                                        "heart trace",
+                                        "Ã˜Â§Ã›Å’ Ã˜Â³Ã›Å’ Ã˜Â¬Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ECG (Electrocardiogram) records electrical waveforms produced by the heart during each beat, helping physicians evaluate cardiac rhythm and electrical patterns. It does not provide a standalone diagnosis.",
+                                       "roman_urdu":  "ECG dil ki electrical activity ko record karta hai taake doctor dil ki rhythm aur electrical patterns ka andaza laga sakein. Yeh aik standalone diagnosis nahi hai.",
+                                       "urdu":  "ای سی جی (الیکٹرو کارڈیوگرام) دل کی برقی سرگرمی کو ریکارڈ کرتا ہے تاکہ معالج دل کی تال کا جائزہ لے سکیں۔ یہ اکیلے میں کوئی حتمی تشخیص نہیں ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "cbc",
+                       "keywords":  [
+                                        "cbc",
+                                        "complete blood count",
+                                        "cbc test",
+                                        "blood count",
+                                        "Ã˜Â³Ã›Å’ Ã˜Â¨Ã›Å’ Ã˜Â³Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "A CBC (Complete Blood Count) is a laboratory blood test measuring cellular components including red blood cells, white blood cells, and platelets for educational health tracking.",
+                                       "roman_urdu":  "CBC aik lab test hai jo red blood cells, white blood cells aur platelets ko measure karta hai. Isay doctor ki salah se interpret karein.",
+                                       "urdu":  "سی بی سی خون کا ایک لیبارٹری ٹیسٹ ہے جو سرخ اور سفید خلیات اور پلیٹلیٹس کی پیمائش کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "lft",
+                       "keywords":  [
+                                        "lft",
+                                        "liver function test",
+                                        "liver tests",
+                                        "lft report",
+                                        "Ã˜Â§Ã›Å’Ã™â€ž Ã˜Â§Ã›Å’Ã™Â Ã™Â¹Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "LFT (Liver Function Tests) measure blood markers such as enzymes and bilirubin to assess hepatic health. Always consult your physician for evaluation.",
+                                       "roman_urdu":  "LFT khoon ke zariye liver enzymes aur bilirubin ki satah ko measure karta hai. Iski report par doctor ki raaye zaroori hai.",
+                                       "urdu":  "ایل ایف ٹی جگر کی صحت جانچنے کے لیے خون میں انزائمز اور بلیروبن کی مقدار کی پیمائش کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "kft",
+                       "keywords":  [
+                                        "kft",
+                                        "renal function test",
+                                        "kidney test",
+                                        "creatinine",
+                                        "urea",
+                                        "ÃšÂ©Ã›â€™ Ã˜Â§Ã›Å’Ã™Â Ã™Â¹Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "KFT (Kidney Function Tests) evaluate renal status by measuring indicators like serum creatinine and blood urea nitrogen (BUN).",
+                                       "roman_urdu":  "KFT test creatinine aur urea ki satah se kidneys ki filtering status ko measure karta hai.",
+                                       "urdu":  "کے ایف ٹی کریٹینائن اور یوریا کی پیمائش کے ذریعے گردوں کے افعال کا جائزہ لیتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "hba1c",
+                       "keywords":  [
+                                        "hba1c",
+                                        "glycated hemoglobin",
+                                        "a1c test",
+                                        "sugar test 3 months",
+                                        "Ã˜Â§Ã›Å’Ãšâ€  Ã˜Â¨Ã›Å’ Ã˜Â§Ã›â€™ Ã™Ë†Ã™â€  Ã˜Â³Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "HbA1c is a laboratory test reflecting average blood glucose concentrations over the preceding 2 to 3 months.",
+                                       "roman_urdu":  "HbA1c test pichle 2 se 3 mahino ki average blood sugar level ko reflect karta hai.",
+                                       "urdu":  "ایچ بی اے ون سی پچھلے 2 سے 3 ماہ کے دوران اوسط بلڈ شوگر کی سطح کا جائزہ لیتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "blood_pressure",
+                       "keywords":  [
+                                        "blood pressure",
+                                        "bp",
+                                        "hypertension",
+                                        "high blood pressure",
+                                        "Ã˜Â¨Ã™â€žÃšË† Ã™Â¾Ã˜Â±Ã›Å’Ã˜Â´Ã˜Â±"
+                                    ],
+                       "answers":  {
+                                       "english":  "Blood pressure represents the measurement of circulating blood force against arterial walls. Standard reference ranges are typically below 120/80 mmHg, though individual targets vary under physician guidance.",
+                                       "roman_urdu":  "Blood pressure (BP) khoon ke dabao ki measurement hai jo arteries par lagta hai. Standard reference range 120/80 mmHg se kam hoti hai, lekin doctor ki guidance zaroori hai.",
+                                       "urdu":  "بلڈ پریشر شریانوں پر خون کے دباؤ کی پیمائش ہے۔ عام حوالہ جاتی حد 120/80 ملی میٹر مرکری سے کم ہوتی ہے، تاہم ڈاکٹر کی ہدایت اہم ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "diabetes",
+                       "keywords":  [
+                                        "diabetes",
+                                        "ziyabetis",
+                                        "high sugar",
+                                        "blood sugar",
+                                        "Ã˜Â´Ã™Ë†ÃšÂ¯Ã˜Â±",
+                                        "Ã˜Â°Ã›Å’Ã˜Â§Ã˜Â¨Ã›Å’Ã˜Â·Ã˜Â³"
+                                    ],
+                       "answers":  {
+                                       "english":  "Diabetes is a medical condition involving impaired glucose regulation requiring professional clinical management and monitoring.",
+                                       "roman_urdu":  "Diabetes aik aisi condition hai jismein blood sugar regulation mutasir hoti hai aur iske liye professional medical care darkaar hoti hai.",
+                                       "urdu":  "ذیابیطس خون میں شوگر کو کنٹرول کرنے کے نظام سے متعلق ایک طبی حالت ہے جس کے لیے پیشہ ورانہ طبی نگرانی ضروری ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "anemia",
+                       "keywords":  [
+                                        "anemia",
+                                        "kmi-e-khoon",
+                                        "low hemoglobin",
+                                        "low hb",
+                                        "Ã˜Â®Ã™Ë†Ã™â€  ÃšÂ©Ã›Å’ ÃšÂ©Ã™â€¦Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "Anemia is a term for reduced hemoglobin or red blood cell count, which can be evaluated by a healthcare professional.",
+                                       "roman_urdu":  "Anemia hemoglobin ya red blood cells ki kami ki state hai, jiska ilaaj doctor ki salah se kiya jata hai.",
+                                       "urdu":  "انیمیا ہیموگلوبن یا سرخ خون کے خلیات کی کمی کی حالت ہے، جس کی تشخیص معالج کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "asthma",
+                       "keywords":  [
+                                        "asthma",
+                                        "damah",
+                                        "breathing difficulty",
+                                        "wheezing",
+                                        "Ã˜Â¯Ã™â€¦Ã›Â"
+                                    ],
+                       "answers":  {
+                                       "english":  "Asthma is a chronic respiratory condition marked by airway hypersensitivity and inflammation, managed under medical supervision.",
+                                       "roman_urdu":  "Asthma aik chronic respiratory condition hai jismein airways inflammation hoti hai aur iski management doctor ki supervision mein hoti hai.",
+                                       "urdu":  "دمہ سانس کی نالیوں کی دائمی سوزش کی بیماری ہے جس کی دیکھ بھال طبی نگرانی میں کی جاتی ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "thyroid",
+                       "keywords":  [
+                                        "thyroid",
+                                        "tsh",
+                                        "hypothyroidism",
+                                        "hyperthyroidism",
+                                        "Ã˜ÂªÃšÂ¾Ã˜Â§Ã˜Â¦Ã›Å’Ã˜Â±Ã˜Â§Ã˜Â¦ÃšË†"
+                                    ],
+                       "answers":  {
+                                       "english":  "The thyroid gland produces metabolic hormones evaluated through TSH and thyroid panel blood tests interpreted by a clinician.",
+                                       "roman_urdu":  "Thyroid gland metabolism ke hormones banata hai jinki testing TSH blood test ke zariye hoti hai.",
+                                       "urdu":  "تھائیرائڈ غدود میٹابولزم کے ہارمونز بناتا ہے جن کی جانچ ٹی ایس ایچ بلڈ ٹیسٹ کے ذریعے معالج کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "preventive_health",
+                       "keywords":  [
+                                        "preventive health",
+                                        "wellness",
+                                        "healthy lifestyle"
+                                    ],
+                       "answers":  {
+                                       "english":  "Preventive health education emphasizes balanced nutrition, hydration, physical activity, and periodic wellness checkups with qualified providers.",
+                                       "roman_urdu":  "Preventive health mein balanced diet, physical activity aur regular medical checkups shamil hain.",
+                                       "urdu":  "احتیاطی صحت میں متوازن غذا، جسمانی سرگرمی اور باقاعدہ طبی معائنے شامل ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "hemoglobin",
+                       "keywords":  [
+                                        "hemoglobin",
+                                        "haemoglobin",
+                                        "hb level",
+                                        "hb count",
+                                        "low hb",
+                                        "high hb",
+                                        "Ã›ÂÃ›Å’Ã™â€¦Ã™Ë†ÃšÂ¯Ã™â€žÃ™Ë†Ã˜Â¨Ã™â€ ",
+                                        "Ã˜Â®Ã™Ë†Ã™â€  ÃšÂ©Ã˜Â§ Ã˜Â±Ã™â€ ÃšÂ¯"
+                                    ],
+                       "answers":  {
+                                       "english":  "Hemoglobin is a protein in red blood cells that carries oxygen. A hemoglobin result is interpreted using the laboratory\u0027s reference range and factors such as age and sex. A clinician can explain what your result means.",
+                                       "roman_urdu":  "Hemoglobin red blood cells mein mojood protein hai jo oxygen le kar jata hai. Iski report ko lab ki reference range aur age aur sex jaisi baton ke sath doctor samajhta hai.",
+                                       "urdu":  "ہیموگلوبن سرخ خون کے خلیات میں موجود ایک پروٹین ہے جو جسم میں آکسیجن پہنچاتا ہے۔ اس کے نتیجے کو لیبارٹری کی حوالہ جاتی حد اور عمر جیسے عوامل کے مطابق معالج سمجھتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "platelets",
+                       "keywords":  [
+                                        "platelets",
+                                        "platelet count",
+                                        "low platelets",
+                                        "high platelets",
+                                        "thrombocytes",
+                                        "Ã™Â¾Ã™â€žÃ›Å’Ã™Â¹Ã™â€žÃ›Å’Ã™Â¹Ã˜Â³",
+                                        "Ã˜Â®Ã™Ë†Ã™â€  Ã˜Â¬Ã™â€¦Ã˜Â§Ã™â€ Ã›â€™ Ã™Ë†Ã˜Â§Ã™â€žÃ›â€™ Ã˜Â®Ã™â€žÃ›Å’Ã˜Â§Ã˜Âª"
+                                    ],
+                       "answers":  {
+                                       "english":  "Platelets are small blood components that help blood clot and stop bleeding. A platelet count is usually included in a CBC. High or low results need interpretation alongside symptoms and other test results.",
+                                       "roman_urdu":  "Platelets khoon ke chhotay components hain jo clot banane mein madad dete hain. Inka count CBC mein hota hai. Kam ya zyada result ko doosre tests aur symptoms ke sath samajhna chahiye.",
+                                       "urdu":  "پلیٹلیٹس خون کے چھوٹے اجزاء ہیں جو خون جمنے اور خون بہنے کو روکنے میں مدد دیتے ہیں۔ ان کی تعداد عموماً سی بی سی میں شامل ہوتی ہے۔ کم یا زیادہ نتیجے کی تشریح دوسرے نتائج اور علامات کے ساتھ کی جاتی ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "rbc",
+                       "keywords":  [
+                                        "rbc",
+                                        "red blood cells",
+                                        "red blood cell count",
+                                        "erythrocytes",
+                                        "Ã˜Â¢Ã˜Â± Ã˜Â¨Ã›Å’ Ã˜Â³Ã›Å’",
+                                        "Ã˜Â³Ã˜Â±Ã˜Â® Ã˜Â®Ã™Ë†Ã™â€  ÃšÂ©Ã›â€™ Ã˜Â®Ã™â€žÃ›Å’Ã˜Â§Ã˜Âª"
+                                    ],
+                       "answers":  {
+                                       "english":  "Red blood cells carry oxygen from the lungs to the body\u0027s tissues. Their count is part of a CBC and is interpreted with hemoglobin, hematocrit, and the laboratory\u0027s reference range.",
+                                       "roman_urdu":  "Red blood cells phephron se oxygen jism ke tissues tak le jate hain. Inka count CBC ka hissa hota hai aur hemoglobin aur hematocrit ke sath dekha jata hai.",
+                                       "urdu":  "سرخ خون کے خلیات پھیپھڑوں سے آکسیجن جسم کے بافتوں تک پہنچاتے ہیں۔ ان کی تعداد سی بی سی کا حصہ ہے اور اسے ہیموگلوبن اور ہیمیٹوکرٹ کے ساتھ دیکھا جاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "wbc",
+                       "keywords":  [
+                                        "wbc",
+                                        "white blood cells",
+                                        "white cell count",
+                                        "leukocytes",
+                                        "tlc count",
+                                        "ÃšË†Ã˜Â¨Ã™â€žÃ›Å’Ã™Ë† Ã˜Â¨Ã›Å’ Ã˜Â³Ã›Å’",
+                                        "Ã˜Â³Ã™ÂÃ›Å’Ã˜Â¯ Ã˜Â®Ã™Ë†Ã™â€  ÃšÂ©Ã›â€™ Ã˜Â®Ã™â€žÃ›Å’Ã˜Â§Ã˜Âª"
+                                    ],
+                       "answers":  {
+                                       "english":  "White blood cells are part of the immune system and help the body respond to infections and other challenges. A WBC count is one part of a CBC; the result alone cannot identify a specific illness.",
+                                       "roman_urdu":  "White blood cells immune system ka hissa hain aur jism ko infection aur doosre challenges ke khilaf response dene mein madad karte hain. WBC count akela kisi khaas bimari ki tashkhees nahi karta.",
+                                       "urdu":  "سفید خون کے خلیات مدافعتی نظام کا حصہ ہیں اور جسم کو انفیکشن اور دیگر مسائل کے خلاف ردعمل دینے میں مدد دیتے ہیں۔ صرف ڈبلیو بی سی کی تعداد سے کسی مخصوص بیماری کی تشخیص نہیں ہوتی۔"
+                                   }
+                   },
+                   {
+                       "id":  "hematocrit",
+                       "keywords":  [
+                                        "hematocrit",
+                                        "haematocrit",
+                                        "hct",
+                                        "pcv",
+                                        "packed cell volume",
+                                        "Ã›ÂÃ›Å’Ã™â€¦Ã›Å’Ã™Â¹Ã™Ë†ÃšÂ©Ã˜Â±Ã™Â¹"
+                                    ],
+                       "answers":  {
+                                       "english":  "Hematocrit (HCT or PCV) is the proportion of blood volume made up of red blood cells. It is commonly reported in a CBC and should be interpreted with hemoglobin and other CBC measurements.",
+                                       "roman_urdu":  "Hematocrit ya HCT batata hai ke khoon ke total volume ka kitna hissa red blood cells par mushtamil hai. Isay CBC ke doosre results ke sath samjha jata hai.",
+                                       "urdu":  "ہیمیٹوکرٹ بتاتا ہے کہ خون کے کل حجم کا کتنا حصہ سرخ خلیات پر مشتمل ہے۔ اسے سی بی سی کے دیگر نتائج کے ساتھ سمجھا جاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "creatinine",
+                       "keywords":  [
+                                        "creatinine",
+                                        "serum creatinine",
+                                        "creatinine level",
+                                        "creatinin",
+                                        "ÃšÂ©Ã˜Â±Ã›Å’Ã™Â¹Ã›Å’Ã™â€ Ã˜Â§Ã˜Â¦Ã™â€ "
+                                    ],
+                       "answers":  {
+                                       "english":  "Creatinine is a waste product produced by muscles and removed from the blood by the kidneys. Blood creatinine is used, along with other information, to estimate kidney filtration. One result alone does not establish a diagnosis.",
+                                       "roman_urdu":  "Creatinine muscles se banne wala waste product hai jise kidneys khoon se filter karti hain. Iska blood test kidney function ka andaza lagane mein madad deta hai, lekin aik result akela tashkhees nahi hota.",
+                                       "urdu":  "کریٹینائن پٹھوں سے بننے والا فاضل مادہ ہے جسے گردے خون سے خارج کرتے ہیں۔ اس کا ٹیسٹ گردوں کی فلٹر کرنے کی صلاحیت کا اندازہ لگانے میں مدد دیتا ہے، مگر ایک نتیجہ اکیلا تشخیص نہیں ہوتا۔"
+                                   }
+                   },
+                   {
+                       "id":  "egfr",
+                       "keywords":  [
+                                        "egfr",
+                                        "estimated glomerular filtration rate",
+                                        "kidney filtration rate",
+                                        "glomerular filtration",
+                                        "Ã˜Â§Ã›Å’ Ã˜Â¬Ã›Å’ Ã˜Â§Ã›Å’Ã™Â Ã˜Â¢Ã˜Â±"
+                                    ],
+                       "answers":  {
+                                       "english":  "eGFR is an estimate of how well the kidneys filter blood. It is calculated using blood creatinine and other factors. Clinicians interpret it with urine tests, previous results, and overall health.",
+                                       "roman_urdu":  "eGFR aik estimate hai jo batata hai ke kidneys khoon ko kitni achhi tarah filter kar rahi hain. Doctor isay creatinine, urine tests aur purane results ke sath samajhta hai.",
+                                       "urdu":  "ای جی ایف آر اس بات کا اندازہ ہے کہ گردے خون کو کتنی اچھی طرح فلٹر کر رہے ہیں۔ معالج اسے کریٹینائن، پیشاب کے ٹیسٹ اور سابقہ نتائج کے ساتھ سمجھتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "urea_bun",
+                       "keywords":  [
+                                        "urea",
+                                        "blood urea",
+                                        "bun",
+                                        "blood urea nitrogen",
+                                        "urea level",
+                                        "Ã›Å’Ã™Ë†Ã˜Â±Ã›Å’Ã˜Â§",
+                                        "Ã˜Â¨Ã›Å’ Ã›Å’Ã™Ë† Ã˜Â§Ã›Å’Ã™â€ "
+                                    ],
+                       "answers":  {
+                                       "english":  "Urea is a waste product formed when the body processes protein. Blood urea or BUN may be included in kidney-related testing. Hydration, diet, and other health factors can affect the result.",
+                                       "roman_urdu":  "Urea protein process hone ke baad banne wala waste product hai. Blood urea ya BUN kidney tests mein shamil ho sakta hai. Pani ki kami, ghiza aur doosre factors result par asar dal sakte hain.",
+                                       "urdu":  "یوریا پروٹین کے استعمال کے بعد بننے والا فاضل مادہ ہے۔ خون میں یوریا یا بی یو این گردوں کے ٹیسٹ میں شامل ہو سکتا ہے۔ پانی کی کمی، غذا اور دیگر عوامل نتیجے پر اثر ڈال سکتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "alt_ast",
+                       "keywords":  [
+                                        "alt",
+                                        "sgpt",
+                                        "alanine aminotransferase",
+                                        "ast",
+                                        "sgot",
+                                        "aspartate aminotransferase",
+                                        "liver enzymes",
+                                        "Ã˜Â§Ã›â€™ Ã˜Â§Ã›Å’Ã™â€ž Ã™Â¹Ã›Å’",
+                                        "Ã˜Â§Ã›Å’Ã˜Â³ Ã˜Â¬Ã›Å’ Ã™Â¾Ã›Å’ Ã™Â¹Ã›Å’",
+                                        "Ã˜Â§Ã›Å’Ã˜Â³ Ã˜Â¬Ã›Å’ Ã˜Â§Ã™Ë† Ã™Â¹Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "ALT and AST are enzymes measured in blood tests. They can rise when liver cells or, in some situations, other tissues are affected. A clinician interprets them with other liver tests, history, and symptoms.",
+                                       "roman_urdu":  "ALT aur AST blood mein measure hone wale enzymes hain. Inki levels liver cells ya kuch doosre tissues ke mutasir hone par barh sakti hain. Doctor inhein doosre tests aur medical history ke sath dekhta hai.",
+                                       "urdu":  "اے ایل ٹی اور اے ایس ٹی خون میں ناپے جانے والے انزائمز ہیں۔ جگر کے خلیات یا بعض دوسرے بافتوں کے متاثر ہونے پر ان کی سطح بڑھ سکتی ہے۔ معالج انہیں دیگر ٹیسٹوں اور طبی تاریخ کے ساتھ دیکھتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "bilirubin",
+                       "keywords":  [
+                                        "bilirubin",
+                                        "total bilirubin",
+                                        "direct bilirubin",
+                                        "indirect bilirubin",
+                                        "serum bilirubin",
+                                        "Ã˜Â¨Ã™â€žÃ›Å’Ã˜Â±Ã™Ë†Ã˜Â¨Ã™â€ "
+                                    ],
+                       "answers":  {
+                                       "english":  "Bilirubin is a yellow substance produced when old red blood cells are broken down. The liver processes it. Bilirubin is measured in some liver and blood evaluations and needs interpretation with other findings.",
+                                       "roman_urdu":  "Bilirubin aik peela madah hai jo purane red blood cells tootne par banta hai. Liver isay process karta hai. Iska result doosre liver aur blood tests ke sath samjha jata hai.",
+                                       "urdu":  "بلیروبن ایک زرد مادہ ہے جو پرانے سرخ خون کے خلیات ٹوٹنے سے بنتا ہے۔ جگر اسے پراسیس کرتا ہے۔ اس کے نتیجے کو جگر اور خون کے دیگر ٹیسٹوں کے ساتھ سمجھنا ضروری ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "lipid_profile",
+                       "keywords":  [
+                                        "lipid profile",
+                                        "cholesterol test",
+                                        "lipid test",
+                                        "hdl ldl triglycerides",
+                                        "cholesterol panel",
+                                        "Ã™â€žÃ™Â¾ÃšË† Ã™Â¾Ã˜Â±Ã™Ë†Ã™ÂÃ˜Â§Ã˜Â¦Ã™â€ž",
+                                        "ÃšÂ©Ã™Ë†Ã™â€žÃ›Å’Ã˜Â³Ã™Â¹Ã˜Â±Ã™Ë†Ã™â€ž Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹"
+                                    ],
+                       "answers":  {
+                                       "english":  "A lipid profile measures blood fats, commonly total cholesterol, LDL, HDL, and triglycerides. It helps clinicians assess cardiovascular risk alongside other factors such as blood pressure, age, and medical history.",
+                                       "roman_urdu":  "Lipid profile khoon mein fats measure karta hai, jaise total cholesterol, LDL, HDL aur triglycerides. Doctor isay blood pressure aur medical history ke sath dekh kar heart health risk ka andaza lagata hai.",
+                                       "urdu":  "لپڈ پروفائل خون میں چکنائی کی اقسام، مثلاً ٹوٹل کولیسٹرول، ایل ڈی ایل، ایچ ڈی ایل اور ٹرائی گلیسرائیڈز کی پیمائش کرتا ہے۔ معالج اسے دیگر عوامل کے ساتھ دیکھتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "hdl",
+                       "keywords":  [
+                                        "hdl",
+                                        "good cholesterol",
+                                        "high density lipoprotein",
+                                        "Ã˜Â§Ã›Å’Ãšâ€  ÃšË†Ã›Å’ Ã˜Â§Ã›Å’Ã™â€ž",
+                                        "Ã˜Â§Ãšâ€ ÃšÂ¾Ã˜Â§ ÃšÂ©Ã™Ë†Ã™â€žÃ›Å’Ã˜Â³Ã™Â¹Ã˜Â±Ã™Ë†Ã™â€ž"
+                                    ],
+                       "answers":  {
+                                       "english":  "HDL is often called \u0027good cholesterol\u0027 because it helps carry cholesterol away from tissues toward the liver. Its meaning is considered as part of the complete lipid profile and overall health picture.",
+                                       "roman_urdu":  "HDL ko aam tor par good cholesterol kaha jata hai. Yeh cholesterol ko tissues se liver ki taraf le jane mein madad karta hai. Isay poore lipid profile ke sath samjha jata hai.",
+                                       "urdu":  "ایچ ڈی ایل کو عام طور پر اچھا کولیسٹرول کہا جاتا ہے۔ یہ کولیسٹرول کو بافتوں سے جگر کی طرف لے جانے میں مدد کرتا ہے۔ اس کی تشریح مکمل لپڈ پروفائل کے ساتھ کی جاتی ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "ldl",
+                       "keywords":  [
+                                        "ldl",
+                                        "bad cholesterol",
+                                        "low density lipoprotein",
+                                        "Ã˜Â§Ã›Å’Ã™â€ž ÃšË†Ã›Å’ Ã˜Â§Ã›Å’Ã™â€ž",
+                                        "Ã˜Â¨Ã˜Â±Ã˜Â§ ÃšÂ©Ã™Ë†Ã™â€žÃ›Å’Ã˜Â³Ã™Â¹Ã˜Â±Ã™Ë†Ã™â€ž"
+                                    ],
+                       "answers":  {
+                                       "english":  "LDL carries cholesterol in the blood and is often called \u0027bad cholesterol\u0027 because higher levels can contribute to plaque in arteries. A clinician interprets LDL according to a person\u0027s overall risk.",
+                                       "roman_urdu":  "LDL khoon mein cholesterol le jata hai. Isay bad cholesterol kaha jata hai kyun ke zyada level arteries mein plaque banne mein hissa le sakta hai. Doctor overall risk ke mutabiq result samjhata hai.",
+                                       "urdu":  "ایل ڈی ایل خون میں کولیسٹرول لے جاتا ہے۔ اسے برا کولیسٹرول کہا جاتا ہے کیونکہ اس کی زیادہ سطح شریانوں میں تہہ بننے میں حصہ ڈال سکتی ہے۔ معالج مجموعی خطرے کے مطابق نتیجہ سمجھاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "triglycerides",
+                       "keywords":  [
+                                        "triglycerides",
+                                        "triglyceride",
+                                        "tg level",
+                                        "Ã™Â¹Ã˜Â±Ã˜Â§Ã˜Â¦Ã›Å’ ÃšÂ¯Ã™â€žÃ›Å’Ã˜Â³Ã˜Â±Ã˜Â§Ã˜Â¦Ã›Å’ÃšË†Ã˜Â²",
+                                        "Ã™Â¹Ã˜Â±Ã˜Â§Ã˜Â¦ÃšÂ¯Ã™â€žÃ˜Â³Ã˜Â±Ã˜Â§Ã˜Â¦Ã›Å’ÃšË†"
+                                    ],
+                       "answers":  {
+                                       "english":  "Triglycerides are a type of fat in the blood used for energy storage. Their level is measured in a lipid profile and can be influenced by meals, health conditions, and other factors.",
+                                       "roman_urdu":  "Triglycerides khoon mein fats ki aik qisam hain jo energy store karne mein madad deti hain. Inka level lipid profile mein measure hota hai aur ghiza aur health factors se mutasir ho sakta hai.",
+                                       "urdu":  "ٹرائی گلیسرائیڈز خون میں چکنائی کی ایک قسم ہیں جو توانائی ذخیرہ کرنے میں مدد دیتی ہیں۔ ان کی پیمائش لپڈ پروفائل میں ہوتی ہے اور غذا سمیت کئی عوامل اثر انداز ہو سکتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "tsh",
+                       "keywords":  [
+                                        "tsh",
+                                        "thyroid stimulating hormone",
+                                        "thyroid test",
+                                        "tsh test",
+                                        "Ã™Â¹Ã›Å’ Ã˜Â§Ã›Å’Ã˜Â³ Ã˜Â§Ã›Å’Ãšâ€ ",
+                                        "Ã˜ÂªÃšÂ¾Ã˜Â§Ã˜Â¦Ã›Å’Ã˜Â±Ã˜Â§Ã˜Â¦ÃšË† Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹"
+                                    ],
+                       "answers":  {
+                                       "english":  "TSH is a hormone that signals the thyroid gland. A TSH blood test is commonly used to assess thyroid function. It is often interpreted with free T4 and the person\u0027s symptoms and medical history.",
+                                       "roman_urdu":  "TSH aik hormone hai jo thyroid gland ko signal deta hai. TSH blood test thyroid function check karne ke liye hota hai. Doctor zaroorat par free T4 aur symptoms ke sath result dekhta hai.",
+                                       "urdu":  "ٹی ایس ایچ ایک ہارمون ہے جو تھائیرائڈ غدود کو سگنل دیتا ہے۔ اس کا خون کا ٹیسٹ تھائیرائڈ کے فعل کا جائزہ لینے کے لیے کیا جاتا ہے۔ اسے علامات اور دیگر ٹیسٹوں کے ساتھ سمجھا جاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "vitamin_d",
+                       "keywords":  [
+                                        "vitamin d",
+                                        "vit d",
+                                        "25 oh vitamin d",
+                                        "vitamin d test",
+                                        "Ã™Ë†Ã™Â¹Ã˜Â§Ã™â€¦Ã™â€  ÃšË†Ã›Å’",
+                                        "Ã™Ë†Ã™Â¹Ã˜Â§Ã™â€¦Ã™â€  ÃšË†Ã›Å’ Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹"
+                                    ],
+                       "answers":  {
+                                       "english":  "Vitamin D helps the body absorb calcium and supports bone and muscle health. A blood test may measure 25-hydroxyvitamin D. A clinician can interpret the result and advise whether any follow-up is needed.",
+                                       "roman_urdu":  "Vitamin D jism ko calcium absorb karne mein madad deta hai aur bones aur muscles ki sehat ke liye zaroori hai. Blood test ka result doctor samjha sakta hai.",
+                                       "urdu":  "وٹامن ڈی جسم کو کیلشیم جذب کرنے میں مدد دیتا ہے اور ہڈیوں اور پٹھوں کی صحت کے لیے اہم ہے۔ خون کے ٹیسٹ کے نتیجے کی تشریح معالج کرتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "vitamin_b12",
+                       "keywords":  [
+                                        "vitamin b12",
+                                        "b12",
+                                        "cobalamin",
+                                        "b12 test",
+                                        "Ã™Ë†Ã™Â¹Ã˜Â§Ã™â€¦Ã™â€  Ã˜Â¨Ã›Å’ 12",
+                                        "Ã™Ë†Ã™Â¹Ã˜Â§Ã™â€¦Ã™â€  Ã˜Â¨Ã›Å’ Ã˜Â¨Ã˜Â§Ã˜Â±Ã›Â"
+                                    ],
+                       "answers":  {
+                                       "english":  "Vitamin B12 supports healthy nerve function and the formation of red blood cells. A blood test may be used when deficiency is suspected. Results are interpreted with symptoms and other tests.",
+                                       "roman_urdu":  "Vitamin B12 nerves ki sehat aur red blood cells banne mein madad karta hai. Kami ka shak ho to blood test kiya ja sakta hai aur result doosri maloomat ke sath samjha jata hai.",
+                                       "urdu":  "وٹامن بی 12 اعصاب کی صحت اور سرخ خون کے خلیات بننے میں مدد دیتا ہے۔ کمی کا شبہ ہو تو خون کا ٹیسٹ کیا جا سکتا ہے اور نتیجہ دیگر معلومات کے ساتھ سمجھا جاتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "ferritin_iron",
+                       "keywords":  [
+                                        "ferritin",
+                                        "serum ferritin",
+                                        "iron test",
+                                        "iron studies",
+                                        "iron level",
+                                        "Ã™ÂÃ›Å’Ã˜Â±Ã™Â¹Ã›Å’Ã™â€ ",
+                                        "Ã˜Â¢Ã˜Â¦Ã˜Â±Ã™â€  Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹"
+                                    ],
+                       "answers":  {
+                                       "english":  "Ferritin is a protein that stores iron. A ferritin blood test can help assess the body\u0027s iron stores, but inflammation and other conditions can affect the result. It is interpreted with blood count and other iron tests.",
+                                       "roman_urdu":  "Ferritin aik protein hai jo iron store karta hai. Iska blood test jism mein iron ke stores ka andaza deta hai, lekin inflammation bhi result ko affect kar sakti hai. Doctor doosre tests ke sath samajhta hai.",
+                                       "urdu":  "فیرٹین ایک پروٹین ہے جو آئرن ذخیرہ کرتا ہے۔ اس کا خون کا ٹیسٹ جسم میں آئرن کے ذخیرے کا اندازہ دینے میں مدد کرتا ہے، مگر سوزش جیسے عوامل بھی نتیجے پر اثر ڈال سکتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "urine_test",
+                       "keywords":  [
+                                        "urine test",
+                                        "urinalysis",
+                                        "urine routine",
+                                        "urine r/e",
+                                        "urine examination",
+                                        "Ã™Â¾Ã›Å’Ã˜Â´Ã˜Â§Ã˜Â¨ ÃšÂ©Ã˜Â§ Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹",
+                                        "Ã›Å’Ã™Ë†Ã˜Â±Ã›Å’Ã™â€  Ã™Â¹Ã›Å’Ã˜Â³Ã™Â¹"
+                                    ],
+                       "answers":  {
+                                       "english":  "A urinalysis examines a urine sample for features such as colour, concentration, cells, protein, glucose, and other substances. It can provide useful information, but findings must be interpreted in context.",
+                                       "roman_urdu":  "Urine test mein peshab ka rang, concentration, cells, protein, glucose aur doosri cheezen check ki ja sakti hain. Result ko symptoms aur doctor ki assessment ke sath samajhna chahiye.",
+                                       "urdu":  "پیشاب کے ٹیسٹ میں رنگ، گاڑھا پن، خلیات، پروٹین، گلوکوز اور دیگر اجزاء دیکھے جا سکتے ہیں۔ نتیجے کو علامات اور معالج کی جانچ کے ساتھ سمجھنا چاہیے۔"
+                                   }
+                   },
+                   {
+                       "id":  "esr_crp",
+                       "keywords":  [
+                                        "esr",
+                                        "erythrocyte sedimentation rate",
+                                        "crp",
+                                        "c reactive protein",
+                                        "inflammation test",
+                                        "Ã˜Â§Ã›Å’ Ã˜Â§Ã›Å’Ã˜Â³ Ã˜Â¢Ã˜Â±",
+                                        "Ã˜Â³Ã›Å’ Ã˜Â¢Ã˜Â± Ã™Â¾Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "ESR and CRP are blood markers that can rise with inflammation. They are non-specific: they do not identify the cause on their own. Clinicians interpret them with symptoms, examination, and other tests.",
+                                       "roman_urdu":  "ESR aur CRP blood markers hain jo inflammation mein barh sakte hain. Yeh kisi aik bimari ya wajah ki nishandahi akelay nahi karte. Doctor inhein symptoms aur doosre tests ke sath dekhta hai.",
+                                       "urdu":  "ای ایس آر اور سی آر پی خون کے ایسے اشاریے ہیں جو سوزش کی صورت میں بڑھ سکتے ہیں۔ یہ اکیلے سوزش کی وجہ یا مخصوص بیماری نہیں بتاتے۔ معالج انہیں علامات اور دیگر ٹیسٹوں کے ساتھ دیکھتا ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "fasting_glucose",
+                       "keywords":  [
+                                        "fasting blood glucose",
+                                        "fasting glucose",
+                                        "fbs test",
+                                        "fasting sugar",
+                                        "Ã˜Â®Ã˜Â§Ã™â€žÃ›Å’ Ã™Â¾Ã›Å’Ã™Â¹ Ã˜Â´Ã™Ë†ÃšÂ¯Ã˜Â±",
+                                        "Ã™ÂÃ˜Â§Ã˜Â³Ã™Â¹Ã™â€ ÃšÂ¯ Ã˜Â´Ã™Ë†ÃšÂ¯Ã˜Â±"
+                                    ],
+                       "answers":  {
+                                       "english":  "A fasting blood glucose test measures blood sugar after a period without eating, according to the laboratory\u0027s instructions. Interpretation depends on the test conditions and clinical guidance; one result may need confirmation.",
+                                       "roman_urdu":  "Fasting blood glucose test mein lab ki hidayat ke mutabiq kuch waqt khana na khane ke baad blood sugar measure hoti hai. Result ko test conditions aur doctor ki guidance ke sath samjha jata hai.",
+                                       "urdu":  "فاسٹنگ بلڈ گلوکوز ٹیسٹ میں لیبارٹری کی ہدایت کے مطابق کچھ وقت کھانا نہ کھانے کے بعد خون میں شوگر ناپی جاتی ہے۔ نتیجے کی تشریح طبی رہنمائی کے مطابق ہوتی ہے۔"
+                                   }
+                   },
+                   {
+                       "id":  "random_glucose",
+                       "keywords":  [
+                                        "random blood sugar",
+                                        "rbs",
+                                        "random glucose",
+                                        "random sugar test",
+                                        "Ã˜Â±Ã›Å’Ã™â€ ÃšË†Ã™â€¦ Ã˜Â´Ã™Ë†ÃšÂ¯Ã˜Â±",
+                                        "Ã˜Â¢Ã˜Â± Ã˜Â¨Ã›Å’ Ã˜Â§Ã›Å’Ã˜Â³"
+                                    ],
+                       "answers":  {
+                                       "english":  "A random blood glucose test measures blood sugar at the time the sample is taken, without requiring a fasting period. Meals, timing, symptoms, and other factors affect interpretation.",
+                                       "roman_urdu":  "Random blood glucose test kisi bhi waqt liya ja sakta hai aur is ke liye fasting zaroori nahi hoti. Khane ka waqt aur doosre factors result ki interpretation par asar dalte hain.",
+                                       "urdu":  "رینڈم بلڈ گلوکوز ٹیسٹ میں کسی بھی وقت خون میں شوگر ناپی جاتی ہے اور عموماً فاسٹنگ ضروری نہیں ہوتی۔ کھانے کا وقت اور دیگر عوامل نتیجے پر اثر ڈالتے ہیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "fever",
+                       "keywords":  [
+                                        "fever",
+                                        "high temperature",
+                                        "bukhar",
+                                        "temperature",
+                                        "Ã˜Â¨Ã˜Â®Ã˜Â§Ã˜Â±",
+                                        "Ã˜ÂªÃ›Å’Ã˜Â² Ã˜Â¨Ã˜Â®Ã˜Â§Ã˜Â±"
+                                    ],
+                       "answers":  {
+                                       "english":  "Fever is a temporary rise in body temperature and can occur with infections and other conditions. Rest and fluids may help comfort, but persistent, severe, or worrying symptoms should be assessed by a healthcare professional. Seek urgent help for difficulty breathing, confusion, or a seizure.",
+                                       "roman_urdu":  "Bukhar jism ke temperature mein izafa hai jo infection aur doosri conditions mein ho sakta hai. Aaram aur fluids madadgar ho sakte hain. Agar bukhar zyada ya musalsal ho, ya saans mein mushkil, confusion ya seizure ho to foran medical help lein.",
+                                       "urdu":  "بخار جسم کے درجۂ حرارت میں اضافہ ہے جو انفیکشن اور دوسری حالتوں میں ہو سکتا ہے۔ آرام اور مناسب سیال مددگار ہو سکتے ہیں۔ مسلسل یا شدید بخار، سانس میں دشواری، بے ہوشی یا دورے کی صورت میں فوری طبی مدد لیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "common_cold",
+                       "keywords":  [
+                                        "common cold",
+                                        "cold",
+                                        "runny nose",
+                                        "sneezing",
+                                        "nazla",
+                                        "zukam",
+                                        "Ã™â€ Ã˜Â²Ã™â€žÃ›Â",
+                                        "Ã˜Â²ÃšÂ©Ã˜Â§Ã™â€¦"
+                                    ],
+                       "answers":  {
+                                       "english":  "The common cold is usually a mild viral infection affecting the nose and throat. Symptoms can include a runny nose, sneezing, and sore throat. Seek medical advice if symptoms are severe, prolonged, or breathing becomes difficult.",
+                                       "roman_urdu":  "Common cold aam tor par virus ki wajah se naak aur galay ka halka infection hota hai. Is mein naak behna, chheenk aur galay mein dard ho sakta hai. Shadeed ya lambi symptoms par doctor se rabta karein.",
+                                       "urdu":  "عام نزلہ عموماً وائرس کی وجہ سے ناک اور گلے کا ہلکا انفیکشن ہوتا ہے۔ اس میں ناک بہنا، چھینکیں اور گلے میں درد ہو سکتا ہے۔ شدید یا طویل علامات پر طبی مشورہ لیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "dehydration",
+                       "keywords":  [
+                                        "dehydration",
+                                        "dehydrated",
+                                        "water loss",
+                                        "pani ki kami",
+                                        "Ã™Â¾Ã˜Â§Ã™â€ Ã›Å’ ÃšÂ©Ã›Å’ ÃšÂ©Ã™â€¦Ã›Å’",
+                                        "Ã˜Â¬Ã˜Â³Ã™â€¦ Ã™â€¦Ã›Å’ÃšÂº Ã™Â¾Ã˜Â§Ã™â€ Ã›Å’ ÃšÂ©Ã›Å’ ÃšÂ©Ã™â€¦Ã›Å’"
+                                    ],
+                       "answers":  {
+                                       "english":  "Dehydration occurs when the body loses more fluid than it takes in. Thirst, dark urine, and reduced urination can be signs. Severe weakness, confusion, fainting, or inability to keep fluids down needs prompt medical attention.",
+                                       "roman_urdu":  "Dehydration tab hoti hai jab jism se nikalne wala pani liye gaye pani se zyada ho. Piyas, gehra peshab aur peshab kam aana signs ho sakte hain. Confusion, behoshi ya fluids na rukne par jaldi medical help lein.",
+                                       "urdu":  "پانی کی کمی اس وقت ہوتی ہے جب جسم سے خارج ہونے والا سیال، حاصل ہونے والے سیال سے زیادہ ہو۔ پیاس، گہرے رنگ کا پیشاب اور پیشاب کم آنا اس کی علامات ہو سکتی ہیں۔ شدید کمزوری یا بے ہوشی پر فوری طبی مدد لیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "sleep_health",
+                       "keywords":  [
+                                        "sleep health",
+                                        "sleep hygiene",
+                                        "healthy sleep",
+                                        "neend",
+                                        "sleep routine",
+                                        "Ã™â€ Ã›Å’Ã™â€ Ã˜Â¯",
+                                        "Ã˜Â§Ãšâ€ ÃšÂ¾Ã›Å’ Ã™â€ Ã›Å’Ã™â€ Ã˜Â¯"
+                                    ],
+                       "answers":  {
+                                       "english":  "Healthy sleep supports learning, mood, and general wellbeing. A regular sleep schedule, a calm bedtime routine, and limiting late caffeine and screens may help. Ongoing sleep problems can be discussed with a healthcare professional.",
+                                       "roman_urdu":  "Achhi neend learning, mood aur overall sehat ke liye zaroori hai. Rozana milta julta sleep schedule aur pur-sukoon bedtime routine madad kar sakte hain. Musalsal maslay par healthcare professional se baat karein.",
+                                       "urdu":  "اچھی نیند سیکھنے، مزاج اور عمومی صحت کے لیے اہم ہے۔ سونے جاگنے کا باقاعدہ وقت اور پرسکون معمول مددگار ہو سکتا ہے۔ نیند کا مسئلہ برقرار رہے تو طبی ماہر سے بات کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "nutrition",
+                       "keywords":  [
+                                        "balanced diet",
+                                        "healthy diet",
+                                        "nutrition",
+                                        "balanced nutrition",
+                                        "Ã˜ÂºÃ˜Â°Ã˜Â§Ã˜Â¦Ã›Å’Ã˜Âª",
+                                        "Ã™â€¦Ã˜ÂªÃ™Ë†Ã˜Â§Ã˜Â²Ã™â€  Ã˜ÂºÃ˜Â°Ã˜Â§"
+                                    ],
+                       "answers":  {
+                                       "english":  "Balanced nutrition means eating a variety of foods that provide energy and nutrients, including vegetables, fruits, grains, protein sources, and adequate fluids. Individual needs vary; avoid extreme diets and seek qualified advice for special health needs.",
+                                       "roman_urdu":  "Balanced diet mein mukhtalif ghizayen shamil hoti hain, jaise sabziyan, phal, grains aur protein sources, sath munasib fluids. Har shakhs ki zaroorat mukhtalif hoti hai; extreme diets se parhez karein.",
+                                       "urdu":  "متوازن غذا میں مختلف غذائیں شامل ہوتی ہیں، مثلاً سبزیاں، پھل، اناج اور پروٹین کے ذرائع، ساتھ مناسب مقدار میں سیال۔ ہر فرد کی ضروریات مختلف ہوتی ہیں؛ سخت یا غیر متوازن غذاؤں سے گریز کریں۔"
+                                   }
+                   },
+                   {
+                       "id":  "medical_reference_range",
+                       "keywords":  [
+                                        "reference range",
+                                        "normal range",
+                                        "lab range",
+                                        "normal values",
+                                        "high low flag",
+                                        "reference values",
+                                        "Ã™â€ Ã˜Â§Ã˜Â±Ã™â€¦Ã™â€ž Ã˜Â±Ã›Å’Ã™â€ Ã˜Â¬",
+                                        "Ã˜Â­Ã™Ë†Ã˜Â§Ã™â€žÃ›Â Ã˜Â¬Ã˜Â§Ã˜ÂªÃ›Å’ Ã˜Â­Ã˜Â¯"
+                                    ],
+                       "answers":  {
+                                       "english":  "A laboratory reference range is a guide based on the methods and population used by that lab. Ranges can differ between laboratories and people. A result outside the range does not automatically mean disease; discuss it with a clinician.",
+                                       "roman_urdu":  "Lab ki reference range us lab ke methods aur population par mabni guide hoti hai. Mukhtalif labs aur afrad mein ranges farq ho sakti hain. Range se bahar result lazmi bimari nahi hota; doctor se samjhein.",
+                                       "urdu":  "لیبارٹری کی حوالہ جاتی حد اس کے طریقۂ کار اور متعلقہ آبادی کے مطابق ایک رہنما حد ہوتی ہے۔ مختلف لیبارٹریوں اور افراد میں یہ حد مختلف ہو سکتی ہے۔ حد سے باہر نتیجہ لازماً بیماری نہیں ہوتا؛ معالج سے تشریح کروائیں۔"
+                                   }
+                   },
+                   {
+                       "id":  "medical_ocr",
+                       "keywords":  [
+                                        "ocr",
+                                        "report scan text",
+                                        "wrong report reading",
+                                        "image report reading",
+                                        "scanned report",
+                                        "Ã˜Â±Ã™Â¾Ã™Ë†Ã˜Â±Ã™Â¹ Ã˜Â§Ã˜Â³ÃšÂ©Ã›Å’Ã™â€ ",
+                                        "Ã˜Â§Ã™Ë† Ã˜Â³Ã›Å’ Ã˜Â¢Ã˜Â±"
+                                    ],
+                       "answers":  {
+                                       "english":  "OCR is software that converts text in an image or scanned document into editable text. It can misread numbers, decimal points, units, and table columns. Always compare extracted values with the original report before relying on them.",
+                                       "roman_urdu":  "OCR software image ya scanned document ke text ko digital text mein badalta hai. Yeh numbers, decimal points, units aur table columns ghalat parh sakta hai. Extracted values ko asal report se zaroor milayein.",
+                                       "urdu":  "او سی آر ایسا سافٹ ویئر ہے جو تصویر یا اسکین شدہ دستاویز کے متن کو ڈیجیٹل متن میں بدلتا ہے۔ یہ اعداد، اعشاریہ، اکائیاں اور جدول کے خانے غلط پڑھ سکتا ہے۔ نتائج کو اصل رپورٹ سے ضرور ملائیں۔"
+                                   }
+                   }
+               ]
+}

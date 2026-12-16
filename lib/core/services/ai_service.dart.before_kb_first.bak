@@ -1,0 +1,591 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import '../ai/kb/medvault_medical_kb.dart';
+import '../ai/v55/medvault_v55_engine.dart';
+
+enum AiMode { automatic, online, offline }
+
+class ChatMessage {
+  final String id;
+  final String text;
+  final bool isUser;
+  final DateTime timestamp;
+  final String? imagePath;
+
+  ChatMessage({
+    required this.id,
+    required this.text,
+    required this.isUser,
+    required this.timestamp,
+    this.imagePath,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'text': text,
+    'isUser': isUser,
+    'timestamp': timestamp.toIso8601String(),
+    'imagePath': imagePath,
+  };
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
+    id: json['id'] ?? '',
+    text: json['text'] ?? '',
+    isUser: json['isUser'] ?? false,
+    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
+    imagePath: json['imagePath'],
+  );
+}
+
+class AIService {
+  static final Future<MedVaultV55Engine> _engine = MedVaultV55Engine.load();
+
+  // Optional Qwen backend running on your laptop over local Wi-Fi LAN.
+  static const String _backendUrl = 'http://192.168.1.2:8000/chat';
+
+  // Prevent the app from waiting indefinitely for Qwen.
+  static const Duration _onlineTimeout = Duration(seconds: 25);
+
+  static const Map<String, List<String>> _labAliases = {
+    'Hemoglobin': ['hemoglobin', 'haemoglobin', 'hb'],
+    'Platelet Count': ['platelet count', 'platelets'],
+    'Total Leukocyte Count': [
+      'total leukocyte count',
+      'total leucocyte count',
+      'tlc',
+      'wbc',
+    ],
+    'Fasting Blood Sugar': [
+      'fasting blood sugar',
+      'blood sugar',
+      'glucose',
+      'fbs',
+    ],
+    'Total Cholesterol': ['total cholesterol', 'cholesterol total'],
+    'HDL Cholesterol': ['hdl cholesterol', 'hdl'],
+    'LDL Cholesterol': ['ldl cholesterol', 'ldl'],
+    'Triglycerides': ['triglycerides', 'triglyceride'],
+  };
+
+  /// Backward-compatible askAI method supporting explicit AiMode routing:
+  /// - AiMode.automatic: Tries online FastAPI/Ollama backend first; falls back to report context, MedVault Medical KB, and V5.5 engine on failure/timeout.
+  /// - AiMode.online: Forces cloud API query to laptop FastAPI/Ollama backend.
+  /// - AiMode.offline: Forces report context, MedVault Medical KB, and V5.5 engine without network requests.
+  Future<String> askAI(
+    String userPrompt, {
+    String? reportContext,
+    AiMode mode = AiMode.automatic,
+  }) async {
+    final cleanPrompt = userPrompt.trim();
+
+    if (cleanPrompt.isEmpty) {
+      return 'Please type a question to get started.';
+    }
+
+    try {
+      if (mode == AiMode.online) {
+        final onlineReply = await _tryOnlineAI(
+          cleanPrompt,
+          reportContext: reportContext,
+        );
+        if (onlineReply != null) {
+          return onlineReply;
+        }
+        return 'MedVault AI Online Mode could not reach the backend server (`_backendUrl`). Please check your network connection.';
+      }
+
+      if (mode == AiMode.offline) {
+        return await _executeOfflineFallback(cleanPrompt, reportContext);
+      }
+
+      // Automatic mode (default)
+      final onlineReply = await _tryOnlineAI(
+        cleanPrompt,
+        reportContext: reportContext,
+      );
+
+      if (onlineReply != null) {
+        debugPrint('MedVault AI: Qwen online response received.');
+        return onlineReply;
+      }
+
+      debugPrint('MedVault AI: Qwen unavailable. Using offline fallback.');
+      return await _executeOfflineFallback(cleanPrompt, reportContext);
+    } catch (error, stackTrace) {
+      debugPrint('MedVault AI error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      return 'MedVault AI could not process your request. '
+          'Please check your connection and try again.';
+    }
+  }
+
+  Future<String> _executeOfflineFallback(
+    String cleanPrompt,
+    String? reportContext,
+  ) async {
+    // 1. Preserve report-context priority: if a medical report is attached, process its context before general KB answers.
+    if (reportContext != null && reportContext.trim().isNotEmpty) {
+      return _answerFromReport(cleanPrompt, reportContext);
+    }
+
+    // Load engine first to detect response language (instance method call on engine)
+    final engine = await _engine;
+    final lang = engine.detectResponseLanguage(cleanPrompt);
+    debugPrint('URDU DEBUG | Question: $cleanPrompt');
+    debugPrint('URDU DEBUG | Detected language: $lang');
+
+    // 2. Check MedVault Medical KB for common educational medical topics (MRI, CT, Blood Pressure, Diabetes, etc.)
+    try {
+      final kb = await MedVaultMedicalKB.load();
+      final kbAnswer = kb.search(cleanPrompt, language: lang);
+      if (kbAnswer != null) {
+        debugPrint('MedVault Medical KB match found ($lang).');
+        return kbAnswer;
+      }
+    } catch (e) {
+      debugPrint('MedVault Medical KB search error: $e');
+    }
+
+    // 3. Fallback to existing V5.5 local engine
+    final result = engine.ask(cleanPrompt);
+
+    debugPrint(
+      'MedVault V5.5 LOCAL | '
+      'accepted: ${result.accepted} | '
+      'score: ${result.score} | '
+      'margin: ${result.margin}',
+    );
+
+    return result.answer;
+  }
+
+  /// Attempts to get an answer from the optional Qwen backend.
+  ///
+  /// Returns null if the backend is unavailable, times out,
+  /// returns an invalid response, or produces an empty answer.
+  Future<String?> _tryOnlineAI(String prompt, {String? reportContext}) async {
+    try {
+      final body = <String, dynamic>{'message': prompt, 'language': 'auto'};
+
+      if (reportContext != null && reportContext.trim().isNotEmpty) {
+        body['report_context'] = reportContext;
+      }
+
+      final response = await http
+          .post(
+            Uri.parse(_backendUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(_onlineTimeout);
+
+      if (response.statusCode != 200) {
+        debugPrint('MedVault Qwen HTTP status: ${response.statusCode}');
+        return null;
+      }
+
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is! Map) {
+        return null;
+      }
+
+      final reply = decoded['reply'];
+
+      if (reply is! String || reply.trim().isEmpty) {
+        return null;
+      }
+
+      return reply.trim();
+    } on TimeoutException {
+      debugPrint('MedVault Qwen request timed out.');
+      return null;
+    } on SocketException {
+      debugPrint('MedVault Qwen server is not reachable.');
+      return null;
+    } on http.ClientException {
+      debugPrint('MedVault Qwen connection failed.');
+      return null;
+    } on FormatException {
+      debugPrint('MedVault Qwen returned invalid JSON.');
+      return null;
+    } catch (error) {
+      debugPrint('MedVault Qwen unavailable: $error');
+      return null;
+    }
+  }
+
+  String _answerFromReport(String question, String reportContext) {
+    const startMarker = '<REPORT_OCR_TEXT>';
+    const endMarker = '</REPORT_OCR_TEXT>';
+
+    final start = reportContext.indexOf(startMarker);
+    final end = reportContext.indexOf(endMarker);
+
+    if (start == -1 || end == -1 || end <= start) {
+      return 'I could not read the OCR text attached to this report. '
+          'Please check the report details.';
+    }
+
+    final reportText = reportContext
+        .substring(start + startMarker.length, end)
+        .trim();
+
+    if (reportText.isEmpty ||
+        reportText == 'No OCR text is available for this report.') {
+      return 'This report does not have extracted OCR text yet. '
+          'Please check the original document or upload it again.';
+    }
+
+    final normalizedQuestion = question.toLowerCase().trim();
+
+    final isOverviewRequest =
+        normalizedQuestion.contains('explain this medical report') ||
+        normalizedQuestion.contains('understand this medical report') ||
+        normalizedQuestion.contains('summarize this report') ||
+        normalizedQuestion.contains('summary of this report');
+
+    if (isOverviewRequest) {
+      final overviewLines = reportText
+          .split(RegExp(r'\r?\n'))
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty)
+          .toList();
+
+      final keyRows = overviewLines
+          .where(
+            (line) => _labAliases.values.any(
+              (aliases) =>
+                  aliases.any((alias) => _lineContainsAlias(line, alias)),
+            ),
+          )
+          .take(8)
+          .toList();
+
+      final findings = keyRows.isEmpty
+          ? (reportText.length > 3000
+                ? '${reportText.substring(0, 3000)}\n[Preview shortened]'
+                : reportText)
+          : keyRows.join('\n');
+
+      final lowerQuestion = question.toLowerCase();
+
+      if (lowerQuestion.contains('roman urdu mein jawab')) {
+        return 'Report ka khulasa:\n\n'
+            'OCR se ${overviewLines.length} text lines mili hain.\n\n'
+            'Aham laboratory findings:\n$findings\n\n'
+            'Yeh OCR par mabni maloomat hai. Har value, unit aur reference range '
+            'ko asal report se verify karein. Yeh diagnosis nahi hai.';
+      }
+
+      if (lowerQuestion.contains('urdu mein jawab')) {
+        return 'Ø±Ù¾ÙˆØ±Ù¹ Ú©Ø§ Ø®Ù„Ø§ØµÛ:\n\n'
+            'OCR Ø³Û’ ${overviewLines.length} Ù…ØªÙ†ÛŒ Ø³Ø·Ø±ÛŒÚº Ø­Ø§ØµÙ„ ÛÙˆØ¦ÛŒ ÛÛŒÚºÛ”\n\n'
+            'Ø§ÛÙ… Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª:\n$findings\n\n'
+            'ÛŒÛ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª OCR Ù¾Ø± Ù…Ø¨Ù†ÛŒ ÛÛŒÚºÛ” ÛØ± Ù†ØªÛŒØ¬Û’ØŒ ÛŒÙˆÙ†Ù¹ Ø§ÙˆØ± Ø±ÛŒÙØ±Ù†Ø³ Ø±ÛŒÙ†Ø¬ '
+            'Ú©Ùˆ Ø§ØµÙ„ Ø±Ù¾ÙˆØ±Ù¹ Ø³Û’ Ø¶Ø±ÙˆØ± Ù…Ù„Ø§Ø¦ÛŒÚºÛ” ÛŒÛ ØªØ´Ø®ÛŒØµ Ù†ÛÛŒÚº ÛÛ’Û”';
+      }
+
+      return 'Medical Report Overview\n\n'
+          'The OCR extracted ${overviewLines.length} non-empty text lines.\n\n'
+          'Important laboratory findings:\n$findings\n\n'
+          'These are OCR-based findings, not verified medical interpretations. '
+          'Check every result, unit and reference range against the original report. '
+          'This summary is educational and is not a diagnosis.';
+    }
+
+    final lines = reportText
+        .split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+
+    // First try to identify an exact laboratory test.
+    final requestedTest = _findRequestedTest(normalizedQuestion);
+
+    if (requestedTest != null) {
+      return _answerSpecificLabTest(requestedTest, lines, normalizedQuestion);
+    }
+
+    // Fallback for other questions about report text.
+    return _answerGenericReportQuestion(normalizedQuestion, lines);
+  }
+
+  String? _findRequestedTest(String question) {
+    for (final entry in _labAliases.entries) {
+      for (final alias in entry.value) {
+        if (_containsAlias(question, alias)) {
+          return entry.key;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  bool _containsAlias(String text, String alias) {
+    if (alias.length <= 3) {
+      return RegExp(
+        '\\b${RegExp.escape(alias)}\\b',
+        caseSensitive: false,
+      ).hasMatch(text);
+    }
+
+    return text.contains(alias);
+  }
+
+  bool _lineContainsAlias(String line, String alias) {
+    return _containsAlias(line.toLowerCase(), alias.toLowerCase());
+  }
+
+  String _answerSpecificLabTest(
+    String testName,
+    List<String> lines,
+    String question,
+  ) {
+    final lowerQuestion = question.toLowerCase();
+    final isRomanUrdu = lowerQuestion.contains('roman urdu mein jawab');
+    final isUrdu = !isRomanUrdu && lowerQuestion.contains('urdu mein jawab');
+
+    final aliases = _labAliases[testName]!;
+
+    final matchingRows = <String>[];
+
+    for (final line in lines) {
+      final columns = line.split('|').map((value) => value.trim()).toList();
+
+      final testColumn = columns.indexWhere(
+        (column) => aliases.any((alias) => _lineContainsAlias(column, alias)),
+      );
+
+      if (testColumn == -1) continue;
+
+      String? possibleResult;
+
+      for (var i = testColumn + 1; i < columns.length; i++) {
+        final candidate = columns[i];
+
+        final numbers = RegExp(r'[-+]?\d+(?:[.,]\d+)?')
+            .allMatches(candidate)
+            .toList();
+
+        if (numbers.isEmpty) continue;
+
+        final isRange = RegExp(r'\d\s*[-â€“â€”]\s*\d').hasMatch(candidate);
+
+        if (isRange) continue;
+
+        possibleResult = candidate;
+        break;
+      }
+
+      if (possibleResult != null) {
+        if (isRomanUrdu) {
+          matchingRows.add(
+            'Mumkin result: $possibleResult\n'
+            'Mukammal OCR row: $line',
+          );
+        } else if (isUrdu) {
+          matchingRows.add(
+            'Ù…Ù…Ú©Ù†Û Ù†ØªÛŒØ¬Û: $possibleResult\n'
+            'OCR Ú©ÛŒ Ù…Ú©Ù…Ù„ Ø³Ø·Ø±: $line',
+          );
+        } else {
+          matchingRows.add(
+            'Possible result: $possibleResult\n'
+            'Complete OCR row: $line',
+          );
+        }
+      } else {
+        if (isRomanUrdu) {
+          matchingRows.add(
+            'Test mil gaya, lekin isi row mein numerical result wazeh nahi mila:\n$line',
+          );
+        } else if (isUrdu) {
+          matchingRows.add(
+            'Ù¹ÛŒØ³Ù¹ Ù…Ù„ Ú¯ÛŒØ§ØŒ Ù„ÛŒÚ©Ù† Ø§Ø³ÛŒ Ø³Ø·Ø± Ù…ÛŒÚº Ø¹Ø¯Ø¯ÛŒ Ù†ØªÛŒØ¬Û’ Ú©ÛŒ ÙˆØ§Ø¶Ø­ Ø´Ù†Ø§Ø®Øª Ù†ÛÛŒÚº ÛÙˆ Ø³Ú©ÛŒ:\n$line',
+          );
+        } else {
+          matchingRows.add(
+            'Test found, but no numerical result was confidently identified in the same visual row:\n$line',
+          );
+        }
+      }
+    }
+
+    if (matchingRows.isEmpty) {
+      if (isRomanUrdu) {
+        return '"$testName" report mein nahi mila. Bara-e-karam asal report check karein.';
+      }
+      if (isUrdu) {
+        return '"$testName" Ù†Ú©Ø§Ù„ÛŒ Ú¯Ø¦ÛŒ Ø±Ù¾ÙˆØ±Ù¹ Ù…ÛŒÚº Ù†ÛÛŒÚº Ù…Ù„Ø§Û” Ø¨Ø±Ø§ÛÙ Ú©Ø±Ù… Ø§ØµÙ„ Ø±Ù¾ÙˆØ±Ù¹ Ú†ÛŒÚ© Ú©Ø±ÛŒÚºÛ”';
+      }
+      return 'I could not find "$testName" in the extracted report. Please check the original document.';
+    }
+
+    final findings = matchingRows.take(3).join('\n\n');
+
+    if (isRomanUrdu) {
+      return '**$testName ke liye OCR findings:**\n\n'
+          '$findings\n\n'
+          '**Zaroori:** Mumkin result OCR column matching par mabni hai, medically verified nahi. Result, unit aur reference range asal report se milayein. Yeh diagnosis nahi hai.';
+    }
+
+    if (isUrdu) {
+      return '**$testName Ú©Û’ Ù„ÛŒÛ’ OCR Ø³Û’ Ø­Ø§ØµÙ„ Ø´Ø¯Û Ù…Ø¹Ù„ÙˆÙ…Ø§Øª:**\n\n'
+          '$findings\n\n'
+          '**Ø§ÛÙ… ÙˆØ¶Ø§Ø­Øª:** Ù…Ù…Ú©Ù†Û Ù†ØªÛŒØ¬Û OCR Ú©Ø§Ù„Ù… Ú©ÛŒ Ø´Ù†Ø§Ø®Øª Ù¾Ø± Ù…Ø¨Ù†ÛŒ ÛÛ’ØŒ Ø·Ø¨ÛŒ Ø·ÙˆØ± Ù¾Ø± ØªØµØ¯ÛŒÙ‚ Ø´Ø¯Û Ù†ÛÛŒÚºÛ” Ù†ØªÛŒØ¬ÛØŒ ÛŒÙˆÙ†Ù¹ Ø§ÙˆØ± Ø±ÛŒÙØ±Ù†Ø³ Ø±ÛŒÙ†Ø¬ Ø§ØµÙ„ Ø±Ù¾ÙˆØ±Ù¹ Ø³Û’ Ù…Ù„Ø§Ø¦ÛŒÚºÛ” ÛŒÛ ØªØ´Ø®ÛŒØµ Ù†ÛÛŒÚº ÛÛ’Û”';
+    }
+
+    return '**OCR findings for $testName:**\n\n'
+        '$findings\n\n'
+        '**Please verify:** The possible result is an OCR-based column match, not a medically verified value. Check the original report for the result, unit and reference range. This is not a diagnosis.';
+  }
+
+  String _answerGenericReportQuestion(String question, List<String> lines) {
+    final lowerQuestion = question.toLowerCase();
+    final isRomanUrdu = lowerQuestion.contains('roman urdu mein jawab');
+    final isUrdu = !isRomanUrdu && lowerQuestion.contains('urdu mein jawab');
+    const stopWords = {
+      'the',
+      'and',
+      'for',
+      'with',
+      'what',
+      'where',
+      'when',
+      'which',
+      'does',
+      'this',
+      'that',
+      'from',
+      'have',
+      'has',
+      'are',
+      'was',
+      'were',
+      'how',
+      'can',
+      'you',
+      'your',
+      'about',
+      'please',
+      'tell',
+      'show',
+      'explain',
+      'report',
+      'find',
+      'give',
+      'me',
+      'my',
+      'is',
+      'in',
+      'of',
+      'to',
+      'a',
+      'an',
+      'value',
+      'result',
+      'results',
+      'number',
+    };
+
+    final searchQuestion = question
+        .replaceAll(
+          RegExp(r'roman urdu mein jawab.*', caseSensitive: false),
+          '',
+        )
+        .replaceAll(RegExp(r'urdu mein jawab.*', caseSensitive: false), '')
+        .replaceAll(
+          RegExp(
+            r'please respond in simple english only',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .trim();
+
+    final questionTerms = RegExp(r'[\p{L}\p{N}]+', unicode: true)
+        .allMatches(searchQuestion)
+        .map((match) => match.group(0)!)
+        .where((word) => word.length >= 2 && !stopWords.contains(word))
+        .toSet();
+
+    if (questionTerms.isEmpty) {
+      if (isRomanUrdu) {
+        return 'Bara-e-karam report mein kisi khaas test, value, unit ya alfaaz ke bare mein poochein.';
+      }
+      if (isUrdu) {
+        return 'Ø¨Ø±Ø§ÛÙ Ú©Ø±Ù… Ø±Ù¾ÙˆØ±Ù¹ Ù…ÛŒÚº Ú©Ø³ÛŒ Ù…Ø®ØµÙˆØµ Ù¹ÛŒØ³Ù¹ØŒ Ù‚Ø¯Ø±ØŒ ÛŒÙˆÙ†Ù¹ ÛŒØ§ Ø¹Ø¨Ø§Ø±Øª Ú©Û’ Ø¨Ø§Ø±Û’ Ù…ÛŒÚº Ø³ÙˆØ§Ù„ Ú©Ø±ÛŒÚºÛ”';
+      }
+      return 'Please ask about a specific test name, value, unit, or phrase in your report.';
+    }
+
+    final matchedIndexes = <int>[];
+
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i].toLowerCase();
+
+      if (questionTerms.any((term) => line.contains(term))) {
+        matchedIndexes.add(i);
+      }
+    }
+
+    if (matchedIndexes.isEmpty) {
+      if (isRomanUrdu) {
+        return 'Report mein mutaliqa alfaaz nahi mile. Report mein likhe hue bilkul wohi alfaaz istemal karke dobara poochein.';
+      }
+      if (isUrdu) {
+        return 'Ø±Ù¾ÙˆØ±Ù¹ Ù…ÛŒÚº Ù…ØªØ¹Ù„Ù‚Û Ø¹Ø¨Ø§Ø±Øª Ù†ÛÛŒÚº Ù…Ù„ÛŒÛ” Ø¯ÙˆØ¨Ø§Ø±Û Ø³ÙˆØ§Ù„ Ú©Ø±ØªÛ’ ÙˆÙ‚Øª Ø±Ù¾ÙˆØ±Ù¹ Ù…ÛŒÚº Ø¯Ø±Ø¬ Ø§ØµÙ„ Ø§Ù„ÙØ§Ø¸ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±ÛŒÚºÛ”';
+      }
+      return 'I could not find a clear matching phrase in your report. Try using the exact wording printed in the document.';
+    }
+
+    final selectedIndexes = <int>{};
+
+    for (final index in matchedIndexes.take(5)) {
+      selectedIndexes.add(index);
+
+      if (index > 0) {
+        selectedIndexes.add(index - 1);
+      }
+
+      if (index + 1 < lines.length) {
+        selectedIndexes.add(index + 1);
+      }
+    }
+
+    final excerpts = selectedIndexes.toList()..sort();
+
+    final result = excerpts.map((index) => lines[index]).join('\n');
+
+    final safeResult = result.length > 2500
+        ? '${result.substring(0, 2500)}\n[Excerpt shortened]'
+        : result;
+
+    if (isRomanUrdu) {
+      return '**Aap ki report mein milne wala matn:**\n\n'
+          '$safeResult\n\n'
+          '**Ahm:** Yeh OCR se nikali gayi lines hain, verified medical interpretation nahi. Durusti ke liye asal report check karein. Yeh diagnosis nahi hai.';
+    }
+
+    if (isUrdu) {
+      return '**Ø¢Ù¾ Ú©ÛŒ Ø±Ù¾ÙˆØ±Ù¹ Ù…ÛŒÚº Ù…Ù„Ù†Û’ ÙˆØ§Ù„ÛŒ Ø¹Ø¨Ø§Ø±Øª:**\n\n'
+          '$safeResult\n\n'
+          '**Ø§ÛÙ…:** ÛŒÛ OCR Ø³Û’ Ø­Ø§ØµÙ„ Ø´Ø¯Û Ø³Ø·Ø±ÛŒÚº ÛÛŒÚºØŒ ØªØµØ¯ÛŒÙ‚ Ø´Ø¯Û Ø·Ø¨ÛŒ ØªØ´Ø±ÛŒØ­ Ù†ÛÛŒÚºÛ” Ø¯Ø±Ø³ØªÚ¯ÛŒ Ú©Û’ Ù„ÛŒÛ’ Ø§ØµÙ„ Ø±Ù¾ÙˆØ±Ù¹ Ú†ÛŒÚ© Ú©Ø±ÛŒÚºÛ” ÛŒÛ ØªØ´Ø®ÛŒØµ Ù†ÛÛŒÚº ÛÛ’Û”';
+    }
+
+    return '**Matching text found in your report:**\n\n'
+        '$safeResult\n\n'
+        '**Important:** These are OCR-extracted lines, not a verified medical interpretation. Check the original report for accuracy. This is not a diagnosis.';
+  }
+}

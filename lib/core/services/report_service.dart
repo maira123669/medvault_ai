@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:uuid/uuid.dart';
 import 'local_report_storage.dart';
+import '../../features/reports/medical_values_service.dart';
 
 class OcrResult {
   final String text;
@@ -98,16 +99,35 @@ class ReportService {
     );
   }
 
-  Future<String?> _findDuplicateByHash(String contentHash) async {
-    final result = await _reports
-        .where('contentHash', isEqualTo: contentHash)
-        .limit(1)
-        .get();
+  Future<String?> _findDuplicateByHash(
+    String uid,
+    String contentHash,
+  ) async {
+    // Check encrypted local reports first.
+    final localReports =
+        await LocalReportStorage.instance.getReports(uid);
 
-    if (result.docs.isEmpty) return null;
+    for (final report in localReports) {
+      if (report['contentHash'] == contentHash) {
+        return report['fileName']?.toString() ?? 'Existing report';
+      }
+    }
 
-    return result.docs.first.data()['fileName'] as String? ??
-        'Existing report';
+    // Firestore duplicate check is best-effort.
+    try {
+      final result = await _reports
+          .where('contentHash', isEqualTo: contentHash)
+          .limit(1)
+          .get();
+
+      if (result.docs.isEmpty) return null;
+
+      return result.docs.first.data()['fileName'] as String? ??
+          'Existing report';
+    } catch (error) {
+      debugPrint('Firebase duplicate check skipped: $error');
+      return null;
+    }
   }
 
   // ---------------------------------------------------------
@@ -144,13 +164,18 @@ class ReportService {
   // ---------------------------------------------------------
 
   Future<String?> findDuplicate(File source) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('Please log in first.');
+    }
+
     if (!await source.exists()) {
       throw Exception('Selected file could not be found.');
     }
 
     final contentHash = await _getContentHash(source);
 
-    return _findDuplicateByHash(contentHash);
+    return _findDuplicateByHash(user.uid, contentHash);
   }
 
   // ---------------------------------------------------------
@@ -409,7 +434,7 @@ class ReportService {
 
     final contentHash = await _getContentHash(source);
 
-    final duplicateName = await _findDuplicateByHash(contentHash);
+    final duplicateName = await _findDuplicateByHash(user.uid, contentHash);
 
     if (duplicateName != null) {
       throw DuplicateReportException(duplicateName);
@@ -435,23 +460,35 @@ class ReportService {
 
     final fileSize = await destination.length();
 
-        final reportData = <String, dynamic>{
+    final structuredParams = MedicalValuesService.extractStructuredParameters(
+      text: safeExtractedText,
+    );
 
-        'reportId': id,
-        'fileName': originalName,
-        'fileType': extension,
-        'category': category,
-        'description': description,
-        'localPath': destination.path,
-        'downloadUrl': '',
-        'fileSize': fileSize,
-        'extractedText': safeExtractedText,
-        'ocrStatus': ocrStatus,
-        'ocrEngine': 'Google ML Kit - Latin',
-        'contentHash': contentHash,
-        'createdAt': Timestamp.now(),
-        'storageType': 'local',
-        'status': 'saved',
+    final structuredData = structuredParams.isNotEmpty
+        ? {
+            'structuredVersion': '1.0',
+            'extractedAt': DateTime.now().toIso8601String(),
+            'parameters': structuredParams.map((p) => p.toJson()).toList(),
+          }
+        : null;
+
+    final reportData = <String, dynamic>{
+      'reportId': id,
+      'fileName': originalName,
+      'fileType': extension,
+      'category': category,
+      'description': description,
+      'localPath': destination.path,
+      'downloadUrl': '',
+      'fileSize': fileSize,
+      'extractedText': safeExtractedText,
+      'ocrStatus': ocrStatus,
+      'ocrEngine': 'Google ML Kit - Latin',
+      'contentHash': contentHash,
+      'createdAt': Timestamp.now(),
+      'storageType': 'local',
+      'status': 'saved',
+      if (structuredData != null) 'structuredData': structuredData,
     };
 
     await _saveLocalMetadata(user.uid, reportData);
@@ -539,7 +576,7 @@ class ReportService {
 
     final contentHash = await _getContentHash(source);
 
-    final duplicateName = await _findDuplicateByHash(contentHash);
+    final duplicateName = await _findDuplicateByHash(user.uid, contentHash);
 
     if (duplicateName != null) {
       throw DuplicateReportException(duplicateName);

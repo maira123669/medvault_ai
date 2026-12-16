@@ -11,12 +11,14 @@ class ReportViewerScreen extends StatefulWidget {
   final String filePath;
   final String fileName;
   final String fileType;
+  final Map<String, dynamic>? structuredData;
 
   const ReportViewerScreen({
     super.key,
     required this.filePath,
     required this.fileName,
     required this.fileType,
+    this.structuredData,
   });
 
   @override
@@ -83,10 +85,190 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
     super.dispose();
   }
 
+  void _showStructuredResultsSheet(BuildContext context) {
+    final rawParams = widget.structuredData?['parameters'];
+    if (rawParams is! List) return;
+
+    final params = rawParams
+        .whereType<Map<String, dynamic>>()
+        .toList();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).cardColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    height: 4,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Icon(Icons.biotech_rounded, color: AppColors.teal, size: 24),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Structured Lab Results',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Extracted parameters from OCR text. Review against original report.',
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: params.length,
+                    itemBuilder: (ctx, index) {
+                      final p = params[index];
+                      final testName = p['testName']?.toString() ?? 'Test';
+                      final value = p['value']?.toString() ?? '--';
+                      final unit = p['unit']?.toString() ?? '';
+                      final range = p['referenceRange']?.toString();
+                      final needsVerification = p['needsVerification'] == true;
+                      final isAbnormal = p['isAbnormal'];
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    testName,
+                                    style: TextStyle(
+                                      color: Theme.of(context).colorScheme.onSurface,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                if (needsVerification)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFEF3C7),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      'Needs Verification',
+                                      style: TextStyle(
+                                        color: Color(0xFFB45309),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  )
+                                else if (isAbnormal == true)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFEE2E2),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      'Abnormal',
+                                      style: TextStyle(
+                                        color: AppColors.red,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  )
+                                else if (isAbnormal == false)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFECFDF5),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      'Normal',
+                                      style: TextStyle(
+                                        color: Color(0xFF059669),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Text(
+                                  '$value $unit',
+                                  style: const TextStyle(
+                                    color: AppColors.teal,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  'Ref: ${range != null && range.isNotEmpty ? range : 'Not provided'}',
+                                  style: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final prefs = PreferencesService.instance;
     final lang = prefs.language;
+
+    final hasStructuredData = widget.structuredData != null &&
+        widget.structuredData!['parameters'] is List &&
+        (widget.structuredData!['parameters'] as List).isNotEmpty;
 
     return Directionality(
       textDirection: prefs.textDirection,
@@ -111,6 +293,14 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
               color: Colors.white,
             ),
           ),
+          actions: [
+            if (hasStructuredData)
+              IconButton(
+                tooltip: 'View Structured Results',
+                icon: const Icon(Icons.analytics_outlined),
+                onPressed: () => _showStructuredResultsSheet(context),
+              ),
+          ],
         ),
         body: _buildViewer(lang),
       ),

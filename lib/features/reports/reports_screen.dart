@@ -191,6 +191,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             filePath: resolvedFile.path,
             fileName: fileName,
             fileType: fileType,
+            structuredData: data['structuredData'] is Map<String, dynamic>
+                ? data['structuredData'] as Map<String, dynamic>
+                : (data['structuredData'] is Map
+                    ? Map<String, dynamic>.from(data['structuredData'])
+                    : null),
           ),
         ),
       );

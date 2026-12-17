@@ -1,0 +1,767 @@
+{
+    "version":  "1.2",
+    "topics":  [
+                   {
+                       "id":  "mri",
+                       "keywords":  [
+                                        "mri",
+                                        "magnetic resonance imaging",
+                                        "mri scan",
+                                        "Ø§ÛŒÙ… Ø¢Ø± Ø¢Ø¦ÛŒ"
+                                    ],
+                       "answers":  {
+                                       "english":  "MRI (Magnetic Resonance Imaging) is a medical imaging procedure that uses a strong magnetic field and radio waves to generate detailed 3D views of organs and internal body structures. Always discuss scan findings with your radiologist or physician.",
+                                       "roman_urdu":  "MRI aik aisi imaging procedure hai jo strong magnetic field aur radio waves ka istemal kar ke jism ke andar ke organs aur tissues ki tafseeli tasweerein banati hai. Iske results ko apne doctor ke sath discuss karein.",
+                                       "urdu":  "MRI (Ù…ÛŒÚ¯Ù†ÛŒÙ¹Ú© Ø±ÛŒØ²ÙˆÙ†Ù†Ø³ Ø§Ù…ÛŒØ¬Ù†Ú¯) Ø§ÛŒÚ© Ø·Ø¨ÛŒ Ø¬Ø§Ù†Ú† ÛÛ’ Ø¬Ùˆ Ø¬Ø³Ù… Ú©Û’ Ø§Ù†Ø¯Ø±ÙˆÙ†ÛŒ Ø§Ø¹Ø¶Ø§Ø¡ Ú©ÛŒ ØªÙØµÛŒÙ„ÛŒ ØªØµØ§ÙˆÛŒØ± ÙØ±Ø§ÛÙ… Ú©Ø±ØªÛŒ ÛÛ’Û” Ø§Ø³ Ú©ÛŒ Ø±Ù¾ÙˆØ±Ù¹ Ù¾Ø± ÛÙ…ÛŒØ´Û Ø§Ù¾Ù†Û’ Ù…Ø¹Ø§Ù„Ø¬ Ø³Û’ Ù…Ø´ÙˆØ±Û Ú©Ø±ÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "ct_scan",
+                       "keywords":  [
+                                        "ct scan",
+                                        "computed tomography",
+                                        "cat scan",
+                                        "Ø³ÛŒ Ù¹ÛŒ Ø§Ø³Ú©ÛŒÙ†"
+                                    ],
+                       "answers":  {
+                                       "english":  "A CT (Computed Tomography) scan is a diagnostic imaging test combining X-rays and computer processing to display cross-sectional educational views of tissues and bones. Consult your healthcare provider for clinical interpretation.",
+                                       "roman_urdu":  "CT scan aik diagnostic imaging test hai jo X-rays aur computer processing ke zariye bones aur tissues ki cross-sectional views deta hai. Isay doctor ki guidance ke mutabiq samjhain.",
+                                       "urdu":  "Ø³ÛŒ Ù¹ÛŒ Ø§Ø³Ú©ÛŒÙ† Ø§ÛŒÚ© ØªØ´Ø®ÛŒØµÛŒ Ù¹ÛŒØ³Ù¹ ÛÛ’ Ø¬Ùˆ ÛÚˆÛŒÙˆÚº Ø§ÙˆØ± Ø¨Ø§ÙØªÙˆÚº Ú©ÛŒ ØªÙØµÛŒÙ„ÛŒ ØªØ±Ø§Ø´ÛŒ ÛÙˆØ¦ÛŒ ØªØµØ§ÙˆÛŒØ± ÙØ±Ø§ÛÙ… Ú©Ø±ØªØ§ ÛÛ’Û” Ø·Ø¨ÛŒ ØªØ´Ø±ÛŒØ­ Ú©Û’ Ù„ÛŒÛ’ Ø§Ù¾Ù†Û’ ÚˆØ§Ú©Ù¹Ø± Ø³Û’ Ø±Ø¬ÙˆØ¹ Ú©Ø±ÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "xray",
+                       "keywords":  [
+                                        "x-ray",
+                                        "xray",
+                                        "x ray",
+                                        "chest x-ray",
+                                        "Ø§ÛŒÚ©Ø³ Ø±Û’"
+                                    ],
+                       "answers":  {
+                                       "english":  "An X-ray is an imaging test utilizing low-dose electromagnetic radiation to visualize skeletal structures and chest anatomy. Results should be reviewed by a qualified professional.",
+                                       "roman_urdu":  "X-ray aik imaging test hai jo hiddiyon aur chest ki anatomy ko dekhne ke liye use hota hai. Iski report ko doctor se check karwayein.",
+                                       "urdu":  "Ø§ÛŒÚ©Ø³ Ø±Û’ ÛÚˆÛŒÙˆÚº Ø§ÙˆØ± Ø³ÛŒÙ†Û’ Ú©ÛŒ Ø³Ø§Ø®Øª Ú©Ø§ Ø¬Ø§Ø¦Ø²Û Ù„ÛŒÙ†Û’ Ú©Ø§ Ø§ÛŒÚ© Ù¹ÛŒØ³Ù¹ ÛÛ’Û” Ø§Ø³ Ú©Û’ Ù†ØªØ§Ø¦Ø¬ Ú©Ùˆ Ú©Ø³ÛŒ Ù…Ø³ØªÙ†Ø¯ ÚˆØ§Ú©Ù¹Ø± Ø³Û’ Ù„Ø§Ø²Ù…ÛŒ Ø¯Ú©Ú¾Ø§Ø¦ÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "ultrasound",
+                       "keywords":  [
+                                        "ultrasound",
+                                        "sonography",
+                                        "usg",
+                                        "Ø§Ù„Ù¹Ø±Ø§Ø³Ø§Ø¤Ù†Úˆ"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ultrasound uses reflected high-frequency sound waves for educational visualization of soft internal organs and fetal development during pregnancy.",
+                                       "roman_urdu":  "Ultrasound sound waves ka istemal kar ke soft internal organs aur pregnancy ke doran checkup ke liye images banata hai.",
+                                       "urdu":  "Ø§Ù„Ù¹Ø±Ø§Ø³Ø§Ø¤Ù†Úˆ Ø¢ÙˆØ§Ø² Ú©ÛŒ Ù„ÛØ±ÙˆÚº Ú©Ø§ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±Ú©Û’ Ø§Ù†Ø¯Ø±ÙˆÙ†ÛŒ Ø§Ø¹Ø¶Ø§Ø¡ Ø§ÙˆØ± Ø­Ù…Ù„ Ú©Û’ Ø¯ÙˆØ±Ø§Ù† Ø¬Ø§Ø¦Ø²Û’ Ú©Û’ Ù„ÛŒÛ’ ØªØµØ§ÙˆÛŒØ± Ø¨Ù†Ø§ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "ecg",
+                       "keywords":  [
+                                        "ecg",
+                                        "ekg",
+                                        "electrocardiogram",
+                                        "heart trace",
+                                        "Ø§ÛŒ Ø³ÛŒ Ø¬ÛŒ"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ECG (Electrocardiogram) records electrical waveforms produced by the heart during each beat, helping physicians evaluate cardiac rhythm and electrical patterns. It does not provide a standalone diagnosis.",
+                                       "roman_urdu":  "ECG dil ki electrical activity ko record karta hai taake doctor dil ki rhythm aur electrical patterns ka andaza laga sakein. Yeh aik standalone diagnosis nahi hai.",
+                                       "urdu":  "Ø§ÛŒ Ø³ÛŒ Ø¬ÛŒ (Ø§Ù„ÛŒÚ©Ù¹Ø±Ùˆ Ú©Ø§Ø±ÚˆÛŒÙˆÚ¯Ø±Ø§Ù…) Ø¯Ù„ Ú©ÛŒ Ø¨Ø±Ù‚ÛŒ Ø³Ø±Ú¯Ø±Ù…ÛŒ Ú©Ùˆ Ø±ÛŒÚ©Ø§Ø±Úˆ Ú©Ø±ØªØ§ ÛÛ’ ØªØ§Ú©Û Ù…Ø¹Ø§Ù„Ø¬ Ø¯Ù„ Ú©ÛŒ ØªØ§Ù„ Ú©Ø§ Ø¬Ø§Ø¦Ø²Û Ù„Û’ Ø³Ú©ÛŒÚºÛ” ÛŒÛ Ø§Ú©ÛŒÙ„Û’ Ù…ÛŒÚº Ú©ÙˆØ¦ÛŒ Ø­ØªÙ…ÛŒ ØªØ´Ø®ÛŒØµ Ù†ÛÛŒÚº ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "cbc",
+                       "keywords":  [
+                                        "cbc",
+                                        "complete blood count",
+                                        "cbc test",
+                                        "blood count",
+                                        "Ø³ÛŒ Ø¨ÛŒ Ø³ÛŒ"
+                                    ],
+                       "answers":  {
+                                       "english":  "A CBC (Complete Blood Count) is a laboratory blood test measuring cellular components including red blood cells, white blood cells, and platelets for educational health tracking.",
+                                       "roman_urdu":  "CBC aik lab test hai jo red blood cells, white blood cells aur platelets ko measure karta hai. Isay doctor ki salah se interpret karein.",
+                                       "urdu":  "Ø³ÛŒ Ø¨ÛŒ Ø³ÛŒ Ø®ÙˆÙ† Ú©Ø§ Ø§ÛŒÚ© Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒ Ù¹ÛŒØ³Ù¹ ÛÛ’ Ø¬Ùˆ Ø³Ø±Ø® Ø§ÙˆØ± Ø³ÙÛŒØ¯ Ø®Ù„ÛŒØ§Øª Ø§ÙˆØ± Ù¾Ù„ÛŒÙ¹Ù„ÛŒÙ¹Ø³ Ú©ÛŒ Ù¾ÛŒÙ…Ø§Ø¦Ø´ Ú©Ø±ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "blood_pressure",
+                       "keywords":  [
+                                        "blood pressure",
+                                        "bp",
+                                        "hypertension",
+                                        "high blood pressure",
+                                        "Ø¨Ù„Úˆ Ù¾Ø±ÛŒØ´Ø±"
+                                    ],
+                       "answers":  {
+                                       "english":  "Blood pressure represents the measurement of circulating blood force against arterial walls. Standard reference ranges are typically below 120/80 mmHg, though individual targets vary under physician guidance.",
+                                       "roman_urdu":  "Blood pressure (BP) khoon ke dabao ki measurement hai jo arteries par lagta hai. Standard reference range 120/80 mmHg se kam hoti hai, lekin doctor ki guidance zaroori hai.",
+                                       "urdu":  "Ø¨Ù„Úˆ Ù¾Ø±ÛŒØ´Ø± Ø´Ø±ÛŒØ§Ù†ÙˆÚº Ù¾Ø± Ø®ÙˆÙ† Ú©Û’ Ø¯Ø¨Ø§Ø¤ Ú©ÛŒ Ù¾ÛŒÙ…Ø§Ø¦Ø´ ÛÛ’Û” Ø¹Ø§Ù… Ø­ÙˆØ§Ù„Û Ø¬Ø§ØªÛŒ Ø­Ø¯ 120/80 Ù…Ù„ÛŒ Ù…ÛŒÙ¹Ø± Ù…Ø±Ú©Ø±ÛŒ Ø³Û’ Ú©Ù… ÛÙˆØªÛŒ ÛÛ’ØŒ ØªØ§ÛÙ… ÚˆØ§Ú©Ù¹Ø± Ú©ÛŒ ÛØ¯Ø§ÛŒØª Ø§ÛÙ… ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "anemia",
+                       "keywords":  [
+                                        "anemia",
+                                        "anaemia",
+                                        "iron deficiency anemia",
+                                        "low hemoglobin"
+                                    ],
+                       "answers":  {
+                                       "english":  "Anaemia is a condition in which the blood has insufficient healthy red blood cells or haemoglobin to carry oxygen effectively. Possible causes include iron, vitamin B12 or folate deficiency.",
+                                       "roman_urdu":  "Anaemia aik condition hai jismein khoon mein healthy red blood cells ya haemoglobin ki kami hoti hai. Iski mumkin wajah iron, vitamin B12 ya folate ki kami ho sakti hai.",
+                                       "urdu":  "Ø®ÙˆÙ† Ú©ÛŒ Ú©Ù…ÛŒ Ø§ÛŒØ³ÛŒ Ú©ÛŒÙÛŒØª ÛÛ’ Ø¬Ø³ Ù…ÛŒÚº Ø®ÙˆÙ† Ù…ÛŒÚº ØµØ­Øª Ù…Ù†Ø¯ Ø³Ø±Ø® Ø®Ù„ÛŒØ§Øª ÛŒØ§ ÛÛŒÙ…ÙˆÚ¯Ù„ÙˆØ¨Ù† Ú©Ù… ÛÙˆ Ø¬Ø§ØªØ§ ÛÛ’Û” Ø§Ø³ Ú©ÛŒ Ù…Ù…Ú©Ù†Û ÙˆØ¬ÙˆÛØ§Øª Ù…ÛŒÚº Ø¢Ø¦Ø±Ù†ØŒ ÙˆÙ¹Ø§Ù…Ù† Ø¨ÛŒ 12 ÛŒØ§ ÙÙˆÙ„ÛŒÙ¹ Ú©ÛŒ Ú©Ù…ÛŒ Ø´Ø§Ù…Ù„ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "hemoglobin",
+                       "keywords":  [
+                                        "hemoglobin",
+                                        "haemoglobin",
+                                        "hb test",
+                                        "hb level"
+                                    ],
+                       "answers":  {
+                                       "english":  "Hemoglobin is a protein in red blood cells that carries oxygen from the lungs to the body. An Hb test measures its amount in blood.",
+                                       "roman_urdu":  "Hemoglobin red blood cells mein mojood protein hai jo lungs se oxygen jism tak pohanchata hai. Hb test khoon mein iski miktar measure karta hai.",
+                                       "urdu":  "ÛÛŒÙ…ÙˆÚ¯Ù„ÙˆØ¨Ù† Ø³Ø±Ø® Ø®ÙˆÙ† Ú©Û’ Ø®Ù„ÛŒØ§Øª Ù…ÛŒÚº Ù…ÙˆØ¬ÙˆØ¯ Ø§ÛŒÚ© Ù¾Ø±ÙˆÙ¹ÛŒÙ† ÛÛ’ Ø¬Ùˆ Ù¾Ú¾ÛŒÙ¾Ú¾Ú‘ÙˆÚº Ø³Û’ Ø¢Ú©Ø³ÛŒØ¬Ù† Ø¬Ø³Ù… ØªÚ© Ù¾ÛÙ†Ú†Ø§ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "rbc",
+                       "keywords":  [
+                                        "rbc",
+                                        "red blood cells",
+                                        "red blood cell count"
+                                    ],
+                       "answers":  {
+                                       "english":  "Red blood cells (RBCs) carry oxygen from the lungs to body tissues using haemoglobin. RBC count is part of a CBC test.",
+                                       "roman_urdu":  "RBC yani red blood cells khoon ke surkh cells hain jo haemoglobin ki madad se oxygen jism ke tissues tak le jate hain. RBC count CBC test ka hissa hai.",
+                                       "urdu":  "Ø³Ø±Ø® Ø®ÙˆÙ† Ú©Û’ Ø®Ù„ÛŒØ§Øª (RBCs) ÛÛŒÙ…ÙˆÚ¯Ù„ÙˆØ¨Ù† Ú©ÛŒ Ù…Ø¯Ø¯ Ø³Û’ Ø¢Ú©Ø³ÛŒØ¬Ù† Ø¬Ø³Ù… Ú©Û’ Ù…Ø®ØªÙ„Ù Ø­ØµÙˆÚº ØªÚ© Ù¾ÛÙ†Ú†Ø§ØªÛ’ ÛÛŒÚºÛ” Ø§Ù† Ú©ÛŒ Ú¯Ù†ØªÛŒ CBC Ù¹ÛŒØ³Ù¹ Ú©Ø§ Ø­ØµÛ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "wbc",
+                       "keywords":  [
+                                        "wbc",
+                                        "white blood cells",
+                                        "white blood cell count",
+                                        "leukocytes"
+                                    ],
+                       "answers":  {
+                                       "english":  "White blood cells (WBCs) are part of the immune system and help the body respond to infections and other threats.",
+                                       "roman_urdu":  "WBC yani white blood cells immune system ka hissa hain. Ye jism ko infections aur doosre harmful factors ke khilaf response dene mein madad karte hain.",
+                                       "urdu":  "Ø³ÙÛŒØ¯ Ø®ÙˆÙ† Ú©Û’ Ø®Ù„ÛŒØ§Øª (WBCs) Ù…Ø¯Ø§ÙØ¹ØªÛŒ Ù†Ø¸Ø§Ù… Ú©Ø§ Ø­ØµÛ ÛÛŒÚº Ø§ÙˆØ± Ø¬Ø³Ù… Ú©Ùˆ Ø§Ù†ÙÛŒÚ©Ø´Ù† Ø§ÙˆØ± Ø¯ÛŒÚ¯Ø± Ø®Ø·Ø±Ø§Øª Ú©Û’ Ø®Ù„Ø§Ù Ø±Ø¯Ø¹Ù…Ù„ Ø¯ÛŒÙ†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ú©Ø±ØªÛ’ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "platelets",
+                       "keywords":  [
+                                        "platelets",
+                                        "platelet count",
+                                        "thrombocytes"
+                                    ],
+                       "answers":  {
+                                       "english":  "Platelets are small blood components that help form clots and control bleeding. A platelet count measures their number.",
+                                       "roman_urdu":  "Platelets khoon ke chotay components hain jo clot banane aur bleeding control karne mein madad dete hain. Platelet count inki tadaad measure karta hai.",
+                                       "urdu":  "Ù¾Ù„ÛŒÙ¹ Ù„ÛŒÙ¹Ø³ Ø®ÙˆÙ† Ú©Û’ Ú†Ú¾ÙˆÙ¹Û’ Ø§Ø¬Ø²Ø§Ø¡ ÛÛŒÚº Ø¬Ùˆ Ø®ÙˆÙ† Ø¬Ù…Ù†Û’ Ø§ÙˆØ± Ø®ÙˆÙ† Ø¨ÛÙ†Û’ Ú©Ùˆ Ø±ÙˆÚ©Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªÛ’ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "hba1c",
+                       "keywords":  [
+                                        "hba1c",
+                                        "a1c",
+                                        "glycated hemoglobin"
+                                    ],
+                       "answers":  {
+                                       "english":  "HbA1c estimates average blood glucose over approximately the previous two to three months. It is commonly used to screen for and monitor diabetes.",
+                                       "roman_urdu":  "HbA1c taqreeban pichlay do se teen mahino ki average blood glucose ka andaza deta hai. Isay diabetes ki screening aur monitoring mein use kiya jata hai.",
+                                       "urdu":  "HbA1c ØªÙ‚Ø±ÛŒØ¨Ø§Ù‹ Ú¯Ø²Ø´ØªÛ Ø¯Ùˆ Ø³Û’ ØªÛŒÙ† Ù…Ø§Û Ù…ÛŒÚº Ø®ÙˆÙ† Ù…ÛŒÚº Ú¯Ù„ÙˆÚ©ÙˆØ² Ú©ÛŒ Ø§ÙˆØ³Ø· Ù…Ù‚Ø¯Ø§Ø± Ú©Ø§ Ø§Ù†Ø¯Ø§Ø²Û Ø¯ÛŒØªØ§ ÛÛ’Û” Ø§Ø³Û’ Ø°ÛŒØ§Ø¨ÛŒØ·Ø³ Ú©ÛŒ Ø¬Ø§Ù†Ú† Ø§ÙˆØ± Ù†Ú¯Ø±Ø§Ù†ÛŒ Ù…ÛŒÚº Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©ÛŒØ§ Ø¬Ø§ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "diabetes",
+                       "keywords":  [
+                                        "diabetes",
+                                        "diabetes mellitus",
+                                        "sugar disease",
+                                        "blood sugar disease"
+                                    ],
+                       "answers":  {
+                                       "english":  "Diabetes is a long-term condition in which blood glucose remains higher than expected because the body does not make enough insulin or cannot use it effectively. Diagnosis requires appropriate medical testing.",
+                                       "roman_urdu":  "Diabetes aik long-term condition hai jismein blood glucose zyada reh sakta hai kyun ke jism insulin kam banata hai ya usay theek tarah use nahi kar pata.",
+                                       "urdu":  "Ø°ÛŒØ§Ø¨ÛŒØ·Ø³ Ø§ÛŒÚ© Ø·ÙˆÛŒÙ„ Ù…Ø¯ØªÛŒ Ø¨ÛŒÙ…Ø§Ø±ÛŒ ÛÛ’ Ø¬Ø³ Ù…ÛŒÚº Ø®ÙˆÙ† Ù…ÛŒÚº Ú¯Ù„ÙˆÚ©ÙˆØ² Ø²ÛŒØ§Ø¯Û Ø±Û Ø³Ú©ØªØ§ ÛÛ’ Ú©ÛŒÙˆÙ†Ú©Û Ø¬Ø³Ù… Ø§Ù†Ø³ÙˆÙ„ÛŒÙ† Ù…Ù†Ø§Ø³Ø¨ Ù…Ù‚Ø¯Ø§Ø± Ù…ÛŒÚº Ù†ÛÛŒÚº Ø¨Ù†Ø§ØªØ§ ÛŒØ§ Ø§Ø³Û’ Ù…Ø¤Ø«Ø± Ø·Ø±ÛŒÙ‚Û’ Ø³Û’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ù†ÛÛŒÚº Ú©Ø± Ù¾Ø§ØªØ§Û”"
+                                   }
+                   },
+                   {
+                       "id":  "glucose",
+                       "keywords":  [
+                                        "glucose",
+                                        "blood glucose",
+                                        "blood sugar",
+                                        "fasting blood sugar",
+                                        "fbs"
+                                    ],
+                       "answers":  {
+                                       "english":  "Glucose is a type of sugar that provides energy to the body\u0027s cells. Blood glucose tests measure the amount of glucose in the blood.",
+                                       "roman_urdu":  "Glucose aik qisam ki sugar hai jo cells ko energy deti hai. Blood glucose test khoon mein glucose ki miktar measure karta hai.",
+                                       "urdu":  "Ú¯Ù„ÙˆÚ©ÙˆØ² Ø§ÛŒÚ© Ù‚Ø³Ù… Ú©ÛŒ Ø´Ú©Ø± ÛÛ’ Ø¬Ùˆ Ø¬Ø³Ù… Ú©Û’ Ø®Ù„ÛŒØ§Øª Ú©Ùˆ ØªÙˆØ§Ù†Ø§Ø¦ÛŒ ÙØ±Ø§ÛÙ… Ú©Ø±ØªÛŒ ÛÛ’Û” Ø¨Ù„Úˆ Ú¯Ù„ÙˆÚ©ÙˆØ² Ù¹ÛŒØ³Ù¹ Ø®ÙˆÙ† Ù…ÛŒÚº Ø§Ø³ Ú©ÛŒ Ù…Ù‚Ø¯Ø§Ø± Ù…Ø¹Ù„ÙˆÙ… Ú©Ø±ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "cholesterol",
+                       "keywords":  [
+                                        "cholesterol",
+                                        "total cholesterol",
+                                        "lipid profile"
+                                    ],
+                       "answers":  {
+                                       "english":  "Cholesterol is a waxy substance used by the body to build cells and make certain hormones. A lipid profile measures cholesterol and other blood fats.",
+                                       "roman_urdu":  "Cholesterol aik wax jaisa madah hai jo cells aur kuch hormones banane mein use hota hai. Lipid profile cholesterol aur blood fats ko measure karta hai.",
+                                       "urdu":  "Ú©ÙˆÙ„ÛŒØ³Ù¹Ø±ÙˆÙ„ Ø§ÛŒÚ© Ú†Ú©Ù†Ø§Ø¦ÛŒ Ø¬ÛŒØ³Ø§ Ù…Ø§Ø¯Û ÛÛ’ Ø¬Ùˆ Ø¬Ø³Ù… Ø®Ù„ÛŒØ§Øª Ø§ÙˆØ± Ø¨Ø¹Ø¶ ÛØ§Ø±Ù…ÙˆÙ†Ø² Ø¨Ù†Ø§Ù†Û’ Ú©Û’ Ù„ÛŒÛ’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±ØªØ§ ÛÛ’Û” Ù„Ù¾Úˆ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø®ÙˆÙ† Ù…ÛŒÚº Ú†Ú©Ù†Ø§Ø¦ÛŒÙˆÚº Ú©ÛŒ Ù¾ÛŒÙ…Ø§Ø¦Ø´ Ú©Ø±ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "hdl",
+                       "keywords":  [
+                                        "hdl",
+                                        "high density lipoprotein",
+                                        "good cholesterol"
+                                    ],
+                       "answers":  {
+                                       "english":  "HDL stands for high-density lipoprotein. It helps transport cholesterol from tissues toward the liver. It is one component of a lipid profile.",
+                                       "roman_urdu":  "HDL ka matlab high-density lipoprotein hai. Ye cholesterol ko tissues se liver ki taraf le jane mein madad karta hai.",
+                                       "urdu":  "HDL Ú©Ø§ Ù…Ø·Ù„Ø¨ ÛØ§Ø¦ÛŒ ÚˆÛŒÙ†Ø³Ù¹ÛŒ Ù„Ø§Ø¦Ù¾ÙˆÙ¾Ø±ÙˆÙ¹ÛŒÙ† ÛÛ’Û” ÛŒÛ Ú©ÙˆÙ„ÛŒØ³Ù¹Ø±ÙˆÙ„ Ú©Ùˆ Ø¬Ø³Ù… Ú©Û’ Ù¹Ø´ÙˆØ² Ø³Û’ Ø¬Ú¯Ø± Ú©ÛŒ Ø·Ø±Ù Ù…Ù†ØªÙ‚Ù„ Ú©Ø±Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "ldl",
+                       "keywords":  [
+                                        "ldl",
+                                        "low density lipoprotein",
+                                        "bad cholesterol"
+                                    ],
+                       "answers":  {
+                                       "english":  "LDL stands for low-density lipoprotein. Higher LDL levels can contribute to cholesterol buildup in artery walls. Its significance depends on overall cardiovascular risk.",
+                                       "roman_urdu":  "LDL ka matlab low-density lipoprotein hai. Iski zyada miktar arteries ki deewaron mein cholesterol jama hone mein hissa le sakti hai.",
+                                       "urdu":  "LDL Ú©Ø§ Ù…Ø·Ù„Ø¨ Ù„Ùˆ ÚˆÛŒÙ†Ø³Ù¹ÛŒ Ù„Ø§Ø¦Ù¾ÙˆÙ¾Ø±ÙˆÙ¹ÛŒÙ† ÛÛ’Û” Ø§Ø³ Ú©ÛŒ Ø²ÛŒØ§Ø¯Û Ù…Ù‚Ø¯Ø§Ø± Ø´Ø±ÛŒØ§Ù†ÙˆÚº Ú©ÛŒ Ø¯ÛŒÙˆØ§Ø±ÙˆÚº Ù…ÛŒÚº Ú©ÙˆÙ„ÛŒØ³Ù¹Ø±ÙˆÙ„ Ø¬Ù…Ø¹ ÛÙˆÙ†Û’ Ù…ÛŒÚº Ú©Ø±Ø¯Ø§Ø± Ø§Ø¯Ø§ Ú©Ø± Ø³Ú©ØªÛŒ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "triglycerides",
+                       "keywords":  [
+                                        "triglycerides",
+                                        "triglyceride",
+                                        "tg level"
+                                    ],
+                       "answers":  {
+                                       "english":  "Triglycerides are a type of fat in the blood that the body uses for energy. They are measured in a lipid profile.",
+                                       "roman_urdu":  "Triglycerides khoon mein mojood aik qisam ki charbi hain jo jism energy ke liye use karta hai. Inhein lipid profile mein measure kiya jata hai.",
+                                       "urdu":  "Ù¹Ø±Ø§Ø¦ÛŒ Ú¯Ù„ÛŒØ³Ø±Ø§Ø¦ÛŒÚˆØ² Ø®ÙˆÙ† Ù…ÛŒÚº Ù…ÙˆØ¬ÙˆØ¯ Ú†Ú©Ù†Ø§Ø¦ÛŒ Ú©ÛŒ Ø§ÛŒÚ© Ù‚Ø³Ù… ÛÛŒÚº Ø¬Ù†ÛÛŒÚº Ø¬Ø³Ù… ØªÙˆØ§Ù†Ø§Ø¦ÛŒ Ú©Û’ Ù„ÛŒÛ’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "kidneys",
+                       "keywords":  [
+                                        "kidney",
+                                        "kidneys",
+                                        "renal function",
+                                        "kidney function"
+                                    ],
+                       "answers":  {
+                                       "english":  "The kidneys filter waste and extra fluid from the blood, help balance electrolytes, and contribute to blood pressure regulation. Tests such as creatinine help assess kidney function.",
+                                       "roman_urdu":  "Kidneys khoon se waste aur extra pani filter karti hain, electrolytes ka balance rakhti hain aur blood pressure control mein bhi kirdar ada karti hain.",
+                                       "urdu":  "Ú¯Ø±Ø¯Û’ Ø®ÙˆÙ† Ø³Û’ ÙØ§Ø¶Ù„ Ù…Ø§Ø¯Û’ Ø§ÙˆØ± Ø§Ø¶Ø§ÙÛŒ Ù¾Ø§Ù†ÛŒ Ø®Ø§Ø±Ø¬ Ú©Ø±ØªÛ’ ÛÛŒÚºØŒ Ù†Ù…Ú©ÛŒØ§Øª Ú©Ø§ ØªÙˆØ§Ø²Ù† Ø¨Ø±Ù‚Ø±Ø§Ø± Ø±Ú©Ú¾ØªÛ’ ÛÛŒÚº Ø§ÙˆØ± Ø¨Ù„Úˆ Ù¾Ø±ÛŒØ´Ø± Ú©Û’ Ù†Ø¸Ø§Ù… Ù…ÛŒÚº Ú©Ø±Ø¯Ø§Ø± Ø§Ø¯Ø§ Ú©Ø±ØªÛ’ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "liver",
+                       "keywords":  [
+                                        "liver",
+                                        "liver function",
+                                        "lft",
+                                        "liver function test"
+                                    ],
+                       "answers":  {
+                                       "english":  "The liver processes nutrients, helps remove harmful substances, produces bile, and makes important proteins. Liver function tests measure certain enzymes and proteins.",
+                                       "roman_urdu":  "Liver ghiza ke ajza process karta hai, harmful substances ko remove karne mein madad deta hai, bile banata hai aur important proteins tayar karta hai.",
+                                       "urdu":  "Ø¬Ú¯Ø± ØºØ°Ø§ Ú©Û’ Ø§Ø¬Ø²Ø§Ø¡ Ú©Ùˆ Ù¾Ø±Ø§Ø³ÛŒØ³ Ú©Ø±ØªØ§ ÛÛ’ØŒ Ù†Ù‚ØµØ§Ù† Ø¯Û Ù…Ø§Ø¯ÙˆÚº Ú©Ùˆ Ø®Ø§Ø±Ø¬ Ú©Ø±Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªØ§ ÛÛ’ØŒ ØµÙØ±Ø§ Ø¨Ù†Ø§ØªØ§ ÛÛ’ Ø§ÙˆØ± Ø§ÛÙ… Ù¾Ø±ÙˆÙ¹ÛŒÙ† ØªÛŒØ§Ø± Ú©Ø±ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "heart",
+                       "keywords":  [
+                                        "heart",
+                                        "human heart",
+                                        "heart function"
+                                    ],
+                       "answers":  {
+                                       "english":  "The heart is a muscular organ that pumps blood through the circulatory system, delivering oxygen and nutrients to tissues.",
+                                       "roman_urdu":  "Heart aik muscular organ hai jo khoon ko poore jism mein pump karta hai aur tissues tak oxygen aur nutrients pohanchata hai.",
+                                       "urdu":  "Ø¯Ù„ Ø§ÛŒÚ© Ø¹Ø¶Ù„Ø§ØªÛŒ Ø¹Ø¶Ùˆ ÛÛ’ Ø¬Ùˆ Ù¾ÙˆØ±Û’ Ø¬Ø³Ù… Ù…ÛŒÚº Ø®ÙˆÙ† Ù¾Ù…Ù¾ Ú©Ø±ØªØ§ ÛÛ’ Ø§ÙˆØ± Ø®Ù„ÛŒØ§Øª ØªÚ© Ø¢Ú©Ø³ÛŒØ¬Ù† Ø§ÙˆØ± ØºØ°Ø§Ø¦ÛŒ Ø§Ø¬Ø²Ø§Ø¡ Ù¾ÛÙ†Ú†Ø§ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "lungs",
+                       "keywords":  [
+                                        "lungs",
+                                        "lung function",
+                                        "respiratory system"
+                                    ],
+                       "answers":  {
+                                       "english":  "The lungs are organs of the respiratory system. They bring oxygen into the blood and remove carbon dioxide when we breathe.",
+                                       "roman_urdu":  "Lungs respiratory system ke organs hain. Ye saans ke zariye oxygen khoon mein pohanchate aur carbon dioxide bahar nikalte hain.",
+                                       "urdu":  "Ù¾Ú¾ÛŒÙ¾Ú¾Ú‘Û’ Ù†Ø¸Ø§Ù…Ù ØªÙ†ÙØ³ Ú©Û’ Ø§ÛÙ… Ø§Ø¹Ø¶Ø§Ø¡ ÛÛŒÚºÛ” ÛŒÛ Ø³Ø§Ù†Ø³ Ú©Û’ Ø°Ø±ÛŒØ¹Û’ Ø¢Ú©Ø³ÛŒØ¬Ù† Ø®ÙˆÙ† Ù…ÛŒÚº Ù¾ÛÙ†Ú†Ø§ØªÛ’ Ø§ÙˆØ± Ú©Ø§Ø±Ø¨Ù† ÚˆØ§Ø¦ÛŒ Ø¢Ú©Ø³Ø§Ø¦ÛŒÚˆ Ø®Ø§Ø±Ø¬ Ú©Ø±ØªÛ’ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "fever",
+                       "keywords":  [
+                                        "fever",
+                                        "high temperature",
+                                        "bukhar"
+                                    ],
+                       "answers":  {
+                                       "english":  "Fever is a temporary rise in body temperature, often associated with infection or inflammation. Temperature alone cannot identify its cause.",
+                                       "roman_urdu":  "Bukhar jism ke temperature mein aarzi izafa hai jo aksar infection ya inflammation ke sath hota hai. Sirf temperature se asal wajah maloom nahi hoti.",
+                                       "urdu":  "Ø¨Ø®Ø§Ø± Ø¬Ø³Ù… Ú©Û’ Ø¯Ø±Ø¬Û Ø­Ø±Ø§Ø±Øª Ù…ÛŒÚº Ø¹Ø§Ø±Ø¶ÛŒ Ø§Ø¶Ø§ÙÛ ÛÛ’ Ø¬Ùˆ Ø§Ú©Ø«Ø± Ø§Ù†ÙÛŒÚ©Ø´Ù† ÛŒØ§ Ø³ÙˆØ²Ø´ Ú©Û’ Ø³Ø§ØªÚ¾ ÛÙˆØªØ§ ÛÛ’Û” ØµØ±Ù Ø¨Ø®Ø§Ø± Ø³Û’ Ø§Ø³ Ú©ÛŒ Ø§ØµÙ„ ÙˆØ¬Û Ù…Ø¹Ù„ÙˆÙ… Ù†ÛÛŒÚº ÛÙˆØªÛŒÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "infection",
+                       "keywords":  [
+                                        "infection",
+                                        "bacterial infection",
+                                        "viral infection"
+                                    ],
+                       "answers":  {
+                                       "english":  "An infection occurs when microorganisms such as bacteria, viruses, fungi, or parasites enter and multiply in the body. Treatment depends on the organism and medical assessment.",
+                                       "roman_urdu":  "Infection tab hota hai jab bacteria, viruses, fungi ya parasites jism mein dakhil ho kar barhne lagte hain. Treatment infection ki type par depend karta hai.",
+                                       "urdu":  "Ø§Ù†ÙÛŒÚ©Ø´Ù† Ø§Ø³ ÙˆÙ‚Øª ÛÙˆØªØ§ ÛÛ’ Ø¬Ø¨ Ø¨ÛŒÚ©Ù¹ÛŒØ±ÛŒØ§ØŒ ÙˆØ§Ø¦Ø±Ø³ØŒ ÙÙ†Ú¯Ø³ ÛŒØ§ Ø¯ÙˆØ³Ø±Û’ Ø¬Ø±Ø§Ø«ÛŒÙ… Ø¬Ø³Ù… Ù…ÛŒÚº Ø¯Ø§Ø®Ù„ ÛÙˆ Ú©Ø± Ø¨Ú‘Ú¾Ù†Û’ Ù„Ú¯ØªÛ’ ÛÛŒÚºÛ” Ø¹Ù„Ø§Ø¬ Ø§Ù†ÙÛŒÚ©Ø´Ù† Ú©ÛŒ Ù‚Ø³Ù… Ù¾Ø± Ù…Ù†Ø­ØµØ± ÛÙˆØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "inflammation",
+                       "keywords":  [
+                                        "inflammation",
+                                        "inflammatory response",
+                                        "soojan"
+                                    ],
+                       "answers":  {
+                                       "english":  "Inflammation is the body\u0027s response to injury, irritation, or infection. It may involve redness, warmth, swelling, or pain. It is not itself a specific diagnosis.",
+                                       "roman_urdu":  "Inflammation jism ka injury, irritation ya infection ke khilaf response hai. Is mein redness, warmth, swelling ya pain ho sakta hai.",
+                                       "urdu":  "Ø³ÙˆØ²Ø´ Ø¬Ø³Ù… Ú©Ø§ Ú†ÙˆÙ¹ØŒ Ø¬Ù„Ù† ÛŒØ§ Ø§Ù†ÙÛŒÚ©Ø´Ù† Ú©Û’ Ø®Ù„Ø§Ù Ù‚Ø¯Ø±ØªÛŒ Ø±Ø¯Ø¹Ù…Ù„ ÛÛ’Û” Ø§Ø³ Ù…ÛŒÚº Ø³Ø±Ø®ÛŒØŒ Ú¯Ø±Ù…ÛŒØŒ Ø³ÙˆØ¬Ù† ÛŒØ§ Ø¯Ø±Ø¯ Ø´Ø§Ù…Ù„ ÛÙˆ Ø³Ú©ØªÛ’ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "dehydration",
+                       "keywords":  [
+                                        "dehydration",
+                                        "lack of water",
+                                        "fluid loss"
+                                    ],
+                       "answers":  {
+                                       "english":  "Dehydration occurs when the body loses more fluid than it takes in. Possible signs include thirst, dry mouth, and reduced urination. Severe symptoms need prompt medical attention.",
+                                       "roman_urdu":  "Dehydration tab hoti hai jab jism se nikalne wala pani liye gaye pani se zyada ho. Pyaas, munh ka khushk hona aur peshab kam ana mumkin signs hain.",
+                                       "urdu":  "Ø¬Ø³Ù… Ù…ÛŒÚº Ù¾Ø§Ù†ÛŒ Ú©ÛŒ Ú©Ù…ÛŒ Ø§Ø³ ÙˆÙ‚Øª ÛÙˆØªÛŒ ÛÛ’ Ø¬Ø¨ Ø¬Ø³Ù… Ø³Û’ Ø®Ø§Ø±Ø¬ ÛÙˆÙ†Û’ ÙˆØ§Ù„Ø§ Ù¾Ø§Ù†ÛŒ Ø­Ø§ØµÙ„ Ú©ÛŒÛ’ Ú¯Ø¦Û’ Ù¾Ø§Ù†ÛŒ Ø³Û’ Ø²ÛŒØ§Ø¯Û ÛÙˆ Ø¬Ø§Ø¦Û’Û” Ø´Ø¯ÛŒØ¯ Ø¹Ù„Ø§Ù…Ø§Øª Ù…ÛŒÚº ÙÙˆØ±ÛŒ Ø·Ø¨ÛŒ Ù…Ø¯Ø¯ Ø¶Ø±ÙˆØ±ÛŒ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "allergy",
+                       "keywords":  [
+                                        "allergy",
+                                        "allergic reaction",
+                                        "allergen"
+                                    ],
+                       "answers":  {
+                                       "english":  "An allergy is an immune system reaction to a substance that is usually harmless, such as pollen, dust, or certain foods. Symptoms vary. Severe or rapidly worsening reactions need urgent medical attention.",
+                                       "roman_urdu":  "Allergy immune system ka reaction hota hai jo aam tor par harmless cheezon, jaise pollen, dust ya kuch foods, ki wajah se hota hai. Symptoms mukhtalif ho sakte hain. Severe reaction mein foran medical help leni chahiye.",
+                                       "urdu":  "Ø§Ù„Ø±Ø¬ÛŒ Ù…Ø¯Ø§ÙØ¹ØªÛŒ Ù†Ø¸Ø§Ù… Ú©Ø§ Ø±Ø¯Ø¹Ù…Ù„ ÛÛ’ Ø¬Ùˆ Ø¹Ù…ÙˆÙ…Ø§Ù‹ Ø¨Û’ Ø¶Ø±Ø± Ú†ÛŒØ²ÙˆÚº Ù…Ø«Ù„Ø§Ù‹ Ù¾ÙˆÙ„Ù†ØŒ Ú¯Ø±Ø¯ÙˆØºØ¨Ø§Ø± ÛŒØ§ Ø¨Ø¹Ø¶ ØºØ°Ø§Ø¤Úº Ø³Û’ ÛÙˆ Ø³Ú©ØªØ§ ÛÛ’Û” Ø¹Ù„Ø§Ù…Ø§Øª Ù…Ø®ØªÙ„Ù ÛÙˆ Ø³Ú©ØªÛŒ ÛÛŒÚºÛ” Ø´Ø¯ÛŒØ¯ Ø±Ø¯Ø¹Ù…Ù„ Ú©ÛŒ ØµÙˆØ±Øª Ù…ÛŒÚº ÙÙˆØ±ÛŒ Ø·Ø¨ÛŒ Ù…Ø¯Ø¯ Ù„ÛŒÙ†ÛŒ Ú†Ø§ÛÛŒÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "immunity",
+                       "keywords":  [
+                                        "immunity",
+                                        "immune system",
+                                        "body defense"
+                                    ],
+                       "answers":  {
+                                       "english":  "The immune system is the body\u0027s defense network. It helps recognize and fight germs and other harmful substances. Sleep, balanced nutrition, hygiene, and recommended vaccinations support general health.",
+                                       "roman_urdu":  "Immune system jism ka defense system hai. Ye germs aur harmful substances ko pehchanne aur un se bachao mein madad karta hai. Neend, balanced diet, safai aur recommended vaccines sehat ko support karte hain.",
+                                       "urdu":  "Ù…Ø¯Ø§ÙØ¹ØªÛŒ Ù†Ø¸Ø§Ù… Ø¬Ø³Ù… Ú©Ø§ Ø¯ÙØ§Ø¹ÛŒ Ù†Ø¸Ø§Ù… ÛÛ’Û” ÛŒÛ Ø¬Ø±Ø§Ø«ÛŒÙ… Ø§ÙˆØ± Ù†Ù‚ØµØ§Ù† Ø¯Û Ù…Ø§Ø¯ÙˆÚº Ú©Ùˆ Ù¾ÛÚ†Ø§Ù†Ù†Û’ Ø§ÙˆØ± Ø§Ù† Ø³Û’ Ø¨Ú†Ø§Ø¤ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªØ§ ÛÛ’Û” Ù…Ù†Ø§Ø³Ø¨ Ù†ÛŒÙ†Ø¯ØŒ Ù…ØªÙˆØ§Ø²Ù† ØºØ°Ø§ØŒ ØµÙØ§Ø¦ÛŒ Ø§ÙˆØ± ØªØ¬ÙˆÛŒØ² Ú©Ø±Ø¯Û ÙˆÛŒÚ©Ø³ÛŒÙ† ØµØ­Øª Ú©Û’ Ù„ÛŒÛ’ Ù…ÙÛŒØ¯ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "asthma",
+                       "keywords":  [
+                                        "asthma",
+                                        "wheezing",
+                                        "airways"
+                                    ],
+                       "answers":  {
+                                       "english":  "Asthma is a long-term condition in which the airways can become inflamed and narrowed. It may cause coughing, wheezing, chest tightness, or breathing difficulty. A healthcare professional can assess symptoms and create a management plan.",
+                                       "roman_urdu":  "Asthma aik long-term condition hai jis mein saans ki naliyon mein soozish ya tangi ho sakti hai. Is se khansi, wheezing, seene mein jakran ya saans lene mein mushkil ho sakti hai. Doctor is ka assessment aur management plan bana sakta hai.",
+                                       "urdu":  "Ø¯Ù…Û Ø§ÛŒÚ© Ø·ÙˆÛŒÙ„ Ù…Ø¯ØªÛŒ Ú©ÛŒÙÛŒØª ÛÛ’ Ø¬Ø³ Ù…ÛŒÚº Ø³Ø§Ù†Ø³ Ú©ÛŒ Ù†Ø§Ù„ÛŒÙˆÚº Ù…ÛŒÚº Ø³ÙˆØ²Ø´ ÛŒØ§ ØªÙ†Ú¯ÛŒ ÛÙˆ Ø³Ú©ØªÛŒ ÛÛ’Û” Ø§Ø³ Ø³Û’ Ú©Ú¾Ø§Ù†Ø³ÛŒØŒ Ø³Ø§Ù†Ø³ Ù…ÛŒÚº Ø³ÛŒÙ¹ÛŒ Ú©ÛŒ Ø¢ÙˆØ§Ø²ØŒ Ø³ÛŒÙ†Û’ Ù…ÛŒÚº Ø¬Ú©Ú‘Ù† ÛŒØ§ Ø³Ø§Ù†Ø³ Ù„ÛŒÙ†Û’ Ù…ÛŒÚº Ø¯Ø´ÙˆØ§Ø±ÛŒ ÛÙˆ Ø³Ú©ØªÛŒ ÛÛ’Û” ÚˆØ§Ú©Ù¹Ø± Ø§Ø³ Ú©Ø§ Ø¬Ø§Ø¦Ø²Û Ù„Û’ Ú©Ø± Ø¹Ù„Ø§Ø¬ Ú©Ø§ Ù…Ù†ØµÙˆØ¨Û Ø¨Ù†Ø§ Ø³Ú©ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "thyroid",
+                       "keywords":  [
+                                        "thyroid",
+                                        "tsh",
+                                        "thyroid gland",
+                                        "t3",
+                                        "t4"
+                                    ],
+                       "answers":  {
+                                       "english":  "The thyroid is a gland in the neck that produces hormones involved in metabolism, energy use, and body functions. TSH, T3, and T4 tests help assess thyroid function. Results should be interpreted with the laboratory reference range and clinical context.",
+                                       "roman_urdu":  "Thyroid gardan mein aik gland hai jo hormones banati hai. Ye metabolism aur energy use ko control karne mein role ada karti hai. TSH, T3 aur T4 tests thyroid function check karne mein madad dete hain. Results ko lab range aur medical context ke sath samajhna chahiye.",
+                                       "urdu":  "ØªÚ¾Ø§Ø¦ÛŒØ±Ø§Ø¦Úˆ Ú¯Ø±Ø¯Ù† Ù…ÛŒÚº Ù…ÙˆØ¬ÙˆØ¯ Ø§ÛŒÚ© ØºØ¯ÙˆØ¯ ÛÛ’ Ø¬Ùˆ Ø§ÛŒØ³Û’ ÛØ§Ø±Ù…ÙˆÙ† Ø¨Ù†Ø§ØªØ§ ÛÛ’ Ø¬Ùˆ Ù…ÛŒÙ¹Ø§Ø¨ÙˆÙ„Ø²Ù… Ø§ÙˆØ± ØªÙˆØ§Ù†Ø§Ø¦ÛŒ Ú©Û’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ù…ÛŒÚº Ú©Ø±Ø¯Ø§Ø± Ø§Ø¯Ø§ Ú©Ø±ØªÛ’ ÛÛŒÚºÛ” TSHØŒ T3 Ø§ÙˆØ± T4 Ù¹ÛŒØ³Ù¹ Ø§Ø³ Ú©ÛŒ Ú©Ø§Ø±Ú©Ø±Ø¯Ú¯ÛŒ Ø¬Ø§Ù†Ú†Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªÛ’ ÛÛŒÚºÛ” Ù†ØªØ§Ø¦Ø¬ Ú©Ùˆ Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒ Ú©ÛŒ Ø­Ø¯ÙˆØ¯ Ø§ÙˆØ± Ø·Ø¨ÛŒ ØµÙˆØ±ØªØ­Ø§Ù„ Ú©Û’ Ù…Ø·Ø§Ø¨Ù‚ Ø³Ù…Ø¬Ú¾Ù†Ø§ Ú†Ø§ÛÛŒÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "creatinine",
+                       "keywords":  [
+                                        "creatinine",
+                                        "kidney function test",
+                                        "serum creatinine",
+                                        "egfr"
+                                    ],
+                       "answers":  {
+                                       "english":  "Creatinine is a waste product produced by normal muscle activity and removed from the blood by the kidneys. A blood creatinine test helps assess kidney function. Interpretation may also consider eGFR, age, and other clinical information.",
+                                       "roman_urdu":  "Creatinine aik waste product hai jo muscles ki normal activity se banta hai aur kidneys ise blood se filter karti hain. Blood creatinine test kidney function samajhne mein madad deta hai. Doctor eGFR aur doosri information bhi dekhta hai.",
+                                       "urdu":  "Ú©Ø±ÛŒÙ¹ÛŒÙ†ÛŒÙ† Ø§ÛŒÚ© ÙØ§Ø¶Ù„ Ù…Ø§Ø¯Û ÛÛ’ Ø¬Ùˆ Ù¾Ù¹Ú¾ÙˆÚº Ú©ÛŒ Ù…Ø¹Ù…ÙˆÙ„ Ú©ÛŒ Ø³Ø±Ú¯Ø±Ù…ÛŒ Ø³Û’ Ø¨Ù†ØªØ§ ÛÛ’ Ø§ÙˆØ± Ú¯Ø±Ø¯Û’ Ø§Ø³Û’ Ø®ÙˆÙ† Ø³Û’ Ø®Ø§Ø±Ø¬ Ú©Ø±ØªÛ’ ÛÛŒÚºÛ” Ø®ÙˆÙ† Ù…ÛŒÚº Ú©Ø±ÛŒÙ¹ÛŒÙ†ÛŒÙ† Ú©Ø§ Ù¹ÛŒØ³Ù¹ Ú¯Ø±Ø¯ÙˆÚº Ú©ÛŒ Ú©Ø§Ø±Ú©Ø±Ø¯Ú¯ÛŒ Ø¬Ø§Ù†Ú†Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªØ§ ÛÛ’Û” ÚˆØ§Ú©Ù¹Ø± eGFR Ø§ÙˆØ± Ø¯ÛŒÚ¯Ø± Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ú©Ùˆ Ø¨Ú¾ÛŒ Ù…Ø¯Ù†Ø¸Ø± Ø±Ú©Ú¾ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "urine_test",
+                       "keywords":  [
+                                        "urine test",
+                                        "urinalysis",
+                                        "urine analysis",
+                                        "urine report"
+                                    ],
+                       "answers":  {
+                                       "english":  "A urinalysis examines a urine sample for features such as color, concentration, protein, glucose, blood, and signs of infection. The exact tests depend on the laboratory request. Results need to be interpreted alongside symptoms and medical history.",
+                                       "roman_urdu":  "Urine test mein peshab ka sample check kiya jata hai. Is mein color, concentration, protein, glucose, blood aur infection ke signs dekhe ja sakte hain. Results ko symptoms aur medical history ke sath samajhna chahiye.",
+                                       "urdu":  "Ù¾ÛŒØ´Ø§Ø¨ Ú©Û’ Ù¹ÛŒØ³Ù¹ Ù…ÛŒÚº Ù†Ù…ÙˆÙ†Û’ Ú©Ø§ Ø±Ù†Ú¯ØŒ Ú¯Ø§Ú‘Ú¾Ø§ Ù¾Ù†ØŒ Ù¾Ø±ÙˆÙ¹ÛŒÙ†ØŒ Ú¯Ù„ÙˆÚ©ÙˆØ²ØŒ Ø®ÙˆÙ† Ø§ÙˆØ± Ø§Ù†ÙÛŒÚ©Ø´Ù† Ú©ÛŒ Ù…Ù…Ú©Ù†Û Ø¹Ù„Ø§Ù…Ø§Øª Ø¯ÛŒÚ©Ú¾ÛŒ Ø¬Ø§ Ø³Ú©ØªÛŒ ÛÛŒÚºÛ” Ù¹ÛŒØ³Ù¹ Ú©ÛŒ ØªÙØµÛŒÙ„ Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù¾Ø± Ù…Ù†Ø­ØµØ± ÛÙˆØªÛŒ ÛÛ’Û” Ù†ØªØ§Ø¦Ø¬ Ú©Ùˆ Ø¹Ù„Ø§Ù…Ø§Øª Ø§ÙˆØ± Ø·Ø¨ÛŒ ØªØ§Ø±ÛŒØ® Ú©Û’ Ø³Ø§ØªÚ¾ Ø³Ù…Ø¬Ú¾Ù†Ø§ Ú†Ø§ÛÛŒÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "reference_range",
+                       "keywords":  [
+                                        "reference range",
+                                        "normal range",
+                                        "lab range",
+                                        "normal values"
+                                    ],
+                       "answers":  {
+                                       "english":  "A reference range is a range of values commonly found in a defined healthy reference group. Ranges can differ between laboratories, methods, and patient groups. A value outside the range does not by itself establish a diagnosis.",
+                                       "roman_urdu":  "Reference range woh values hoti hain jo aik defined healthy group mein aam tor par dekhi jati hain. Different labs aur testing methods ki ranges mukhtalif ho sakti hain. Range se bahar value akeli kisi disease ki diagnosis nahi karti.",
+                                       "urdu":  "Ø±ÛŒÙØ±Ù†Ø³ Ø±ÛŒÙ†Ø¬ ÙˆÛ Ø­Ø¯ÙˆØ¯ ÛÛŒÚº Ø¬Ùˆ Ø§ÛŒÚ© Ù…ØªØ¹ÛŒÙ† ØµØ­Øª Ù…Ù†Ø¯ Ú¯Ø±ÙˆÛ Ù…ÛŒÚº Ø¹Ø§Ù… Ø·ÙˆØ± Ù¾Ø± Ø¯ÛŒÚ©Ú¾ÛŒ Ø¬Ø§ØªÛŒ ÛÛŒÚºÛ” Ù…Ø®ØªÙ„Ù Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒÙˆÚº Ø§ÙˆØ± Ø·Ø±ÛŒÙ‚ÙˆÚº Ú©ÛŒ Ø­Ø¯ÙˆØ¯ Ù…Ø®ØªÙ„Ù ÛÙˆ Ø³Ú©ØªÛŒ ÛÛŒÚºÛ” Ø­Ø¯ Ø³Û’ Ø¨Ø§ÛØ± Ù†ØªÛŒØ¬Û Ø§Ú©ÛŒÙ„Ø§ Ú©Ø³ÛŒ Ø¨ÛŒÙ…Ø§Ø±ÛŒ Ú©ÛŒ ØªØ´Ø®ÛŒØµ Ù†ÛÛŒÚº Ú©Ø±ØªØ§Û”"
+                                   }
+                   },
+                   {
+                       "id":  "symptom_diagnosis",
+                       "keywords":  [
+                                        "symptom",
+                                        "diagnosis",
+                                        "symptoms vs diagnosis",
+                                        "medical diagnosis"
+                                    ],
+                       "answers":  {
+                                       "english":  "A symptom is something a person experiences, such as pain or tiredness. A diagnosis is a clinical conclusion made by a qualified healthcare professional using history, examination, and sometimes tests. One symptom or one report value is not enough to confirm many conditions.",
+                                       "roman_urdu":  "Symptom woh alamat hai jo insan mehsoos karta hai, jaise dard ya thakan. Diagnosis doctor medical history, examination aur zaroorat par tests dekh kar karta hai. Aik symptom ya report ki aik value se aksar disease confirm nahi hoti.",
+                                       "urdu":  "Ø¹Ù„Ø§Ù…Øª ÙˆÛ Ú©ÛŒÙÛŒØª ÛÛ’ Ø¬Ø³Û’ Ø§Ù†Ø³Ø§Ù† Ø®ÙˆØ¯ Ù…Ø­Ø³ÙˆØ³ Ú©Ø±ØªØ§ ÛÛ’ØŒ Ù…Ø«Ù„Ø§Ù‹ Ø¯Ø±Ø¯ ÛŒØ§ ØªÚ¾Ú©Ù†Û” ØªØ´Ø®ÛŒØµ Ø·Ø¨ÛŒ ØªØ§Ø±ÛŒØ®ØŒ Ù…Ø¹Ø§Ø¦Ù†Û’ Ø§ÙˆØ± Ø¶Ø±ÙˆØ±Øª Ù¾Ú‘Ù†Û’ Ù¾Ø± Ù¹ÛŒØ³Ù¹ÙˆÚº Ú©ÛŒ Ù…Ø¯Ø¯ Ø³Û’ Ù…Ø³ØªÙ†Ø¯ ÚˆØ§Ú©Ù¹Ø± Ú©Ø±ØªØ§ ÛÛ’Û” ØµØ±Ù Ø§ÛŒÚ© Ø¹Ù„Ø§Ù…Øª ÛŒØ§ Ø±Ù¾ÙˆØ±Ù¹ Ú©ÛŒ Ø§ÛŒÚ© Ù‚Ø¯Ø± Ø³Û’ Ø§Ú©Ø«Ø± Ø¨ÛŒÙ…Ø§Ø±ÛŒ Ú©ÛŒ ØªØµØ¯ÛŒÙ‚ Ù†ÛÛŒÚº ÛÙˆØªÛŒÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "prescription",
+                       "keywords":  [
+                                        "prescription",
+                                        "medicine prescription",
+                                        "doctor prescription"
+                                    ],
+                       "answers":  {
+                                       "english":  "A prescription is an instruction from an authorized healthcare professional describing medicine and its intended use. It may include the medicine name, strength, dose, route, and duration. Follow the prescriber\u0027s instructions and ask a pharmacist or clinician if anything is unclear.",
+                                       "roman_urdu":  "Prescription authorized doctor ya healthcare professional ki hidayat hoti hai jisme medicine aur us ka istemal likha hota hai. Is mein medicine ka naam, strength, dose aur duration ho sakti hai. Koi baat unclear ho to doctor ya pharmacist se poochain.",
+                                       "urdu":  "Ù†Ø³Ø®Û Ù…Ø³ØªÙ†Ø¯ Ø·Ø¨ÛŒ Ù…Ø§ÛØ± Ú©ÛŒ ÛØ¯Ø§ÛŒØª ÛÙˆØªÛŒ ÛÛ’ Ø¬Ø³ Ù…ÛŒÚº Ø¯ÙˆØ§ Ø§ÙˆØ± Ø§Ø³ Ú©Û’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©ÛŒ ØªÙØµÛŒÙ„ Ø¯Ø±Ø¬ ÛÙˆØªÛŒ ÛÛ’Û” Ø§Ø³ Ù…ÛŒÚº Ø¯ÙˆØ§ Ú©Ø§ Ù†Ø§Ù…ØŒ Ø·Ø§Ù‚ØªØŒ Ø®ÙˆØ±Ø§Ú© Ø§ÙˆØ± Ù…Ø¯Øª Ø´Ø§Ù…Ù„ ÛÙˆ Ø³Ú©ØªÛŒ ÛÛ’Û” Ú©ÙˆØ¦ÛŒ Ø¨Ø§Øª ÙˆØ§Ø¶Ø­ Ù†Û ÛÙˆ ØªÙˆ ÚˆØ§Ú©Ù¹Ø± ÛŒØ§ ÙØ§Ø±Ù…Ø§Ø³Ø³Ù¹ Ø³Û’ Ù¾ÙˆÚ†Ú¾ÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "antibiotics",
+                       "keywords":  [
+                                        "antibiotics",
+                                        "antibiotic",
+                                        "antibiotic resistance",
+                                        "bacterial infection"
+                                    ],
+                       "answers":  {
+                                       "english":  "Antibiotics are medicines used to treat certain bacterial infections. They do not treat viral illnesses such as common colds. Use antibiotics only when prescribed by an authorized healthcare professional, and follow the given instructions.",
+                                       "roman_urdu":  "Antibiotics kuch bacterial infections ke treatment ke liye medicines hoti hain. Ye common cold jaisi viral illnesses ka ilaj nahi kartin. Antibiotics sirf authorized healthcare professional ke prescription par istemal karein aur un ki hidayat follow karein.",
+                                       "urdu":  "Ø§ÛŒÙ†Ù¹ÛŒ Ø¨Ø§ÛŒÙˆÙ¹Ú©Ø³ Ø¨Ø¹Ø¶ Ø¨ÛŒÚ©Ù¹ÛŒØ±ÛŒØ§ Ø³Û’ ÛÙˆÙ†Û’ ÙˆØ§Ù„Û’ Ø§Ù†ÙÛŒÚ©Ø´Ù† Ú©Û’ Ø¹Ù„Ø§Ø¬ Ú©Û’ Ù„ÛŒÛ’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ ÛÙˆØªÛŒ ÛÛŒÚºÛ” ÛŒÛ Ø¹Ø§Ù… Ù†Ø²Ù„Û Ø²Ú©Ø§Ù… Ø¬ÛŒØ³ÛŒ ÙˆØ§Ø¦Ø±Ù„ Ø¨ÛŒÙ…Ø§Ø±ÛŒÙˆÚº Ú©Ø§ Ø¹Ù„Ø§Ø¬ Ù†ÛÛŒÚº Ú©Ø±ØªÛŒÚºÛ” Ø§Ù†ÛÛŒÚº ØµØ±Ù Ù…Ø³ØªÙ†Ø¯ Ø·Ø¨ÛŒ Ù…Ø§ÛØ± Ú©Û’ Ù…Ø´ÙˆØ±Û’ Ø³Û’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±ÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "ocr",
+                       "keywords":  [
+                                        "ocr",
+                                        "optical character recognition",
+                                        "text extraction",
+                                        "scan report"
+                                    ],
+                       "answers":  {
+                                       "english":  "OCR stands for Optical Character Recognition. It is a technology that detects and converts text in images or scanned documents into machine-readable text. In MedVault, OCR can help extract text from medical reports, but users should verify extracted values against the original document.",
+                                       "roman_urdu":  "OCR ka matlab Optical Character Recognition hai. Ye images ya scanned documents mein mojood text ko pehchan kar machine-readable text mein convert karta hai. MedVault mein OCR medical reports se text nikalne mein madad karta hai, lekin extracted values ko original report se verify karna zaroori hai.",
+                                       "urdu":  "OCR Ú©Ø§ Ù…Ø·Ù„Ø¨ Optical Character Recognition ÛÛ’Û” ÛŒÛ ØªØµØ§ÙˆÛŒØ± ÛŒØ§ Ø§Ø³Ú©ÛŒÙ† Ø´Ø¯Û Ø¯Ø³ØªØ§ÙˆÛŒØ²Ø§Øª Ù…ÛŒÚº Ù…ÙˆØ¬ÙˆØ¯ Ù…ØªÙ† Ú©Ùˆ Ù¾ÛÚ†Ø§Ù† Ú©Ø± Ù‚Ø§Ø¨Ù„Ù Ù…Ø·Ø§Ù„Ø¹Û ÚˆÛŒØ¬ÛŒÙ¹Ù„ Ù…ØªÙ† Ù…ÛŒÚº ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ØªØ§ ÛÛ’Û” MedVault Ù…ÛŒÚº ÛŒÛ Ù…ÛŒÚˆÛŒÚ©Ù„ Ø±Ù¾ÙˆØ±Ù¹Ø³ Ø³Û’ Ù…ØªÙ† Ø­Ø§ØµÙ„ Ú©Ø±Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªØ§ ÛÛ’ØŒ Ù„ÛŒÚ©Ù† Ø­Ø§ØµÙ„ Ø´Ø¯Û Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ú©Ùˆ Ø§ØµÙ„ Ø±Ù¾ÙˆØ±Ù¹ Ø³Û’ Ù…Ù„Ø§Ù†Ø§ Ø¶Ø±ÙˆØ±ÛŒ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "medical_report",
+                       "keywords":  [
+                                        "medical report",
+                                        "lab report",
+                                        "test report",
+                                        "report interpretation"
+                                    ],
+                       "answers":  {
+                                       "english":  "A medical report contains information from laboratory tests, imaging, or other medical examinations. It may include test names, measured values, units, and reference ranges. Results should be reviewed with the original report and interpreted by a qualified healthcare professional.",
+                                       "roman_urdu":  "Medical report mein laboratory tests, imaging ya doosre medical examinations ki information hoti hai. Is mein test names, measured values, units aur reference ranges ho sakti hain. Report ko original document ke sath check karein aur doctor se samajhein.",
+                                       "urdu":  "Ù…ÛŒÚˆÛŒÚ©Ù„ Ø±Ù¾ÙˆØ±Ù¹ Ù…ÛŒÚº Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒ Ù¹ÛŒØ³Ù¹ØŒ Ø§Ù…ÛŒØ¬Ù†Ú¯ ÛŒØ§ Ø¯ÛŒÚ¯Ø± Ø·Ø¨ÛŒ Ù…Ø¹Ø§Ø¦Ù†ÙˆÚº Ú©ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª ÛÙˆØªÛŒ ÛÛŒÚºÛ” Ø§Ø³ Ù…ÛŒÚº Ù¹ÛŒØ³Ù¹ Ú©Û’ Ù†Ø§Ù…ØŒ Ù†ØªØ§Ø¦Ø¬ØŒ Ø§Ú©Ø§Ø¦ÛŒØ§Úº Ø§ÙˆØ± Ø±ÛŒÙØ±Ù†Ø³ Ø±ÛŒÙ†Ø¬ Ø´Ø§Ù…Ù„ ÛÙˆ Ø³Ú©ØªÛŒ ÛÛŒÚºÛ” Ø§ØµÙ„ Ø±Ù¾ÙˆØ±Ù¹ Ú©Ùˆ Ù…Ø­ÙÙˆØ¸ Ø±Ú©Ú¾ÛŒÚº Ø§ÙˆØ± Ù†ØªØ§Ø¦Ø¬ Ù…Ø³ØªÙ†Ø¯ Ø·Ø¨ÛŒ Ù…Ø§ÛØ± Ø³Û’ Ø³Ù…Ø¬Ú¾ÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "vitamin_d",
+                       "keywords":  [
+                                        "vitamin d",
+                                        "25 oh vitamin d",
+                                        "vitamin d test",
+                                        "vitamin deficiency"
+                                    ],
+                       "answers":  {
+                                       "english":  "Vitamin D helps the body absorb calcium and supports bone and muscle health. A 25-hydroxy vitamin D blood test is commonly used to assess vitamin D status. Results should be interpreted using the laboratory\u0027s reference range and clinical context.",
+                                       "roman_urdu":  "Vitamin D jism ko calcium absorb karne mein madad deta hai aur bones aur muscles ki health support karta hai. 25-hydroxy vitamin D blood test is ki level check karne ke liye use hota hai. Result ko lab range aur medical context ke sath samajhna chahiye.",
+                                       "urdu":  "ÙˆÙ¹Ø§Ù…Ù† ÚˆÛŒ Ø¬Ø³Ù… Ú©Ùˆ Ú©ÛŒÙ„Ø´ÛŒÙ… Ø¬Ø°Ø¨ Ú©Ø±Ù†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ø¯ÛŒØªØ§ ÛÛ’ Ø§ÙˆØ± ÛÚˆÛŒÙˆÚº Ø§ÙˆØ± Ù¾Ù¹Ú¾ÙˆÚº Ú©ÛŒ ØµØ­Øª Ú©Û’ Ù„ÛŒÛ’ Ø§ÛÙ… ÛÛ’Û” 25-hydroxy ÙˆÙ¹Ø§Ù…Ù† ÚˆÛŒ Ú©Ø§ Ø®ÙˆÙ† Ú©Ø§ Ù¹ÛŒØ³Ù¹ Ø§Ø³ Ú©ÛŒ Ø³Ø·Ø­ Ø¬Ø§Ù†Ú†Ù†Û’ Ú©Û’ Ù„ÛŒÛ’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ ÛÙˆØªØ§ ÛÛ’Û” Ù†ØªÛŒØ¬Û Ù„ÛŒØ¨Ø§Ø±Ù¹Ø±ÛŒ Ú©ÛŒ Ø±ÛŒÙØ±Ù†Ø³ Ø±ÛŒÙ†Ø¬ Ú©Û’ Ù…Ø·Ø§Ø¨Ù‚ Ø³Ù…Ø¬Ú¾Ù†Ø§ Ú†Ø§ÛÛŒÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "nutrition",
+                       "keywords":  [
+                                        "nutrition",
+                                        "balanced diet",
+                                        "healthy diet",
+                                        "nutrients"
+                                    ],
+                       "answers":  {
+                                       "english":  "Nutrition is the process of obtaining nutrients from food for energy, growth, and normal body functions. A balanced diet generally includes fruits, vegetables, whole grains, protein sources, and adequate fluids. Individual needs can vary.",
+                                       "roman_urdu":  "Nutrition ka matlab food se nutrients hasil karna hai jo energy, growth aur body functions ke liye zaroori hain. Balanced diet mein fruits, vegetables, whole grains, protein sources aur munasib fluids shamil hote hain. Har insan ki zarooriyat mukhtalif ho sakti hain.",
+                                       "urdu":  "ØºØ°Ø§Ø¦ÛŒØª Ø³Û’ Ù…Ø±Ø§Ø¯ Ø®ÙˆØ±Ø§Ú© Ø³Û’ Ø§ÛŒØ³Û’ Ø§Ø¬Ø²Ø§Ø¡ Ø­Ø§ØµÙ„ Ú©Ø±Ù†Ø§ ÛÛ’ Ø¬Ùˆ ØªÙˆØ§Ù†Ø§Ø¦ÛŒØŒ Ù†Ø´ÙˆÙˆÙ†Ù…Ø§ Ø§ÙˆØ± Ø¬Ø³Ù…Ø§Ù†ÛŒ Ø§ÙØ¹Ø§Ù„ Ú©Û’ Ù„ÛŒÛ’ Ø¶Ø±ÙˆØ±ÛŒ ÛÛŒÚºÛ” Ù…ØªÙˆØ§Ø²Ù† ØºØ°Ø§ Ù…ÛŒÚº Ù¾Ú¾Ù„ØŒ Ø³Ø¨Ø²ÛŒØ§ÚºØŒ Ù…Ú©Ù…Ù„ Ø§Ù†Ø§Ø¬ØŒ Ù¾Ø±ÙˆÙ¹ÛŒÙ† Ú©Û’ Ø°Ø±Ø§Ø¦Ø¹ Ø§ÙˆØ± Ù…Ù†Ø§Ø³Ø¨ Ù…Ù‚Ø¯Ø§Ø± Ù…ÛŒÚº Ù¾Ø§Ù†ÛŒ Ø´Ø§Ù…Ù„ ÛÙˆØªØ§ ÛÛ’Û” Ø¶Ø±ÙˆØ±ÛŒØ§Øª ÛØ± ÙØ±Ø¯ Ù…ÛŒÚº Ù…Ø®ØªÙ„Ù ÛÙˆ Ø³Ú©ØªÛŒ ÛÛŒÚºÛ”"
+                                   }
+                   },
+                   {
+                       "id":  "ecg_explained",
+                       "keywords":  [
+                                        "ecg explained",
+                                        "electrocardiogram",
+                                        "heart electrical activity",
+                                        "ecg test"
+                                    ],
+                       "answers":  {
+                                       "english":  "An ECG, or electrocardiogram, records the electrical activity of the heart using sensors placed on the skin. It can help healthcare professionals assess heart rate and rhythm. An ECG result should be interpreted by a qualified professional alongside symptoms and other information.",
+                                       "roman_urdu":  "ECG ya electrocardiogram sensors ki madad se heart ki electrical activity record karta hai. Is se heart rate aur rhythm assess karne mein madad milti hai. ECG result ko symptoms aur doosri information ke sath qualified professional ko interpret karna chahiye.",
+                                       "urdu":  "ECG ÛŒØ§ Ø§Ù„ÛŒÚ©Ù¹Ø±ÙˆÚ©Ø§Ø±ÚˆÛŒÙˆÚ¯Ø±Ø§Ù… Ø¬Ù„Ø¯ Ù¾Ø± Ù„Ú¯Ø§Ø¦Û’ Ú¯Ø¦Û’ Ø³ÛŒÙ†Ø³Ø±Ø² Ú©Û’ Ø°Ø±ÛŒØ¹Û’ Ø¯Ù„ Ú©ÛŒ Ø¨Ø±Ù‚ÛŒ Ø³Ø±Ú¯Ø±Ù…ÛŒ Ø±ÛŒÚ©Ø§Ø±Úˆ Ú©Ø±ØªØ§ ÛÛ’Û” Ø§Ø³ Ø³Û’ Ø¯Ù„ Ú©ÛŒ Ø±ÙØªØ§Ø± Ø§ÙˆØ± Ø¯Ú¾Ú‘Ú©Ù† Ú©ÛŒ ØªØ±ØªÛŒØ¨ Ú©Ø§ Ø¬Ø§Ø¦Ø²Û Ù„ÛŒÙ†Û’ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ù…Ù„ØªÛŒ ÛÛ’Û” Ù†ØªÛŒØ¬Û’ Ú©ÛŒ ØªØ´Ø±ÛŒØ­ Ù…Ø³ØªÙ†Ø¯ Ø·Ø¨ÛŒ Ù…Ø§ÛØ± Ú©Ùˆ Ú©Ø±Ù†ÛŒ Ú†Ø§ÛÛŒÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "xray_explained",
+                       "keywords":  [
+                                        "xray explained",
+                                        "x ray imaging",
+                                        "radiograph",
+                                        "x ray test"
+                                    ],
+                       "answers":  {
+                                       "english":  "An X-ray is an imaging test that uses a small amount of radiation to create pictures of structures inside the body. It is commonly used to examine bones and some chest conditions. A radiologist or qualified clinician interprets the images.",
+                                       "roman_urdu":  "X-ray aik imaging test hai jo radiation ki choti miktar use karke body ke andar ki tasveer banata hai. Ye aksar bones aur chest ke kuch conditions check karne ke liye use hota hai. Images ko radiologist ya qualified doctor interpret karta hai.",
+                                       "urdu":  "Ø§ÛŒÚ©Ø³ Ø±Û’ Ø§ÛŒÚ© Ø§Ù…ÛŒØ¬Ù†Ú¯ Ù¹ÛŒØ³Ù¹ ÛÛ’ Ø¬Ùˆ Ø´Ø¹Ø§Ø¹ÙˆÚº Ú©ÛŒ Ú©Ù… Ù…Ù‚Ø¯Ø§Ø± Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±Ú©Û’ Ø¬Ø³Ù… Ú©Û’ Ø§Ù†Ø¯Ø±ÙˆÙ†ÛŒ Ø­ØµÙˆÚº Ú©ÛŒ ØªØµØ§ÙˆÛŒØ± Ø¨Ù†Ø§ØªØ§ ÛÛ’Û” ÛŒÛ Ø¹Ù…ÙˆÙ…Ø§Ù‹ ÛÚˆÛŒÙˆÚº Ø§ÙˆØ± Ø³ÛŒÙ†Û’ Ú©ÛŒ Ø¨Ø¹Ø¶ Ú©ÛŒÙÛŒØ§Øª Ú©Ø§ Ø¬Ø§Ø¦Ø²Û Ù„ÛŒÙ†Û’ Ú©Û’ Ù„ÛŒÛ’ Ø§Ø³ØªØ¹Ù…Ø§Ù„ ÛÙˆØªØ§ ÛÛ’Û” ØªØµØ§ÙˆÛŒØ± Ú©ÛŒ ØªØ´Ø±ÛŒØ­ Ø±ÛŒÚˆÛŒÙˆÙ„ÙˆØ¬Ø³Ù¹ ÛŒØ§ Ù…Ø³ØªÙ†Ø¯ ÚˆØ§Ú©Ù¹Ø± Ú©Ø±ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "id":  "ultrasound_explained",
+                       "keywords":  [
+                                        "ultrasound explained",
+                                        "sonography",
+                                        "ultrasound scan",
+                                        "sound wave imaging"
+                                    ],
+                       "answers":  {
+                                       "english":  "Ultrasound imaging uses high-frequency sound waves to create pictures of structures inside the body. It does not use ionizing radiation. It is used for different examinations, and the appropriate scan depends on the clinical question.",
+                                       "roman_urdu":  "Ultrasound imaging high-frequency sound waves se body ke andar ki tasveer banati hai. Is mein ionizing radiation use nahi hoti. Ye mukhtalif medical examinations ke liye use hota hai aur scan ka intikhab medical zaroorat par depend karta hai.",
+                                       "urdu":  "Ø§Ù„Ù¹Ø±Ø§Ø³Ø§Ø¤Ù†Úˆ Ø§Ù…ÛŒØ¬Ù†Ú¯ Ù…ÛŒÚº Ø²ÛŒØ§Ø¯Û ÙØ±ÛŒÚ©ÙˆØ¦Ù†Ø³ÛŒ ÙˆØ§Ù„ÛŒ ØµÙˆØªÛŒ Ù„ÛØ±ÛŒÚº Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±Ú©Û’ Ø¬Ø³Ù… Ú©Û’ Ø§Ù†Ø¯Ø±ÙˆÙ†ÛŒ Ø­ØµÙˆÚº Ú©ÛŒ ØªØµØ§ÙˆÛŒØ± Ø¨Ù†Ø§Ø¦ÛŒ Ø¬Ø§ØªÛŒ ÛÛŒÚºÛ” Ø§Ø³ Ù…ÛŒÚº Ø¢Ø¦Ù†Ø§Ø¦Ø²Ù†Ú¯ Ø´Ø¹Ø§Ø¹ÛŒÚº Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ù†ÛÛŒÚº ÛÙˆØªÛŒÚºÛ” Ø§Ø³ Ú©Ø§ Ø§Ù†ØªØ®Ø§Ø¨ Ø·Ø¨ÛŒ Ø¶Ø±ÙˆØ±Øª Ú©Û’ Ù…Ø·Ø§Ø¨Ù‚ Ú©ÛŒØ§ Ø¬Ø§ØªØ§ ÛÛ’Û”"
+                                   }
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A Liver Function Test (LFT) measures substances such as ALT, AST, ALP, bilirubin and albumin to help assess liver health. Abnormal results do not establish a diagnosis and should be interpreted by a clinician.",
+                                       "roman_urdu":  "LFT khoon ka test hai jo ALT, AST, bilirubin aur albumin jaisi cheezen check karta hai. Is se liver ki sehat ka andaza hota hai, lekin abnormal result akela diagnosis nahi hota.",
+                                       "urdu":  "لیور فنکشن ٹیسٹ میں ALT، AST، بلی روبن اور البومن جیسے اجزاء دیکھے جاتے ہیں تاکہ جگر کی صحت کا اندازہ ہو۔ غیر معمولی نتیجہ اکیلا کسی بیماری کی تشخیص نہیں کرتا۔"
+                                   },
+                       "id":  "lft",
+                       "keywords":  [
+                                        "lft",
+                                        "liver function test",
+                                        "sgpt",
+                                        "alt",
+                                        "ast",
+                                        "bilirubin",
+                                        "لیور فنکشن ٹیسٹ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A Kidney Function Test (KFT) commonly checks creatinine, urea and sometimes electrolytes. These results help assess how well the kidneys are working. A clinician interprets them with medical history and other findings.",
+                                       "roman_urdu":  "KFT mein aam tor par creatinine, urea aur kabhi electrolytes check hote hain. Ye kidney ki working ka andaza dete hain. Report ko doctor se samajhna chahiye.",
+                                       "urdu":  "گردوں کے فنکشن ٹیسٹ میں عموماً کریٹینین، یوریا اور بعض اوقات الیکٹرولائٹس دیکھے جاتے ہیں۔ ان نتائج کو طبی تاریخ کے ساتھ ڈاکٹر سمجھتا ہے۔"
+                                   },
+                       "id":  "kft",
+                       "keywords":  [
+                                        "kft",
+                                        "kidney function test",
+                                        "renal function",
+                                        "urea",
+                                        "bun",
+                                        "گردوں کا ٹیسٹ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "An iron profile may include serum iron, ferritin and TIBC. It helps assess the body\u0027s iron stores and iron availability. Results should be interpreted alongside a blood count and clinical history.",
+                                       "roman_urdu":  "Iron profile mein serum iron, ferritin aur TIBC shamil ho sakte hain. Ye jism mein iron ki miqdar aur stores ka andaza deta hai. Doctor isay CBC aur symptoms ke sath dekhta hai.",
+                                       "urdu":  "آئرن پروفائل میں سیرم آئرن، فیریٹن اور TIBC شامل ہو سکتے ہیں۔ یہ جسم میں آئرن کی مقدار اور ذخائر کا اندازہ دیتا ہے۔ نتائج کو CBC اور طبی علامات کے ساتھ سمجھا جاتا ہے۔"
+                                   },
+                       "id":  "iron_profile",
+                       "keywords":  [
+                                        "iron profile",
+                                        "serum iron",
+                                        "ferritin",
+                                        "tibc",
+                                        "iron deficiency",
+                                        "آئرن ٹیسٹ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "Vitamin B12 supports healthy red blood cells and nerve function. A blood test can measure B12 levels. Low levels may be associated with anemia or nerve symptoms, and a clinician can assess the cause.",
+                                       "roman_urdu":  "Vitamin B12 khoon ke red cells aur nerves ke liye zaroori hai. Blood test is ki level check karta hai. Kami ki wajah aur treatment doctor assess karta hai.",
+                                       "urdu":  "وٹامن بی 12 صحت مند سرخ خون کے خلیات اور اعصابی نظام کے لیے ضروری ہے۔ خون کا ٹیسٹ اس کی سطح بتاتا ہے۔ کمی کی وجہ ڈاکٹر معلوم کرتا ہے۔"
+                                   },
+                       "id":  "vitamin_b12",
+                       "keywords":  [
+                                        "vitamin b12",
+                                        "b12 deficiency",
+                                        "cobalamin",
+                                        "vitamin b12 test",
+                                        "وٹامن بی 12"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "Electrolytes such as sodium, potassium and chloride help regulate fluid balance, nerves and muscles. Blood tests measure their levels. Both high and low levels may need medical assessment.",
+                                       "roman_urdu":  "Sodium, potassium aur chloride electrolytes hain jo pani ke balance, nerves aur muscles mein madad karte hain. Blood test in ki levels check karta hai.",
+                                       "urdu":  "سوڈیم، پوٹاشیم اور کلورائیڈ الیکٹرولائٹس ہیں جو جسم میں پانی کے توازن، اعصاب اور پٹھوں کے کام میں مدد دیتے ہیں۔ خون کا ٹیسٹ ان کی سطح بتاتا ہے۔"
+                                   },
+                       "id":  "electrolytes",
+                       "keywords":  [
+                                        "electrolytes",
+                                        "sodium",
+                                        "potassium",
+                                        "chloride",
+                                        "electrolyte test",
+                                        "سوڈیم",
+                                        "پوٹاشیم"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "C-reactive protein (CRP) is a blood marker that can rise with inflammation or infection. It does not identify the exact cause or location. A clinician interprets it with symptoms and other tests.",
+                                       "roman_urdu":  "CRP blood test jism mein inflammation ka marker hai. Ye barh sakta hai, lekin akela infection ki jagah ya asal wajah nahi batata.",
+                                       "urdu":  "سی ری ایکٹو پروٹین (CRP) خون کا ایک ٹیسٹ ہے جو سوزش یا انفیکشن میں بڑھ سکتا ہے۔ یہ اکیلا اصل وجہ یا جگہ نہیں بتاتا۔"
+                                   },
+                       "id":  "crp",
+                       "keywords":  [
+                                        "crp",
+                                        "c reactive protein",
+                                        "inflammation marker",
+                                        "crp test",
+                                        "سی آر پی"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "ESR measures how quickly red blood cells settle in a test tube. It is a nonspecific marker that may rise with inflammation. It cannot diagnose a particular disease by itself.",
+                                       "roman_urdu":  "ESR test dekhta hai ke red blood cells test tube mein kitni tezi se neeche baithte hain. Ye inflammation ka general marker hai, kisi ek disease ki diagnosis nahi.",
+                                       "urdu":  "ESR ٹیسٹ دیکھتا ہے کہ سرخ خون کے خلیات ٹیسٹ ٹیوب میں کتنی تیزی سے نیچے بیٹھتے ہیں۔ یہ سوزش کا عمومی اشارہ ہے، کسی مخصوص بیماری کی تشخیص نہیں۔"
+                                   },
+                       "id":  "esr",
+                       "keywords":  [
+                                        "esr",
+                                        "erythrocyte sedimentation rate",
+                                        "sed rate",
+                                        "esr test",
+                                        "ای ایس آر"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "TSH is a blood test used to assess thyroid function. It is often interpreted with free T4 and sometimes free T3. Reference ranges vary by laboratory and individual circumstances.",
+                                       "roman_urdu":  "TSH blood test thyroid ki working check karne mein madad deta hai. Doctor zaroorat par Free T4 aur Free T3 ke sath result dekhta hai.",
+                                       "urdu":  "TSH خون کا ٹیسٹ تھائیرائیڈ کے کام کا اندازہ لگانے میں مدد دیتا ہے۔ ڈاکٹر ضرورت کے مطابق Free T4 اور Free T3 کے ساتھ نتیجہ دیکھتا ہے۔"
+                                   },
+                       "id":  "tsh",
+                       "keywords":  [
+                                        "tsh",
+                                        "thyroid stimulating hormone",
+                                        "thyroid test",
+                                        "thyroid function test",
+                                        "ٹی ایس ایچ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A uric acid blood test measures urate in the blood. Higher levels can be associated with gout or kidney stone risk, but a high result alone does not confirm gout.",
+                                       "roman_urdu":  "Uric acid test khoon mein urate ki level check karta hai. Zyada level gout se related ho sakti hai, lekin sirf test se gout confirm nahi hota.",
+                                       "urdu":  "یورک ایسڈ ٹیسٹ خون میں یوریٹ کی سطح دیکھتا ہے۔ زیادہ سطح گاؤٹ سے تعلق رکھ سکتی ہے، لیکن صرف اس ٹیسٹ سے گاؤٹ کی تصدیق نہیں ہوتی۔"
+                                   },
+                       "id":  "uric_acid",
+                       "keywords":  [
+                                        "uric acid",
+                                        "urate",
+                                        "uric acid test",
+                                        "gout test",
+                                        "یورک ایسڈ"
+                                    ]
+                   },
+                   {
+                       "answers":  {
+                                       "english":  "A blood calcium test measures calcium, which is important for bones, muscles and nerves. Results may be interpreted with albumin, kidney function and other tests.",
+                                       "roman_urdu":  "Calcium blood test khoon mein calcium check karta hai. Calcium haddiyon, muscles aur nerves ke liye zaroori hai. Result ko doosre tests ke sath samjha jata hai.",
+                                       "urdu":  "کیلشیم ٹیسٹ خون میں کیلشیم کی مقدار دیکھتا ہے۔ کیلشیم ہڈیوں، پٹھوں اور اعصاب کے لیے ضروری ہے۔ نتیجہ دوسرے ٹیسٹوں کے ساتھ سمجھا جاتا ہے۔"
+                                   },
+                       "id":  "calcium",
+                       "keywords":  [
+                                        "calcium test",
+                                        "serum calcium",
+                                        "blood calcium",
+                                        "hypocalcemia",
+                                        "hypercalcemia",
+                                        "کیلشیم ٹیسٹ"
+                                    ]
+                   }
+               ]
+}

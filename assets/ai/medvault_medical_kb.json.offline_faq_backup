@@ -1,0 +1,107 @@
+{
+  "version": "1.2",
+  "topics": [
+    {
+      "id": "mri",
+      "keywords": [
+        "mri",
+        "magnetic resonance imaging",
+        "mri scan",
+        "ایم آر آئی"
+      ],
+      "answers": {
+        "english": "MRI (Magnetic Resonance Imaging) is a medical imaging procedure that uses a strong magnetic field and radio waves to generate detailed 3D views of organs and internal body structures. Always discuss scan findings with your radiologist or physician.",
+        "roman_urdu": "MRI aik aisi imaging procedure hai jo strong magnetic field aur radio waves ka istemal kar ke jism ke andar ke organs aur tissues ki tafseeli tasweerein banati hai. Iske results ko apne doctor ke sath discuss karein.",
+        "urdu": "MRI (میگنیٹک ریزوننس امیجنگ) ایک طبی جانچ ہے جو جسم کے اندرونی اعضاء کی تفصیلی تصاویر فراہم کرتی ہے۔ اس کی رپورٹ پر ہمیشہ اپنے معالج سے مشورہ کریں۔"
+      }
+    },
+    {
+      "id": "ct_scan",
+      "keywords": [
+        "ct scan",
+        "computed tomography",
+        "cat scan",
+        "سی ٹی اسکین"
+      ],
+      "answers": {
+        "english": "A CT (Computed Tomography) scan is a diagnostic imaging test combining X-rays and computer processing to display cross-sectional educational views of tissues and bones. Consult your healthcare provider for clinical interpretation.",
+        "roman_urdu": "CT scan aik diagnostic imaging test hai jo X-rays aur computer processing ke zariye bones aur tissues ki cross-sectional views deta hai. Isay doctor ki guidance ke mutabiq samjhain.",
+        "urdu": "سی ٹی اسکین ایک تشخیصی ٹیسٹ ہے جو ہڈیوں اور بافتوں کی تفصیلی تراشی ہوئی تصاویر فراہم کرتا ہے۔ طبی تشریح کے لیے اپنے ڈاکٹر سے رجوع کریں۔"
+      }
+    },
+    {
+      "id": "xray",
+      "keywords": [
+        "x-ray",
+        "xray",
+        "x ray",
+        "chest x-ray",
+        "ایکس رے"
+      ],
+      "answers": {
+        "english": "An X-ray is an imaging test utilizing low-dose electromagnetic radiation to visualize skeletal structures and chest anatomy. Results should be reviewed by a qualified professional.",
+        "roman_urdu": "X-ray aik imaging test hai jo hiddiyon aur chest ki anatomy ko dekhne ke liye use hota hai. Iski report ko doctor se check karwayein.",
+        "urdu": "ایکس رے ہڈیوں اور سینے کی ساخت کا جائزہ لینے کا ایک ٹیسٹ ہے۔ اس کے نتائج کو کسی مستند ڈاکٹر سے لازمی دکھائیں۔"
+      }
+    },
+    {
+      "id": "ultrasound",
+      "keywords": [
+        "ultrasound",
+        "sonography",
+        "usg",
+        "الٹراساؤنڈ"
+      ],
+      "answers": {
+        "english": "An ultrasound uses reflected high-frequency sound waves for educational visualization of soft internal organs and fetal development during pregnancy.",
+        "roman_urdu": "Ultrasound sound waves ka istemal kar ke soft internal organs aur pregnancy ke doran checkup ke liye images banata hai.",
+        "urdu": "الٹراساؤنڈ آواز کی لہروں کا استعمال کرکے اندرونی اعضاء اور حمل کے دوران جائزے کے لیے تصاویر بناتا ہے۔"
+      }
+    },
+    {
+      "id": "ecg",
+      "keywords": [
+        "ecg",
+        "ekg",
+        "electrocardiogram",
+        "heart trace",
+        "ای سی جی"
+      ],
+      "answers": {
+        "english": "An ECG (Electrocardiogram) records electrical waveforms produced by the heart during each beat, helping physicians evaluate cardiac rhythm and electrical patterns. It does not provide a standalone diagnosis.",
+        "roman_urdu": "ECG dil ki electrical activity ko record karta hai taake doctor dil ki rhythm aur electrical patterns ka andaza laga sakein. Yeh aik standalone diagnosis nahi hai.",
+        "urdu": "ای سی جی (الیکٹرو کارڈیوگرام) دل کی برقی سرگرمی کو ریکارڈ کرتا ہے تاکہ معالج دل کی تال کا جائزہ لے سکیں۔ یہ اکیلے میں کوئی حتمی تشخیص نہیں ہے۔"
+      }
+    },
+    {
+      "id": "cbc",
+      "keywords": [
+        "cbc",
+        "complete blood count",
+        "cbc test",
+        "blood count",
+        "سی بی سی"
+      ],
+      "answers": {
+        "english": "A CBC (Complete Blood Count) is a laboratory blood test measuring cellular components including red blood cells, white blood cells, and platelets for educational health tracking.",
+        "roman_urdu": "CBC aik lab test hai jo red blood cells, white blood cells aur platelets ko measure karta hai. Isay doctor ki salah se interpret karein.",
+        "urdu": "سی بی سی خون کا ایک لیبارٹری ٹیسٹ ہے جو سرخ اور سفید خلیات اور پلیٹلیٹس کی پیمائش کرتا ہے۔"
+      }
+    },
+    {
+      "id": "blood_pressure",
+      "keywords": [
+        "blood pressure",
+        "bp",
+        "hypertension",
+        "high blood pressure",
+        "بلڈ پریشر"
+      ],
+      "answers": {
+        "english": "Blood pressure represents the measurement of circulating blood force against arterial walls. Standard reference ranges are typically below 120/80 mmHg, though individual targets vary under physician guidance.",
+        "roman_urdu": "Blood pressure (BP) khoon ke dabao ki measurement hai jo arteries par lagta hai. Standard reference range 120/80 mmHg se kam hoti hai, lekin doctor ki guidance zaroori hai.",
+        "urdu": "بلڈ پریشر شریانوں پر خون کے دباؤ کی پیمائش ہے۔ عام حوالہ جاتی حد 120/80 ملی میٹر مرکری سے کم ہوتی ہے، تاہم ڈاکٹر کی ہدایت اہم ہے۔"
+      }
+    }
+  ]
+}

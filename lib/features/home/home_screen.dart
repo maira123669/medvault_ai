@@ -1,5 +1,6 @@
-﻿import '../care_assist/care_assist_screen.dart';
+import '../care_assist/care_assist_screen.dart';
 import '../medicine_scanner/medicine_scanner_screen.dart';
+import '../injury_scanner/injury_scanner_screen.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -857,6 +858,13 @@ class HomeScreen extends StatelessWidget {
           title: 'Medicine Scanner',
           subtitle: 'Read medicine labels',
           onTap: () => _open(context, const MedicineScannerScreen()),
+        ),
+        _appleActionCard(
+          context,
+          icon: Icons.health_and_safety_rounded,
+          title: 'Smart Injury Scanner',
+          subtitle: 'Visual injury monitoring',
+          onTap: () => _open(context, const InjuryScannerScreen()),
         ),
         _appleActionCard(
           context,

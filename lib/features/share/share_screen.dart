@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -8,6 +8,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/report_service.dart';
+import 'emergency_qr/emergency_qr_screen.dart';
+import 'emergency_information_preview_screen.dart';
 
 class ShareScreen extends StatefulWidget {
   const ShareScreen({super.key});
@@ -396,6 +398,10 @@ class _ShareScreenState extends State<ShareScreen> {
                 _heroCard(),
                 const SizedBox(height: 18),
                 _privacyCard(),
+                const SizedBox(height: 18),
+                _emergencyQrEntryCard(),
+                const SizedBox(height: 12),
+                _emergencyInformationEntryCard(),
                 const SizedBox(height: 26),
 
                 Row(
@@ -510,6 +516,47 @@ class _ShareScreenState extends State<ShareScreen> {
     );
   }
 
+  Widget _emergencyQrEntryCard() {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: ListTile(
+        leading: const Icon(
+          Icons.qr_code_2_rounded,
+          color: AppColors.teal,
+          size: 32,
+        ),
+        title: const Text(
+          'Emergency QR Access',
+          style: TextStyle(
+            color: AppColors.dark,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        subtitle: const Text(
+          'Create a demonstration emergency QR code.',
+          style: TextStyle(color: AppColors.muted),
+        ),
+        trailing: const Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 17,
+          color: AppColors.teal,
+        ),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const EmergencyQrScreen(),
+            ),
+          );
+        },
+      ),
+    );
+  }
   Widget _heroCard() {
     return Container(
       padding: const EdgeInsets.all(22),
@@ -564,6 +611,50 @@ class _ShareScreenState extends State<ShareScreen> {
     );
   }
 
+  Widget _emergencyInformationEntryCard() {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 8,
+        ),
+        leading: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF8F5),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(
+            Icons.health_and_safety_outlined,
+            color: Color(0xFF10988B),
+          ),
+        ),
+        title: const Text(
+          'Emergency Information Preview',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: const Text(
+          'Review your saved emergency and medical details.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const EmergencyInformationPreviewScreen(),
+            ),
+          );
+        },
+      ),
+    );
+  }
   Widget _privacyCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -851,7 +942,7 @@ class _ShareScreenState extends State<ShareScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${_formatDate(data['createdAt'])}  •  '
+                        '${_formatDate(data['createdAt'])}  Ã¢â‚¬Â¢  '
                             '${_formatSize(data['fileSize'])}',
                         style: const TextStyle(
                           color: AppColors.muted,
@@ -969,3 +1060,4 @@ class _ShareScreenState extends State<ShareScreen> {
     );
   }
 }
+

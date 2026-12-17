@@ -42,6 +42,8 @@ dependencies:
   sqflite: ^2.4.7
   path: ^1.9.1
   cryptography: ^2.9.0
+  qr_flutter: ^4.1.0
+  cloud_functions: ^7.2.0
 
 dev_dependencies:
   flutter_test:

@@ -1,4 +1,4 @@
-﻿import '../care_assist/care_assist_screen.dart';
+import '../care_assist/care_assist_screen.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,6 +15,7 @@ import '../appointments/appointments_screen.dart';
 import '../profile/profile_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/upload_screen.dart';
+import '../share/share_screen.dart';
 import '../services/health_services_screen.dart';
 import '../settings/settings_screen.dart';
 import '../notifications/notification_center_screen.dart';
@@ -855,6 +856,13 @@ class HomeScreen extends StatelessWidget {
           title: AppStrings.get(lang, 'appointments'),
           subtitle: 'Doctor consultations',
           onTap: () => _open(context, const AppointmentsScreen()),
+        ),
+        _appleActionCard(
+          context,
+          icon: Icons.qr_code_2_rounded,
+          title: 'Share Health Records',
+          subtitle: 'Emergency QR access',
+          onTap: () => _open(context, const ShareScreen()),
         ),
       ],
     );

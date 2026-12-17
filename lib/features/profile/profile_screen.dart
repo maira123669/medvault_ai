@@ -1,4 +1,6 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -200,6 +202,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _pickProfilePhoto(ImageSource source) async {
+    final user = _user;
+    final ref = _profileRef;
+
+    if (user == null || ref == null || _isSaving) return;
+
+    try {
+      final picker = ImagePicker();
+
+      final image = await picker.pickImage(
+        source: source,
+        maxWidth: 256,
+        maxHeight: 256,
+        imageQuality: 45,
+      );
+
+      if (image == null || !mounted) return;
+
+      final bytes = await image.readAsBytes();
+
+      if (bytes.length > 180 * 1024) {
+        _message('Image is too large. Please choose another photo.', error: true);
+        return;
+      }
+
+      setState(() => _isSaving = true);
+
+      final encoded = base64Encode(bytes);
+
+      await ref.set({
+        'photoBase64': encoded,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      if (mounted) {
+        _message('Profile photo updated successfully.');
+      }
+    } catch (e) {
+      if (mounted) {
+        _message('Unable to update profile photo. Please try again.', error: true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
   Future<void> _logout() async {
     if (_isLoggingOut || _isSaving) return;
     final prefs = PreferencesService.instance;
@@ -347,7 +395,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        _buildIdentity(name, email),
+                        _buildIdentity(name, email, (root['photoBase64'] ?? profile['photoBase64'] ?? '').toString()),
                         const SizedBox(height: 20),
 
                         _buildCompletion(progress, lang),
@@ -483,19 +531,99 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildIdentity(String name, String email) {
+  Future<void> _showPhotoOptions() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Wrap(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 8),
+              child: Text(
+                'Update Profile Photo',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_rounded, color: AppColors.teal),
+              title: const Text('Take a Photo'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickProfilePhoto(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded, color: AppColors.teal),
+              title: const Text('Choose from Gallery'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickProfilePhoto(ImageSource.gallery);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIdentity(String name, String email, String photoBase64) {
     final initial = name.trim().isNotEmpty
         ? name.trim()[0].toUpperCase()
         : 'M';
+
+    Widget avatarContent;
+
+    try {
+      avatarContent = photoBase64.isNotEmpty
+          ? Image.memory(
+              base64Decode(photoBase64),
+              width: 68,
+              height: 68,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Center(
+                child: Text(
+                  initial,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            )
+          : Center(
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            );
+    } catch (_) {
+      avatarContent = Center(
+        child: Text(
+          initial,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 30,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      );
+    }
 
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            AppColors.darkTeal,
-            AppColors.teal,
-          ],
+          colors: [AppColors.darkTeal, AppColors.teal],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -510,26 +638,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 68,
-            height: 68,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.22),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.7),
-                width: 2.2,
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.22),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    width: 2.2,
+                  ),
+                ),
+                child: ClipOval(child: avatarContent),
               ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
+              Positioned(
+                right: -4,
+                bottom: -4,
+                child: Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: _showPhotoOptions,
+                    child: const Padding(
+                      padding: EdgeInsets.all(6),
+                      child: Icon(
+                        Icons.camera_alt_rounded,
+                        color: AppColors.teal,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -559,10 +704,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 5,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
@@ -597,7 +739,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-
   Widget _buildCompletion(int progress, String lang) {
     return Container(
       padding: const EdgeInsets.all(18),
@@ -1030,4 +1171,5 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
+
 

@@ -1,4 +1,5 @@
-import '../care_assist/care_assist_screen.dart';
+﻿import '../care_assist/care_assist_screen.dart';
+import '../medicine_scanner/medicine_scanner_screen.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -852,6 +853,13 @@ class HomeScreen extends StatelessWidget {
         ),
         _appleActionCard(
           context,
+          icon: Icons.document_scanner_rounded,
+          title: 'Medicine Scanner',
+          subtitle: 'Read medicine labels',
+          onTap: () => _open(context, const MedicineScannerScreen()),
+        ),
+        _appleActionCard(
+          context,
           icon: Icons.calendar_month_rounded,
           title: AppStrings.get(lang, 'appointments'),
           subtitle: 'Doctor consultations',
@@ -1107,7 +1115,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              '${_formatDate(date)} â€¢ ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1217,7 +1225,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '$category • ${_formatDate(date)}',
+                      '$category â€¢ ${_formatDate(date)}',
                       style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                     trailing: const Icon(
@@ -1478,6 +1486,9 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+
+
+
 
 
 

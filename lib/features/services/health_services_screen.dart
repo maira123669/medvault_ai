@@ -10,6 +10,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/services/hospital_finder_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/nursing_service.dart';
+import 'drug_checker/drug_checker_screen.dart';
 
 String _healthText(String english, String romanUrdu, String urdu) {
   return english;
@@ -29,7 +30,7 @@ class _HealthServicesScreenState extends State<HealthServicesScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -38,7 +39,6 @@ class _HealthServicesScreenState extends State<HealthServicesScreen>
     super.dispose();
   }
 
-  @override
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -101,6 +101,10 @@ class _HealthServicesScreenState extends State<HealthServicesScreen>
               icon: Icon(Icons.medication_rounded, size: 20),
             ),
             Tab(
+              text: 'Drug Interaction Checker',
+              icon: Icon(Icons.medication_liquid_rounded, size: 20),
+            ),
+            Tab(
               text: _healthText(
                 'Emergency Rescue',
                 'Emergency rescue',
@@ -117,6 +121,7 @@ class _HealthServicesScreenState extends State<HealthServicesScreen>
           _NearbyHospitalsTab(),
           _HomeNursingTab(),
           _MedicineRemindersTab(),
+          DrugCheckerScreen(),
           _EmergencyRescueTab(),
         ],
       ),
@@ -191,7 +196,6 @@ class _NearbyHospitalsTabState extends State<_NearbyHospitalsTab> {
     }
   }
 
-  @override
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -675,7 +679,6 @@ class _HomeNursingTabState extends State<_HomeNursingTab> {
     }
   }
 
-  @override
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -1870,7 +1873,6 @@ class _EmergencyRescueTab extends StatelessWidget {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -1947,6 +1949,7 @@ class _EmergencyRescueTab extends StatelessWidget {
     );
   }
 }
+
 
 
 

@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+
+    match /emergencyShares/{token} {
+      allow get: if resource.data.revoked == false
+                 && resource.data.expiresAt is timestamp
+                 && resource.data.expiresAt > request.time;
+
+      allow list: if false;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'details', 'createdAt', 'expiresAt', 'revoked'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'details', 'createdAt', 'expiresAt', 'revoked'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.revoked == false
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt <= request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(24, 'h')
+        && request.resource.data.details is map
+        && request.resource.data.details.size() > 0
+        && request.resource.data.details.keys().hasOnly([
+          'name', 'bloodGroup', 'allergies', 'conditions', 'emergencyContact'
+        ])
+        && (!request.resource.data.details.keys().hasAny(['name'])
+            || (request.resource.data.details.name is string
+                && request.resource.data.details.name.size() <= 100))
+        && (!request.resource.data.details.keys().hasAny(['bloodGroup'])
+            || (request.resource.data.details.bloodGroup is string
+                && request.resource.data.details.bloodGroup.size() <= 30))
+        && (!request.resource.data.details.keys().hasAny(['allergies'])
+            || (request.resource.data.details.allergies is string
+                && request.resource.data.details.allergies.size() <= 500))
+        && (!request.resource.data.details.keys().hasAny(['conditions'])
+            || (request.resource.data.details.conditions is string
+                && request.resource.data.details.conditions.size() <= 500))
+        && (!request.resource.data.details.keys().hasAny(['emergencyContact'])
+            || (request.resource.data.details.emergencyContact is string
+                && request.resource.data.details.emergencyContact.size() <= 100));
+
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['revoked'])
+        && request.resource.data.revoked == true;
+
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#10988B">
+  <title>MedVault AI - Emergency Information</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #F2F8F7;
+      color: #173E3B;
+      font-family: Arial, sans-serif;
+    }
+    .container { max-width: 540px; margin: 30px auto; }
+    .header { text-align: center; margin-bottom: 22px; }
+    .logo {
+      width: 58px; height: 58px; margin: auto;
+      display: grid; place-items: center;
+      background: #10988B; color: white;
+      border-radius: 18px; font-size: 30px;
+      font-weight: bold;
+    }
+    h1 { font-size: 25px; margin: 14px 0 6px; }
+    .subtitle { color: #718581; font-size: 14px; }
+    .card {
+      background: white; padding: 22px;
+      border-radius: 20px; margin-bottom: 16px;
+      border: 1px solid #E2EEEB;
+      box-shadow: 0 5px 20px #173E3B0A;
+    }
+    .status {
+      display: flex; align-items: center; gap: 9px;
+      color: #10988B; font-weight: bold;
+      margin-bottom: 18px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      background: #10988B; border-radius: 50%;
+    }
+    .field {
+      padding: 14px 0;
+      border-bottom: 1px solid #EDF2F0;
+    }
+    .field:last-child { border: 0; }
+    .label {
+      color: #718581; font-size: 12px;
+      text-transform: uppercase; letter-spacing: .6px;
+      margin-bottom: 7px;
+    }
+    .value {
+      font-size: 16px; font-weight: 600;
+      overflow-wrap: anywhere; white-space: pre-wrap;
+    }
+    .notice {
+      background: #FFF7E9; border: 1px solid #F3DFB8;
+      padding: 15px; border-radius: 14px;
+      color: #72552A; font-size: 13px; line-height: 1.6;
+    }
+    .message {
+      text-align: center; padding: 30px 15px;
+      color: #718581; line-height: 1.6;
+    }
+    .hidden { display: none; }
+    footer {
+      text-align: center; color: #899A96;
+      font-size: 12px; margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo">+</div>
+      <h1>MedVault AI</h1>
+      <div class="subtitle">Emergency Information Access</div>
+    </header>
+
+    <section id="loading" class="card message">
+      Checking emergency access...
+    </section>
+
+    <section id="result" class="card hidden">
+      <div class="status">
+        <span class="dot"></span>
+        Emergency information available
+      </div>
+      <div id="details"></div>
+    </section>
+
+    <section id="error" class="card message hidden">
+      <h2>Access Unavailable</h2>
+      <p id="errorText">
+        This link is invalid, expired, revoked, or unavailable.
+      </p>
+    </section>
+
+    <section class="notice">
+      <strong>Important:</strong> This information is provided by the
+      account owner. Please confirm it with the individual or their
+      responsible caregiver whenever possible. This page does not
+      replace professional medical assessment or emergency services.
+    </section>
+
+    <footer>
+      MedVault AI · Secure Emergency Information
+    </footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import {
+      getFirestore, doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_tDb6GlOYLRX2myhWNuxlZzhzt_ayUL4",
+      authDomain: "medvault-ai-dc074.firebaseapp.com",
+      projectId: "medvault-ai-dc074",
+      storageBucket: "medvault-ai-dc074.firebasestorage.app",
+      messagingSenderId: "15184405983",
+      appId: "1:15184405983:web:38304430fed9c414a2506a",
+      measurementId: "G-S1B7R6M7Y6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const loading = document.getElementById("loading");
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+    const detailsBox = document.getElementById("details");
+
+    const labels = {
+      name: "Full Name",
+      bloodGroup: "Blood Group",
+      allergies: "Allergies",
+      conditions: "Medical Conditions",
+      emergencyContact: "Emergency Contact"
+    };
+
+    function showError() {
+      loading.classList.add("hidden");
+      result.classList.add("hidden");
+      error.classList.remove("hidden");
+    }
+
+    async function loadEmergencyInfo() {
+      const token = new URLSearchParams(location.search).get("token");
+
+      if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+        showError();
+        return;
+      }
+
+      try {
+        const reference = doc(db, "emergencyShares", token);
+        const snapshot = await getDoc(reference);
+
+        if (!snapshot.exists()) {
+          showError();
+          return;
+        }
+
+        const data = snapshot.data();
+        const expiresAt = data.expiresAt?.toDate?.();
+
+        if (
+          data.revoked !== false ||
+          !expiresAt ||
+          expiresAt.getTime() <= Date.now() ||
+          !data.details ||
+          typeof data.details !== "object"
+        ) {
+          showError();
+          return;
+        }
+
+        let count = 0;
+
+        for (const key of Object.keys(labels)) {
+          const value = data.details[key];
+
+          if (typeof value !== "string" || !value.trim()) continue;
+
+          const field = document.createElement("div");
+          field.className = "field";
+
+          const label = document.createElement("div");
+          label.className = "label";
+          label.textContent = labels[key];
+
+          const content = document.createElement("div");
+          content.className = "value";
+          content.textContent = value;
+
+          field.append(label, content);
+          detailsBox.appendChild(field);
+          count++;
+        }
+
+        if (count === 0) {
+          showError();
+          return;
+        }
+
+        loading.classList.add("hidden");
+        result.classList.remove("hidden");
+
+      } catch (err) {
+        console.error("Emergency access could not be loaded.");
+        showError();
+      }
+    }
+
+    loadEmergencyInfo();
+  </script>
+</body>
+</html>

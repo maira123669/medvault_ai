@@ -1,4 +1,4 @@
-import '../care_assist/care_assist_screen.dart';
+﻿import '../care_assist/care_assist_screen.dart';
 import '../medicine_scanner/medicine_scanner_screen.dart';
 import '../injury_scanner/injury_scanner_screen.dart';
 
@@ -1123,7 +1123,7 @@ class HomeScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              '${_formatDate(date)} â€¢ ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
+                              '${_formatDate(date)} • ${date == null ? '' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'}',
                               style: const TextStyle(
                                 color: AppColors.teal,
                                 fontSize: 12,
@@ -1197,8 +1197,12 @@ class HomeScreen extends StatelessWidget {
               final doc = entry.value;
               final data = doc.data();
 
-              final fileName = (data['fileName'] ?? 'Medical report').toString();
-              final category = (data['category'] ?? 'General').toString();
+              final fileName = (data['fileName'] ?? 'Medical report').toString().trim();
+              final category = (data['category'] ?? 'General').toString().trim();
+              final cleanFileName = RegExp(r'[A-Za-z]').allMatches(fileName).length >= 3
+                  ? fileName.replaceAll(RegExp(r'[$]+'), '').trim()
+                  : ' Report';
+              
               final fileType = (data['fileType'] ?? '').toString().toLowerCase();
               final date = _date(data['createdAt']);
 
@@ -1223,7 +1227,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     title: Text(
-                      fileName,
+                      cleanFileName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1233,7 +1237,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '$category â€¢ ${_formatDate(date)}',
+                      '$category • ${_formatDate(date)}',
                       style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                     trailing: const Icon(
@@ -1494,6 +1498,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+
+
 
 
 

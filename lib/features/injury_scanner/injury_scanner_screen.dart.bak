@@ -1,0 +1,309 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../core/constants/app_colors.dart';
+
+class InjuryScannerScreen extends StatefulWidget {
+  const InjuryScannerScreen({super.key});
+
+  @override
+  State<InjuryScannerScreen> createState() => _InjuryScannerScreenState();
+}
+
+class _InjuryScannerScreenState extends State<InjuryScannerScreen> {
+  final ImagePicker _picker = ImagePicker();
+  final TextEditingController _notesController = TextEditingController();
+
+  File? _image;
+  String _concern = 'Skin or visible concern';
+  bool _loading = false;
+
+  final List<String> _concerns = [
+    'Skin or visible concern',
+    'Wound or irritation',
+    'Swelling',
+    'Hand or finger concern',
+    'Burn or redness',
+    'Other concern',
+  ];
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final selected = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+
+      if (!mounted || selected == null) return;
+
+      setState(() {
+        _image = File(selected.path);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to select image. Please try again.')),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text(
+          'Smart Injury Scanner',
+          style: TextStyle(
+            color: AppColors.dark,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: AppColors.pale,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.dark),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFFFFB),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.health_and_safety_rounded,
+                      color: AppColors.teal, size: 42),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Visual Injury Monitor',
+                          style: TextStyle(
+                            color: AppColors.dark,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text(
+                          'Capture an image and record visible changes over time.',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              '1. CAPTURE YOUR IMAGE',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                children: [
+                  if (_image != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.file(
+                        _image!,
+                        width: double.infinity,
+                        height: 230,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  else
+                    Container(
+                      height: 180,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.pale,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_a_photo_outlined,
+                              size: 46, color: AppColors.teal),
+                          SizedBox(height: 10),
+                          Text(
+                            'No image selected',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _loading
+                              ? null
+                              : () => _pickImage(ImageSource.camera),
+                          icon: const Icon(Icons.camera_alt_outlined),
+                          label: const Text('Camera'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _loading
+                              ? null
+                              : () => _pickImage(ImageSource.gallery),
+                          icon: const Icon(Icons.photo_library_outlined),
+                          label: const Text('Gallery'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_image != null)
+                    TextButton.icon(
+                      onPressed: () => setState(() => _image = null),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Remove image'),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              '2. SELECT YOUR CONCERN',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _concern,
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.medical_information_outlined),
+              ),
+              items: _concerns.map((item) {
+                return DropdownMenuItem(
+                  value: item,
+                  child: Text(item),
+                );
+              }).toList(),
+              onChanged: (value) {
+                if (value != null) setState(() => _concern = value);
+              },
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              '3. RECORD YOUR OBSERVATIONS',
+              style: TextStyle(
+                color: AppColors.dark,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _notesController,
+              minLines: 3,
+              maxLines: 5,
+              maxLength: 1000,
+              decoration: const InputDecoration(
+                hintText: 'Describe what you have noticed...',
+                alignLabelWithHint: true,
+                prefixIcon: Padding(
+                  padding: EdgeInsets.only(bottom: 55),
+                  child: Icon(Icons.notes_rounded),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8EC),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFF0E1C3)),
+              ),
+              child: const Text(
+                'MEDICAL SAFETY NOTICE\n\n'
+                'This feature records images and observations. It does not diagnose skin diseases, fractures, infections, or other medical conditions. A photograph cannot reliably determine whether an injury is healing. Seek professional assessment for concerning changes. For severe bleeding, breathing difficulty, or another emergency, seek emergency medical help.',
+                style: TextStyle(
+                  color: Color(0xFF806B3B),
+                  fontSize: 12,
+                  height: 1.55,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              height: 52,
+              child: FilledButton.icon(
+                onPressed: () {
+                  if (_image == null && _notesController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please add an image or observations first.'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Your observations are ready. History saving will be added next.',
+                      ),
+                    ),
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.teal,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                icon: const Icon(Icons.fact_check_outlined),
+                label: const Text(
+                  'Review Observations',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

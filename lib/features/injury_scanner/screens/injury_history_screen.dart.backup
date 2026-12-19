@@ -1,0 +1,322 @@
+﻿import 'dart:io';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+import '../services/injury_monitor_storage.dart';
+
+class InjuryHistoryScreen extends StatefulWidget {
+  const InjuryHistoryScreen({super.key});
+
+  @override
+  State<InjuryHistoryScreen> createState() => _InjuryHistoryScreenState();
+}
+
+class _InjuryHistoryScreenState extends State<InjuryHistoryScreen> {
+  late Future<List<Map<String, dynamic>>> _historyFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
+  void _loadHistory() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    _historyFuture = uid == null
+        ? Future.value([])
+        : InjuryMonitorStorage.instance.getSessions(uid);
+  }
+
+  Future<void> _deleteSession(Map<String, dynamic> session) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this entry?'),
+        content: const Text(
+          'This will delete the saved photo and observations from this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      await InjuryMonitorStorage.instance.deleteSession(
+        uid: uid,
+        sessionId: session['sessionId'].toString(),
+      );
+
+      if (!mounted) return;
+
+      setState(_loadHistory);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('History entry deleted.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to delete this entry.')),
+      );
+    }
+  }
+
+  String _formatDate(String? value) {
+    final date = DateTime.tryParse(value ?? '')?.toLocal();
+    if (date == null) return 'Date unavailable';
+
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString();
+
+    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+
+    return '$day/$month/$year • $hour:$minute $period';
+  }
+
+  void _showDetails(Map<String, dynamic> session) {
+    final imagePath = session['imagePath']?.toString();
+    final imageExists = imagePath != null &&
+        imagePath.isNotEmpty &&
+        File(imagePath).existsSync();
+
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Observation details'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (imageExists)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(
+                    File(imagePath),
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              const SizedBox(height: 12),
+              Text(
+                session['concern']?.toString() ?? 'Other concern',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(_formatDate(session['createdAt']?.toString())),
+              const SizedBox(height: 12),
+              Text(
+                (session['notes']?.toString().isNotEmpty ?? false)
+                    ? session['notes'].toString()
+                    : 'No written observations.',
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7FBFA),
+      appBar: AppBar(
+        title: const Text(
+          'Injury History',
+          style: TextStyle(
+            color: Color(0xFF173E3B),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: const Color(0xFFEAF8F5),
+        foregroundColor: const Color(0xFF173E3B),
+        elevation: 0,
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _historyFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Unable to load your injury history.'),
+            );
+          }
+
+          final sessions = snapshot.data ?? [];
+
+          if (sessions.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.photo_library_outlined,
+                      size: 62,
+                      color: Color(0xFF15988B),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'No saved observations yet',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF173E3B),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Your saved photos and notes will appear here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                    const SizedBox(height: 18),
+                    FilledButton.icon(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.add_a_photo_outlined),
+                      label: const Text('Add observation'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF15988B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              setState(_loadHistory);
+              await _historyFuture;
+            },
+            child: ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: sessions.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final session = sessions[index];
+                final imagePath = session['imagePath']?.toString();
+                final hasImage = imagePath != null &&
+                    imagePath.isNotEmpty &&
+                    File(imagePath).existsSync();
+
+                return Card(
+                  color: Colors.white,
+                  elevation: 1,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFE2EFEC)),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => _showDetails(session),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: SizedBox(
+                              width: 82,
+                              height: 82,
+                              child: hasImage
+                                  ? Image.file(
+                                      File(imagePath),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Container(
+                                      color: const Color(0xFFEAF8F5),
+                                      child: const Icon(
+                                        Icons.notes_rounded,
+                                        size: 32,
+                                        color: Color(0xFF15988B),
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  session['concern']?.toString() ??
+                                      'Other concern',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF173E3B),
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  _formatDate(
+                                    session['createdAt']?.toString(),
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  (session['notes']?.toString().isNotEmpty ??
+                                          false)
+                                      ? session['notes'].toString()
+                                      : 'No written observations',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete entry',
+                            onPressed: () => _deleteSession(session),
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Colors.redAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

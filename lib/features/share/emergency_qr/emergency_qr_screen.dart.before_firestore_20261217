@@ -1,0 +1,420 @@
+﻿import 'dart:ui' as ui;
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../../../core/constants/app_colors.dart';
+
+class EmergencyQrScreen extends StatefulWidget {
+  const EmergencyQrScreen({super.key});
+
+  @override
+  State<EmergencyQrScreen> createState() => _EmergencyQrScreenState();
+}
+
+class _EmergencyQrScreenState extends State<EmergencyQrScreen> {
+  String? _qrToken;
+  DateTime? _expiresAt;
+  bool _revoked = false;
+  Timer? _expiryTimer;
+
+  static const Duration _validity = Duration(hours: 24);
+
+  String _generateToken() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(
+      32,
+      (_) => random.nextInt(256),
+    );
+    return base64UrlEncode(bytes).replaceAll('=', '');
+  }
+
+  bool get _isExpired {
+    return _expiresAt != null &&
+        !DateTime.now().isBefore(_expiresAt!);
+  }
+
+  bool get _isActive {
+    return _qrToken != null && !_revoked && !_isExpired;
+  }
+
+  String get _status {
+    if (_qrToken == null) return 'Not Generated';
+    if (_revoked) return 'Revoked';
+    if (_isExpired) return 'Expired';
+    return 'Active';
+  }
+
+  String get _remainingTime {
+    if (!_isActive || _expiresAt == null) return '00:00:00';
+
+    final remaining = _expiresAt!.difference(DateTime.now());
+    final hours = remaining.inHours.toString().padLeft(2, '0');
+    final minutes = remaining.inMinutes.remainder(60)
+        .toString().padLeft(2, '0');
+    final seconds = remaining.inSeconds.remainder(60)
+        .toString().padLeft(2, '0');
+
+    return '$hours:$minutes:$seconds';
+  }
+
+  void _generateQr() {
+    _expiryTimer?.cancel();
+
+    setState(() {
+      _qrToken = _generateToken();
+      _expiresAt = DateTime.now().add(_validity);
+      _revoked = false;
+    });
+
+    _expiryTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+
+        if (_isExpired) {
+          timer.cancel();
+        }
+
+        setState(() {});
+      },
+    );
+  }
+
+  Future<void> _shareQrImage() async {
+    if (!_isActive || _qrToken == null) return;
+
+    try {
+      final painter = QrPainter(
+        data: _qrToken!,
+        version: QrVersions.auto,
+        gapless: true,
+        color: Colors.black,
+        emptyColor: Colors.white,
+      );
+
+      final byteData = await painter.toImageData(
+        900,
+        format: ui.ImageByteFormat.png,
+      );
+
+      if (byteData == null) {
+        throw Exception('Unable to generate QR image.');
+      }
+
+      final bytes = byteData.buffer.asUint8List();
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              mimeType: 'image/png',
+              name: 'MedVault_Emergency_Demo_QR.png',
+            ),
+          ],
+          text: 'MedVault AI - Emergency Demo QR. '
+              'This is a demonstration identifier only, '
+              'not a link to medical records.',
+          title: 'Share Emergency Demo QR',
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to share QR image.')),
+      );
+    }
+  }
+
+  void _revokeQr() {
+    if (!_isActive) return;
+
+    _expiryTimer?.cancel();
+
+    setState(() {
+      _revoked = true;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Demo QR has been revoked locally.'),
+      ),
+    );
+  }
+
+  void _clearQr() {
+    _expiryTimer?.cancel();
+
+    setState(() {
+      _qrToken = null;
+      _expiresAt = null;
+      _revoked = false;
+    });
+  }
+
+  Color get _statusColor {
+    if (_isActive) return AppColors.teal;
+    if (_revoked || _isExpired) return AppColors.red;
+    return AppColors.muted;
+  }
+
+  @override
+  void dispose() {
+    _expiryTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.dark),
+        title: const Text(
+          'Emergency QR Access',
+          style: TextStyle(
+            color: AppColors.dark,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.pale,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Column(
+              children: [
+                Icon(
+                  Icons.emergency_rounded,
+                  size: 42,
+                  color: AppColors.teal,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'Emergency Identification',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Generate a temporary demonstration QR identifier.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                if (_isActive) ...[
+                  QrImageView(
+                    data: _qrToken!,
+                    version: QrVersions.auto,
+                    size: 220,
+                    backgroundColor: Colors.white,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Demo QR Generated',
+                    style: TextStyle(
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ] else ...[
+                  Icon(
+                    _revoked
+                        ? Icons.block_rounded
+                        : _isExpired
+                            ? Icons.timer_off_rounded
+                            : Icons.qr_code_2_rounded,
+                    size: 90,
+                    color: _statusColor,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _revoked
+                        ? 'QR Access Revoked'
+                        : _isExpired
+                            ? 'QR Has Expired'
+                            : 'No Demo QR Generated',
+                    style: TextStyle(
+                      color: _statusColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.pale,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Access Status',
+                        style: TextStyle(
+                          color: AppColors.dark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        _status,
+                        style: TextStyle(
+                          color: _statusColor,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_isActive) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'Time remaining: $_remainingTime',
+                    style: const TextStyle(
+                      color: AppColors.dark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Validity: 24 hours',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: _generateQr,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.teal,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.qr_code_rounded),
+                    label: Text(
+                      _qrToken == null
+                          ? 'Generate Demo QR'
+                          : 'Generate New QR',
+                    ),
+                  ),
+                ),
+                if (_isActive) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _revokeQr,
+                      icon: const Icon(Icons.block_rounded),
+                      label: const Text('Revoke QR Access'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.red,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _shareQrImage,
+                      icon: const Icon(Icons.share_outlined),
+                      label: const Text('Share QR Image'),
+                    ),
+                  ),
+                ],
+                if (_qrToken != null) ...[
+                  const SizedBox(height: 6),
+                  TextButton.icon(
+                    onPressed: _clearQr,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Clear Demo QR'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.muted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.emergencyBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.emergencyBorder),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.shield_outlined, color: AppColors.red),
+                    SizedBox(width: 8),
+                    Text(
+                      'Privacy & Security',
+                      style: TextStyle(
+                        color: AppColors.dark,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'â€¢ This is a local demonstration only.\n'
+                  'â€¢ QR contains a random identifier, not medical records.\n'
+                  'â€¢ Expiry and revocation apply only inside this screen.\n'
+                  'â€¢ Copied QR codes are not invalidated on other devices.\n'
+                  'â€¢ Device clock changes may affect local expiry.\n'
+                  'â€¢ Do not use this demo in a real emergency.',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    height: 1.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

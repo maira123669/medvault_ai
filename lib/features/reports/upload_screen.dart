@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
@@ -390,6 +391,30 @@ class _UploadScreenState extends State<UploadScreen> {
     return result;
   }
 
+  Future<void> _scanDocument() async {
+    if (_isSaving) return;
+
+    try {
+      final result = await CunningDocumentScanner.scanDocuments(
+        noOfPages: 10,
+        output: ScanOutput.pdf,
+      );
+
+      if (!mounted) return;
+
+      final pdfPath = result?.pdf;
+      if (pdfPath == null || pdfPath.isEmpty) return;
+
+      await _handleUpload(
+        () async => File(pdfPath),
+        'Document Scanner',
+      );
+    } catch (e) {
+      if (mounted) {
+        _showMessage('Document scan failed: $e', isError: true);
+      }
+    }
+  }
   Future<void> _showImageOptions() async {
     if (_isSaving) return;
 
@@ -673,6 +698,16 @@ class _UploadScreenState extends State<UploadScreen> {
                     _selectedSource == 'Camera' || _selectedSource == 'Gallery',
                 onTap: _showImageOptions,
               ),
+              const SizedBox(height: 12),
+              _buildUploadOption(
+                icon: Icons.document_scanner_rounded,
+                iconColor: AppColors.teal,
+                title: 'Scan Document',
+                subtitle: 'Scan paper pages and create a PDF',
+                buttonText: 'Open Scanner',
+                isLoading: _selectedSource == 'Document Scanner',
+                onTap: _scanDocument,
+              ),
               const SizedBox(height: 24),
               _buildPrivacyNote(),
               const SizedBox(height: 20),
@@ -860,4 +895,5 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 }
+
 

@@ -1,75 +1,172 @@
-A new Flutter project.
-# MedVault AI
+# 🚀 FLUTTER PROJECT
+
+<div align="center">
+
+# MEDVAULT AI
+
 ### Intelligent Health Management & AI-Powered Medical Assistant
 
-<p align="center">
-  <strong>A smarter way to organize, understand, and manage personal health information.</strong>
+**Your Health Information, Organized Intelligently.**
+
+<p>
+  <img src="https://img.shields.io/badge/Project-Flutter%20Application-02569B?style=for-the-badge&logo=flutter&logoColor=white" />
+  <img src="https://img.shields.io/badge/Language-Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" />
+  <img src="https://img.shields.io/badge/AI-Qwen%202.5-7B61FF?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+  <img src="https://img.shields.io/badge/Database-Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
 </p>
 
 ---
 
-## Overview
+**A smarter approach to digital healthcare, medical information management, and AI-assisted health guidance.**
 
-**MedVault AI** is a Flutter-based intelligent health management application designed to help users organize medical information, manage health records, and access AI-assisted health guidance through a unified mobile platform.
+</div>
 
-The application combines artificial intelligence, optical character recognition (OCR), cloud-based data management, and local storage to provide convenient access to personal health information.
+---
 
-MedVault AI aims to make health information easier to manage, understand, and access while supporting responsible use of AI for educational medical assistance.
+# 📖 01. Project Overview
 
-## Key Features
+**MedVault AI** is an intelligent Flutter-based health management application designed to bring personal health information, medical document management, and AI-assisted guidance together in one mobile platform.
 
-### 1. AI Health Assistant
+The application integrates Artificial Intelligence, Optical Character Recognition (OCR), Firebase cloud services, and encrypted local data storage to help users organize and access their health information.
+
+MedVault AI focuses on providing a convenient, organized, and accessible digital healthcare experience while supporting responsible, educational use of AI.
+
+# ✨ 02. Core Features
+
+## 🤖 2.1 AI Health Assistant
 - AI-powered conversational health assistance.
-- Support for English, Urdu, and Roman Urdu.
+- English, Urdu, and Roman Urdu support.
 - Online and locally hosted AI inference approaches.
-- Context retrieval using a custom dataset and TF-IDF similarity matching.
-- Access to previous conversations through persistent chat history.
-- Firebase Cloud Firestore integration for authenticated users.
+- Custom medical and general conversation dataset.
+- Character-level TF-IDF retrieval.
+- Qwen 2.5 1.5B language model.
+- Persistent AI conversation history using Cloud Firestore.
+- Ability to reopen previous conversations.
 
-### 2. Medical Report Management
-- Upload and organize medical documents.
-- Extract text from medical report images using OCR.
-- Support for understanding extracted medical information.
-- Centralized organization of personal health records.
+## 📄 2.2 Medical Report Management
+- Medical document upload and organization.
+- OCR-based text extraction from report images.
+- Access to extracted medical information.
+- Centralized personal medical record management.
 
-### 3. Medicine Scanner
+## 💊 2.3 Medicine Scanner
 - Capture or select medicine images.
 - Extract visible text using OCR.
 - Assist users in reading medicine-related information.
 
-### 4. Injury Monitor
-- Capture or select images for personal injury monitoring.
-- Add notes and information about recorded concerns.
-- Maintain encrypted local injury history.
+## 🩺 2.4 Injury Monitor
+- Capture or select images for personal monitoring.
+- Add notes and record health concerns.
+- Encrypted local injury history.
 - Compare previously saved images.
-- Review and manage saved monitoring records.
+- Review and manage monitoring records.
 
-### 5. Emergency Assistance
+## 🚨 2.5 Emergency Assistance
 - Emergency information management.
 - Emergency QR functionality.
-- Emergency information sharing features.
-- Dedicated emergency web page and backend support.
+- Emergency information sharing.
+- Dedicated emergency information web page.
+- Firebase Cloud Functions backend support.
 
-### 6. User Authentication & Profile
-- Firebase Authentication integration.
+## 🔐 2.6 Authentication & Profile Management
+- Firebase Authentication.
 - User registration and login.
 - Personal profile management.
-- User-specific data organization.
+- User-specific cloud data organization.
 
-### 7. Appointments & Notifications
+## 📅 2.7 Appointments & Notifications
 - Appointment management screens.
-- Notification-related application functionality.
+- Notification-related functionality.
 
-### 8. Local Data Protection
+## 🛡️ 2.8 Data Protection
 - Encrypted local injury-monitoring records.
-- Secure local storage mechanisms.
-- Firebase security rules for cloud data access.
+- Secure local key storage.
+- Firebase security rules.
+- User-specific cloud data access.
 
 ---
 
-## Technology Stack
+# 🧠 03. Artificial Intelligence Architecture
 
-| Technology | Purpose |
+MedVault AI uses a **Retrieval-Assisted Language Model Architecture** to provide contextual responses.
+
+### Language Model
+**Qwen 2.5 1.5B**
+
+The application uses Qwen as its conversational language model through a locally hosted AI backend.
+
+### Custom Dataset
+
+A custom dataset named `MedVaultAI_320_Final_Dataset` was prepared for medical and general conversational questions.
+
+**Supported languages:**
+- English
+- Urdu Script
+- Roman Urdu
+
+### TF-IDF Retrieval Mechanism
+
+A character-level TF-IDF retrieval system identifies relevant examples from the custom dataset.
+
+**Processing workflow:**
+
+1. User submits a question.
+2. The retrieval system compares the question with dataset examples.
+3. Relevant examples are selected using similarity matching.
+4. Retrieved examples are supplied as contextual information.
+5. Qwen generates a response using the provided context.
+
+### Backend Integration
+
+The Python FastAPI backend connects the Flutter application to the retrieval system and language model.
+
+### Online & Offline Approaches
+
+| Mode | Approach |
+|---|---|
+| Online | Uses the configured AI backend and model connection. |
+| Offline | Uses locally hosted Qwen inference through Ollama. |
+
+The local approach avoids dependency on an external cloud AI API, provided the local model and backend are running and reachable.
+
+**Technical note:** This is a retrieval-assisted approach, not training Qwen from scratch or fine-tuning the model.
+
+---
+
+# 🏗️ 04. System Architecture
+
+```text
+                    MEDVAULT AI
+                         |
+                FLUTTER APPLICATION
+                         |
+       +-----------------+-----------------+
+       |                 |                 |
+   AI ASSISTANT      HEALTH RECORDS     USER PROFILE
+       |                 |                 |
+       |              OCR SERVICES     FIREBASE AUTH
+       |                 |                 |
+       +-----------------+-----------------+
+                         |
+                  BACKEND SERVICES
+                         |
+             +-----------+-----------+
+             |                       |
+          FASTAPI              FIREBASE SERVICES
+             |                       |
+       TF-IDF RETRIEVAL          FIRESTORE
+             |                  STORAGE
+         QWEN 2.5               FUNCTIONS
+             |
+           OLLAMA
+```
+
+---
+
+# 🛠️ 05. Technology Stack
+
+| Technology | Application |
 |---|---|
 | Flutter | Cross-platform mobile development |
 | Dart | Application programming language |
@@ -78,93 +175,19 @@ MedVault AI aims to make health information easier to manage, understand, and ac
 | Firebase Storage | Cloud file storage integration |
 | Firebase Cloud Functions | Backend functionality |
 | Firebase Hosting | Emergency information web page |
-| Google ML Kit | Optical Character Recognition |
+| Google ML Kit | OCR text recognition |
 | Python | AI backend development |
-| FastAPI | AI backend API |
-| Qwen 2.5 1.5B | Local language model |
-| Ollama | Local model execution |
-| TF-IDF | Dataset-based retrieval |
-| SQLite | Local injury-monitoring database |
-| AES-GCM | Local record encryption |
+| FastAPI | Backend API |
+| Qwen 2.5 1.5B | Language model |
+| Ollama | Local AI model execution |
+| TF-IDF | Context retrieval |
+| SQLite | Local database |
+| AES-GCM | Data encryption |
 | Flutter Secure Storage | Secure key storage |
 
 ---
 
-## AI Architecture
-
-MedVault AI uses a retrieval-assisted language model architecture.
-
-### Language Model
-
-The application uses **Qwen 2.5 1.5B** as its language model.
-
-### Custom Dataset
-
-A custom dataset named `MedVaultAI_320_Final_Dataset` was prepared to provide relevant examples for medical and general conversational questions.
-
-The dataset includes:
-- English
-- Urdu script
-- Roman Urdu
-
-### TF-IDF Retrieval
-
-A character-level TF-IDF retrieval mechanism is used to identify relevant examples from the custom dataset.
-
-The retrieval process:
-1. Receives the user's question.
-2. Compares it with available dataset examples.
-3. Retrieves relevant examples using similarity matching.
-4. Provides the retrieved context to Qwen.
-5. Generates a response using the language model.
-
-### Backend Communication
-
-The Python FastAPI backend connects the Flutter application with the AI model and retrieval system.
-
-### Online and Offline Approaches
-
-**Online mode:** Uses the configured AI backend and model connection.
-
-**Offline mode:** Uses local inference through Ollama rather than relying on an external cloud AI API.
-
-Local backend availability and device connectivity requirements depend on the deployment configuration.
-
-**Important:** The project uses retrieval-augmented context. It does not claim that Qwen was trained from scratch or fine-tuned using the custom dataset.
-
----
-
-## Application Architecture
-
-```text
-                 MEDVAULT AI
-                      |
-              Flutter Application
-                      |
-        +-------------+-------------+
-        |             |             |
-    AI Assistant   Health Records  User Profile
-        |             |             |
-        |          OCR Services   Firebase Auth
-        |             |             |
-        +-------------+-------------+
-                      |
-                Backend Services
-                      |
-          +-----------+-----------+
-          |                       |
-       FastAPI              Firebase Services
-          |                       |
-      TF-IDF Retrieval       Cloud Firestore
-          |                  Firebase Storage
-      Qwen 2.5               Cloud Functions
-          |
-        Ollama
-```
-
----
-
-## Project Structure
+# 📂 06. Project Structure
 
 ```text
 medvault_ai/
@@ -204,11 +227,9 @@ medvault_ai/
 
 ---
 
-## Installation and Setup
+# ⚙️ 07. Installation & Setup
 
 ### Prerequisites
-
-Install the following development tools:
 
 - Flutter SDK
 - Dart SDK
@@ -217,37 +238,37 @@ Install the following development tools:
 - Git
 - Firebase project configuration
 
-For the local AI backend:
+For AI backend functionality:
 
 - Python
 - Ollama
 - Qwen 2.5 1.5B model
 
-### 1. Clone the Repository
+### Step 1 — Clone Repository
 
 ```bash
 git clone https://github.com/maira123669/medvault_ai.git
 ```
 
-### 2. Navigate to the Project
+### Step 2 — Open Project Directory
 
 ```bash
 cd medvault_ai
 ```
 
-### 3. Install Flutter Dependencies
+### Step 3 — Install Dependencies
 
 ```bash
 flutter pub get
 ```
 
-### 4. Configure Firebase
+### Step 4 — Configure Firebase
 
-Configure your Firebase project using FlutterFire and ensure the appropriate Android Firebase configuration is available.
+Configure Firebase using FlutterFire and provide the appropriate Android Firebase configuration.
 
-Required Firebase services depend on the features enabled in your deployment.
+Enable the Firebase services required by the application's deployed features.
 
-### 5. Run the Application
+### Step 5 — Run Application
 
 ```bash
 flutter run
@@ -255,55 +276,53 @@ flutter run
 
 ---
 
-## AI Backend Setup
+# 🧩 08. AI Backend Configuration
 
-The AI backend is maintained separately from the Flutter application.
+### Install / Run Ollama
 
-### 1. Install Ollama
+Install Ollama on the computer hosting the local AI model.
 
-Install Ollama on the machine hosting the local AI model.
-
-### 2. Download the Model
+### Download Qwen
 
 ```bash
 ollama pull qwen2.5:1.5b
 ```
 
-### 3. Start the FastAPI Backend
+### Start FastAPI Backend
 
-Navigate to the backend directory, install its Python dependencies, and start the FastAPI application according to its configuration.
+From the backend directory, install the project's Python requirements and run the configured FastAPI application.
 
-Example:
+Example command:
 
 ```bash
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-The Flutter application must be configured to use the correct reachable backend address.
+**Note:** The actual backend entry-point and network address must match the project's configuration.
 
 ---
 
-## Build for Android
+# 📱 09. Android Build Instructions
 
-### Debug APK
+### Debug Build
 
 ```bash
 flutter build apk --debug
 ```
 
-### Release APK
+### Production Release Build
 
 ```bash
 flutter build apk --release
 ```
 
-### Split APKs by Architecture
+### Architecture-Specific APKs
 
 ```bash
 flutter build apk --release --split-per-abi
 ```
 
-Generated APK files are available in:
+**Generated APK directory:**
 
 ```text
 build/app/outputs/flutter-apk/
@@ -311,67 +330,77 @@ build/app/outputs/flutter-apk/
 
 ---
 
-## Privacy and Medical Safety
+# 🔒 10. Privacy & Medical Safety
 
-MedVault AI is designed to support health-information organization and educational assistance.
+MedVault AI is intended to support personal health-information management and educational health assistance.
 
-- Personal records should be protected through appropriate authentication and access controls.
+- Authentication and access controls help protect user-specific information.
 - Local injury-monitoring records use encryption.
-- Cloud security depends on correctly configured Firebase rules and permissions.
-- AI-generated responses are informational and may contain errors.
-- The application is not a replacement for qualified medical professionals.
-- Users should consult healthcare professionals for diagnosis, prescriptions, and treatment decisions.
+- Cloud data protection depends on Firebase security configuration.
+- AI-generated responses may contain inaccuracies.
+- The application does not replace professional medical diagnosis or treatment.
+- Medical decisions should be made with qualified healthcare professionals.
 
 ---
 
-## Development Status
+# 🚧 11. Development Status
 
-MedVault AI is an actively developed academic software project.
+**Project Status:** Active Development
 
-Its development includes:
+The project brings together:
+
 - Flutter mobile application development.
-- Firebase integration.
-- AI backend implementation.
-- Medical OCR integration.
-- Local encrypted data management.
-- Emergency assistance functionality.
-- Application testing and optimization.
+- AI-assisted conversational functionality.
+- Firebase cloud integration.
+- Medical OCR services.
+- Encrypted local data management.
+- Emergency assistance features.
+- Application testing and performance optimization.
 
-Some features and deployment configurations may require further testing and refinement.
+Further testing and refinement are ongoing.
 
 ---
 
-## Future Enhancements
+# 🔮 12. Future Enhancements
 
 - Improved AI response evaluation.
-- More comprehensive medical document analysis.
-- Improved offline deployment on supported devices.
-- Enhanced data visualization and health trends.
-- Expanded security and privacy testing.
-- Performance and APK-size optimization.
+- Enhanced medical document understanding.
+- Expanded offline deployment support.
+- Health-data visualization and trends.
+- Advanced privacy and security testing.
+- APK size and application performance optimization.
 - Improved accessibility and user experience.
 
 ---
 
-## Developer
+# 👩‍💻 13. Developer Information
 
-**Project:** MedVault AI  
-**Developer:** Maira Masood  
-**Degree:** BS Computer Science  
-**Semester:** 5th Semester  
-**Institution:** KICSIT Kahuta  
-**Project Category:** Mobile Application Development  
-
----
-
-## Acknowledgement
-
-This project represents an effort to combine mobile application development, artificial intelligence, and digital health management into one integrated platform.
-
-Developed with the goal of making personal health information more accessible, organized, and understandable.
+| Detail | Information |
+|---|---|
+| Project Name | MedVault AI |
+| Developer | Maira Masood |
+| Degree | BS Computer Science |
+| Semester | 5th Semester |
+| Institution | KICSIT Kahuta |
+| Project Type | Mobile Application Development |
+| Development Framework | Flutter & Dart |
 
 ---
 
-<p align="center">
-  <strong>MedVault AI — Your Health Information, Organized Intelligently.</strong>
-</p>
+# 🙏 14. Acknowledgement
+
+MedVault AI represents an academic development effort to integrate mobile technologies, artificial intelligence, and digital health management into a unified application.
+
+The project aims to make personal health information more accessible, organized, and understandable through modern software technologies.
+
+---
+
+<div align="center">
+
+# 💚 MEDVAULT AI
+
+### Your Health Information, Organized Intelligently.
+
+**Designed & Developed with Flutter**
+
+</div>

@@ -45,6 +45,7 @@ dependencies:
   qr_flutter: ^4.1.0
   cloud_functions: ^7.2.0
   flutter_tts: ^4.2.5
+  cunning_document_scanner: ^3.1.0
 
 dev_dependencies:
   flutter_test:

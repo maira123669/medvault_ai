@@ -1,4 +1,6 @@
 ﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <!-- Internet access for Firebase and MedVault V5.5 API -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -73,3 +75,5 @@
     </queries>
 
 </manifest>
+
+
